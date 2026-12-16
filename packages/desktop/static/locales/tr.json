@@ -23,6 +23,8 @@
       "export": "Dışa Aktar",
       "exportHtml": "HTML Olarak Dışa Aktar",
       "exportPdf": "PDF Olarak Dışa Aktar",
+      "exportDocx": "Word olarak dışa aktar (.docx)",
+      "exportOdt": "OpenDocument olarak dışa aktar (.odt)",
       "convertWithPandoc": "Pandoc ile dönüştür",
       "import": "İçe Aktar",
       "print": "Yazdır",
@@ -337,6 +339,8 @@
     "showFrontMatter": "Ön bilgiyi göster",
     "style": {
       "label": "Stil",
+      "useEditorFonts": "Düzenleyici yazı tiplerini kullan",
+      "useEditorFontsDetail": "Tercihler → Görünüm'de seçilen metin, başlık ve kod yazı tipleriyle yazdırır ve dışa aktarır. Aşağıda seçilen yazı tipi metin için önceliklidir.",
       "overwriteThemeFont": "Tema yazı tipi ayarlarının üzerine yaz",
       "fontFamily": "Yazı tipi ailesi:",
       "fontSize": "Yazı tipi boyutu",
@@ -466,7 +470,10 @@
         "description": "Pandoc dönüşümünü etkinleştir",
         "detailedDescription": "Menüde biçim dönüştürme komutlarını gösterir. Pandoc kurulmuş olmalıdır.",
         "found": "Bulundu: {path}",
-        "notFound": "Bulunamadı"
+        "notFound": "Bulunamadı",
+        "referenceDocx": "Word başvuru belgesi (.docx)",
+        "referenceOdt": "OpenDocument başvuru belgesi (.odt)",
+        "referenceNotes": "Dışa aktarmanın stillerini (yazı tipleri, başlıklar, tablolar, sayfa boyutu) kopyaladığı belgenin tam yolu. Düzenleyici yazı tipleri, A4 sayfalar ve kenarlıklı tablolar için boş bırakın."
       },
       "sidebar": {
         "title": "Kenar çubuğu ve içindekiler",
@@ -525,6 +532,9 @@
         "fontSize": "Yazı tipi boyutu",
         "lineHeight": "Satır yüksekliği",
         "fontFamily": "Yazı tipi ailesi",
+        "fontFamilyNotes": "Yüklü ilk yazı tipi kullanılır; sonrakiler eksik yazı tipi veya karakterler için yedektir. Ekrandaki tüm belgeye uygulanır; Markdown dosyaları yazı tipi saklamaz.",
+        "headingFontFamily": "Başlık yazı tipi",
+        "headingFontFamilyNotes": "Başlıklar (H1–H6) için yazı tipi. Metin yazı tipini kullanmak için boş bırakın.",
         "maxWidth": "Düzenleyici içeriğinin en fazla genişliği",
         "maxWidthNotes": "Düzenleyici içeriğinin maksimum genişliği. Bir sayının ardından px, ch (karakter) veya % girin, örneğin 800px, 80ch veya 60%. Varsayılan genişliği kullanmak için boş bırakın.",
         "maxWidthInvalid": "Bir sayının ardından px, ch veya % girin, örneğin 800px.",

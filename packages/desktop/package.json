@@ -76,6 +76,7 @@
     "electron-store": "^11.0.2",
     "electron-updater": "^6.8.12",
     "element-plus": "^2.14.7",
+    "fflate": "^0.8.4",
     "flowchart.js": "^1.18.1",
     "font-list": "^2.1.0",
     "fs-extra": "^11.4.1",

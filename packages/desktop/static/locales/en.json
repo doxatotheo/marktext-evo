@@ -23,6 +23,8 @@
       "export": "Export",
       "exportHtml": "Export as HTML",
       "exportPdf": "Export as PDF",
+      "exportDocx": "Export as Word (.docx)",
+      "exportOdt": "Export as OpenDocument (.odt)",
       "convertWithPandoc": "Convert with Pandoc",
       "import": "Import",
       "print": "Print",
@@ -337,6 +339,8 @@
     "showFrontMatter": "Show front matter",
     "style": {
       "label": "Style",
+      "useEditorFonts": "Use the editor fonts",
+      "useEditorFontsDetail": "Print and export with the text, heading and code fonts chosen in Preferences → Appearance. A font chosen below still takes precedence for the text.",
       "overwriteThemeFont": "Overwrite theme font settings",
       "fontFamily": "Font family:",
       "fontSize": "Font size",
@@ -466,7 +470,10 @@
         "description": "Enable Pandoc conversion",
         "detailedDescription": "Show format conversion commands in the menu. Requires Pandoc to be installed.",
         "found": "Found: {path}",
-        "notFound": "Not found"
+        "notFound": "Not found",
+        "referenceDocx": "Word reference document (.docx)",
+        "referenceOdt": "OpenDocument reference document (.odt)",
+        "referenceNotes": "Full path of a document whose styles (fonts, headings, tables, page size) the export copies. Leave empty to use the editor fonts, A4 pages and bordered tables."
       },
       "sidebar": {
         "title": "Sidebar and table of contents",
@@ -525,6 +532,9 @@
         "fontSize": "Font size",
         "lineHeight": "Line height",
         "fontFamily": "Font family",
+        "fontFamilyNotes": "The first installed font is used; the following ones are fallbacks for missing fonts or characters. Applies to the whole document on screen; Markdown files store no font.",
+        "headingFontFamily": "Heading font",
+        "headingFontFamilyNotes": "Font used for headings (H1–H6). Leave empty to use the text font.",
         "maxWidth": "Maximum editor content width",
         "maxWidthNotes": "Maximum width of editor content. Enter a number followed by px, ch (characters) or %, e.g. 800px, 80ch or 60%. Leave empty to use the default width.",
         "maxWidthInvalid": "Enter a number followed by px, ch or %, e.g. 800px.",

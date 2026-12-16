@@ -11,6 +11,8 @@ export interface IMuyaOptions {
     fontSize: number;
     lineHeight: number;
     editorFontFamily?: string;
+    /** Headings (h1–h6). Empty or absent: headings use `editorFontFamily`. */
+    headingFontFamily?: string;
     codeFontSize?: number;
     codeFontFamily?: string;
     wrapCodeBlocks?: boolean;

@@ -23,6 +23,8 @@
       "export": "Exporteren",
       "exportHtml": "Exporteren als HTML",
       "exportPdf": "Exporteren als PDF",
+      "exportDocx": "Exporteren als Word (.docx)",
+      "exportOdt": "Exporteren als OpenDocument (.odt)",
       "convertWithPandoc": "Converteren met Pandoc",
       "import": "Importeren",
       "print": "Afdrukken",
@@ -337,6 +339,8 @@
     "showFrontMatter": "Front Matter tonen",
     "style": {
       "label": "Stijl",
+      "useEditorFonts": "Lettertypen van de editor gebruiken",
+      "useEditorFontsDetail": "Afdrukken en exporteren met de lettertypen voor tekst, koppen en code uit Voorkeuren → Weergave. Een hieronder gekozen lettertype heeft voor de tekst voorrang.",
       "overwriteThemeFont": "Thema-lettertype overschrijven",
       "fontFamily": "Lettertypefamilie:",
       "fontSize": "Lettergrootte",
@@ -466,7 +470,10 @@
         "description": "Pandoc-conversie inschakelen",
         "detailedDescription": "Toont conversieopdrachten in het menu. Pandoc moet geïnstalleerd zijn.",
         "found": "Gevonden: {path}",
-        "notFound": "Niet gevonden"
+        "notFound": "Niet gevonden",
+        "referenceDocx": "Word-referentiedocument (.docx)",
+        "referenceOdt": "OpenDocument-referentiedocument (.odt)",
+        "referenceNotes": "Volledig pad van een document waarvan de export de stijlen overneemt (lettertypen, koppen, tabellen, paginaformaat). Laat leeg voor de lettertypen van de editor, A4-pagina's en tabellen met randen."
       },
       "sidebar": {
         "title": "Zijbalk en inhoudsopgave",
@@ -525,6 +532,9 @@
         "fontSize": "Lettergrootte",
         "lineHeight": "Regelhoogte",
         "fontFamily": "Lettertypefamilie",
+        "fontFamilyNotes": "Het eerste geïnstalleerde lettertype wordt gebruikt; de volgende dienen als reserve voor ontbrekende lettertypen of tekens. Geldt voor het hele document op het scherm; Markdown-bestanden slaan geen lettertype op.",
+        "headingFontFamily": "Lettertype voor koppen",
+        "headingFontFamilyNotes": "Lettertype voor koppen (H1–H6). Laat leeg om het tekstlettertype te gebruiken.",
         "maxWidth": "Maximale breedte van de editorinhoud",
         "maxWidthNotes": "Maximale breedte van editorinhoud. Voer een getal in gevolgd door px, ch (tekens) of %, bijvoorbeeld 800px, 80ch of 60%. Laat leeg om de standaardbreedte te gebruiken.",
         "maxWidthInvalid": "Voer een getal in gevolgd door px, ch of %, bijvoorbeeld 800px.",

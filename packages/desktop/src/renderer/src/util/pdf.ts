@@ -17,6 +17,10 @@ export interface PdfCssOptions {
   showFrontMatter?: boolean
   theme?: string
   headerFooterFontSize?: number
+  /** The editor's text font stack (CSS syntax, as Preferences store it). */
+  editorFontFamily?: string
+  /** The editor's heading font stack; empty means "same as the text". */
+  headingFontFamily?: string
   [key: string]: unknown
 }
 
@@ -33,7 +37,9 @@ export const getCssForOptions = async(options: PdfCssOptions): Promise<string> =
     autoNumberingHeadings,
     showFrontMatter,
     theme,
-    headerFooterFontSize
+    headerFooterFontSize,
+    editorFontFamily,
+    headingFontFamily
   } = options
   const isPrintable = type !== 'styledHtml'
 
@@ -73,6 +79,19 @@ export const getCssForOptions = async(options: PdfCssOptions): Promise<string> =
         }
       }
     }
+  }
+
+  // Editor fonts come after the theme so the document prints as it looks on
+  // screen, and before the "Overwrite theme font" family, which still wins.
+  if (editorFontFamily) {
+    const textStack = `${NOTATION_FONT_FAMILIES},${editorFontFamily},${FALLBACK_FONT_FAMILIES}`
+    output += `.markdown-body{font-family:${textStack};}`
+    // The overwrite family is prepended below, so it would lose to this rule.
+    if (!fontFamily) output += `.hf-container{font-family:${textStack};}`
+  }
+  if (headingFontFamily) {
+    const textFallback = editorFontFamily ? `${editorFontFamily},` : ''
+    output += `.markdown-body :is(h1,h2,h3,h4,h5,h6){font-family:${NOTATION_FONT_FAMILIES},${headingFontFamily},${textFallback}${FALLBACK_FONT_FAMILIES};}`
   }
 
   // Font options. Emitted AFTER the theme CSS so the "Overwrite theme font"

@@ -26,7 +26,7 @@ describe('tolerant preference persistence', () => {
     expect(file.update({ cjkEmphasis: 'false' }).status).toBe('failed')
     expect(file.get().cjkEmphasis).toBe(false)
   })
-  it.each(['editorFontFamily', 'codeFontFamily'] as const)('persists an empty %s as no custom font', key => {
+  it.each(['editorFontFamily', 'headingFontFamily', 'codeFontFamily'] as const)('persists an empty %s as no custom font', key => {
     const directory = profile()
     const file = new PreferenceFile(directory)
     expect(file.update({ [key]: 'Arial' }).status).toBe('persisted')

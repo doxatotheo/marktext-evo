@@ -23,6 +23,8 @@
       "export": "Exporter",
       "exportHtml": "Exporter en HTML",
       "exportPdf": "Exporter en PDF",
+      "exportDocx": "Exporter en Word (.docx)",
+      "exportOdt": "Exporter en OpenDocument (.odt)",
       "convertWithPandoc": "Convertir avec Pandoc",
       "import": "Importer",
       "print": "Imprimer",
@@ -337,6 +339,8 @@
     "showFrontMatter": "Afficher les métadonnées",
     "style": {
       "label": "Style",
+      "useEditorFonts": "Utiliser les polices de l’éditeur",
+      "useEditorFontsDetail": "Imprime et exporte avec les polices du texte, des titres et du code choisies dans Préférences → Apparence. Une police choisie ci-dessous reste prioritaire pour le texte.",
       "overwriteThemeFont": "Remplacer les paramètres de police du thème",
       "fontFamily": "Famille de police :",
       "fontSize": "Taille de police",
@@ -466,7 +470,10 @@
         "description": "Activer la conversion Pandoc",
         "detailedDescription": "Affiche les commandes de conversion dans le menu. Nécessite l’installation de Pandoc.",
         "found": "Trouvé : {path}",
-        "notFound": "Introuvable"
+        "notFound": "Introuvable",
+        "referenceDocx": "Modèle Word personnel (.docx)",
+        "referenceOdt": "Modèle OpenDocument personnel (.odt)",
+        "referenceNotes": "Chemin complet d’un document dont l’export reprend les styles (polices, titres, tableaux, format de page). Laissez vide pour utiliser les polices de l’éditeur, des pages A4 et des tableaux bordés."
       },
       "sidebar": {
         "title": "Barre latérale et table des matières",
@@ -524,7 +531,10 @@
         "title": "Éditeur de texte",
         "fontSize": "Taille de police",
         "lineHeight": "Hauteur de ligne",
-        "fontFamily": "Famille de police",
+        "fontFamily": "Police du texte",
+        "fontFamilyNotes": "La première police installée est utilisée ; les suivantes servent de secours si une police ou un caractère manque. S’applique à tout le document à l’écran ; un fichier Markdown n’enregistre aucune police.",
+        "headingFontFamily": "Police des titres",
+        "headingFontFamilyNotes": "Police utilisée pour les titres (H1 à H6). Laissez vide pour reprendre la police du texte.",
         "maxWidth": "Largeur maximale du contenu de l’éditeur",
         "maxWidthNotes": "Largeur maximale du contenu de l'éditeur. Saisissez un nombre suivi de px, ch (caractères) ou %, par exemple 800px, 80ch ou 60%. Laissez vide pour utiliser la largeur par défaut.",
         "maxWidthInvalid": "Saisissez un nombre suivi de px, ch ou %, par exemple 800px.",

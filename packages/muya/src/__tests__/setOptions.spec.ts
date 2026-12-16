@@ -153,6 +153,20 @@ describe('muya runtime options', () => {
         expect(style.getPropertyValue('--mu-code-font-family')).toBe('Fira Code');
     });
 
+    it('setOptions sets and clears the heading font', () => {
+        const muya = bootMuya('# Title\n');
+        const { style } = muya.domNode;
+        muya.setOptions({ headingFontFamily: '"EB Garamond", serif' });
+        expect(style.getPropertyValue('--mu-heading-font-family')).toBe('"EB Garamond", serif');
+        // Clearing returns headings to the text font instead of keeping the old one.
+        muya.setOptions({ headingFontFamily: '' });
+        expect(style.getPropertyValue('--mu-heading-font-family')).toBe('');
+        // Options that do not mention the heading font leave it alone.
+        muya.setOptions({ headingFontFamily: 'Inter' });
+        muya.setOptions({ fontSize: 17 });
+        expect(style.getPropertyValue('--mu-heading-font-family')).toBe('Inter');
+    });
+
     it('setOptions toggles the .mu-code-wrap class', () => {
         const muya = bootMuya('x\n');
         muya.setOptions({ wrapCodeBlocks: true });

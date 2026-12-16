@@ -85,6 +85,16 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "category": "general",
     "label": "preferences.general.sidebar.fileSortOrder.title"
   },
+  "pandocReferenceDocx": {
+    "category": "images",
+    "label": "preferences.general.pandoc.referenceDocx",
+    "notes": "preferences.general.pandoc.referenceNotes"
+  },
+  "pandocReferenceOdt": {
+    "category": "images",
+    "label": "preferences.general.pandoc.referenceOdt",
+    "notes": "preferences.general.pandoc.referenceNotes"
+  },
   "showPandocConvert": {
     "category": "images",
     "label": "preferences.general.pandoc.description"
@@ -103,7 +113,13 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
   },
   "editorFontFamily": {
     "category": "appearance",
-    "label": "preferences.editor.textEditor.fontFamily"
+    "label": "preferences.editor.textEditor.fontFamily",
+    "notes": "preferences.editor.textEditor.fontFamilyNotes"
+  },
+  "headingFontFamily": {
+    "category": "appearance",
+    "label": "preferences.editor.textEditor.headingFontFamily",
+    "notes": "preferences.editor.textEditor.headingFontFamilyNotes"
   },
   "codeFontFamily": {
     "category": "appearance",

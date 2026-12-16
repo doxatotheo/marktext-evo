@@ -218,6 +218,20 @@
           :message="pandocStatus"
           @check="probePandoc"
         />
+        <text-box
+          id="setting-pandocReferenceDocx"
+          :description="preferenceLabel('pandocReferenceDocx')"
+          :notes="preferenceNotes('pandocReferenceDocx')"
+          :input="pandocReferenceDocx"
+          :on-change="(value) => onSelectChange('pandocReferenceDocx', value)"
+        />
+        <text-box
+          id="setting-pandocReferenceOdt"
+          :description="preferenceLabel('pandocReferenceOdt')"
+          :notes="preferenceNotes('pandocReferenceOdt')"
+          :input="pandocReferenceOdt"
+          :on-change="(value) => onSelectChange('pandocReferenceOdt', value)"
+        />
       </template>
     </compound>
   </div>
@@ -240,6 +254,7 @@ import type { CommandDetectionState } from '../common/types'
 import Range from '../common/range/index.vue'
 import CurSelect from '../common/select/index.vue'
 import Bool from '../common/bool/index.vue'
+import TextBox from '../common/textBox/index.vue'
 import { pandocSwitchState } from './pandoc'
 import type { PandocCommandInfo } from '@shared/types/pandoc'
 import { isMac } from '@/util'
@@ -289,7 +304,9 @@ const {
   openedFilesInSidebar,
   autoRevealInSidebar,
   openFilesInPreviewMode,
-  showPandocConvert
+  showPandocConvert,
+  pandocReferenceDocx,
+  pandocReferenceOdt
 } = storeToRefs(preferenceStore)
 
 const pandocProbe = ref<PandocCommandInfo | null>(null)

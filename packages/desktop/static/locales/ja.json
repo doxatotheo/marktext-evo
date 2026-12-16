@@ -23,6 +23,8 @@
       "export": "エクスポート",
       "exportHtml": "HTML としてエクスポート",
       "exportPdf": "PDF としてエクスポート",
+      "exportDocx": "Word としてエクスポート (.docx)",
+      "exportOdt": "OpenDocument としてエクスポート (.odt)",
       "convertWithPandoc": "Pandoc で変換",
       "import": "インポート",
       "print": "印刷",
@@ -337,6 +339,8 @@
     "showFrontMatter": "フロントマターを表示",
     "style": {
       "label": "スタイル",
+      "useEditorFonts": "エディターのフォントを使用",
+      "useEditorFontsDetail": "環境設定 → 外観で選んだ本文・見出し・コードのフォントで印刷・エクスポートします。下で選んだフォントは本文に優先して使われます。",
       "overwriteThemeFont": "テーマのフォント設定を上書き",
       "fontFamily": "フォントファミリー :",
       "fontSize": "フォントサイズ",
@@ -466,7 +470,10 @@
         "description": "Pandoc 形式変換を有効化",
         "detailedDescription": "メニューに形式変換コマンドを表示します。Pandoc のインストールが必要です。",
         "found": "検出: {path}",
-        "notFound": "見つかりません"
+        "notFound": "見つかりません",
+        "referenceDocx": "Word の参照文書 (.docx)",
+        "referenceOdt": "OpenDocument の参照文書 (.odt)",
+        "referenceNotes": "エクスポートがスタイル（フォント、見出し、表、用紙サイズ）を引き継ぐ文書のフルパス。空欄の場合はエディターのフォント、A4 用紙、罫線付きの表を使います。"
       },
       "sidebar": {
         "title": "サイドバーと目次",
@@ -525,6 +532,9 @@
         "fontSize": "フォントサイズ",
         "lineHeight": "行の高さ",
         "fontFamily": "フォントファミリー",
+        "fontFamilyNotes": "インストールされている最初のフォントが使われ、以降のフォントはフォントや文字が見つからない場合の代替になります。画面上の文書全体に適用されます。Markdown ファイルはフォントを保存しません。",
+        "headingFontFamily": "見出しのフォント",
+        "headingFontFamilyNotes": "見出し（H1〜H6）に使うフォント。空欄の場合は本文のフォントを使います。",
         "maxWidth": "エディター内容の最大幅",
         "maxWidthNotes": "エディターコンテンツの最大幅。数値の後に単位 px、ch (文字数)、% のいずれかを付けて入力します (例 : 800px、80ch、60%)。空欄の場合は既定の幅を使用します。",
         "maxWidthInvalid": "数値の後に px、ch、% のいずれかを付けて入力してください (例 : 800px)。",

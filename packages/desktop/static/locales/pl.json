@@ -23,6 +23,8 @@
       "export": "Eksportuj",
       "exportHtml": "Eksportuj jako HTML",
       "exportPdf": "Eksportuj jako PDF",
+      "exportDocx": "Eksportuj jako Word (.docx)",
+      "exportOdt": "Eksportuj jako OpenDocument (.odt)",
       "convertWithPandoc": "Konwertuj za pomocą Pandoc",
       "import": "Importuj",
       "print": "Drukuj",
@@ -337,6 +339,8 @@
     "showFrontMatter": "Pokaż Front Matter",
     "style": {
       "label": "Styl",
+      "useEditorFonts": "Użyj czcionek edytora",
+      "useEditorFontsDetail": "Drukuj i eksportuj z czcionkami tekstu, nagłówków i kodu wybranymi w Preferencje → Wygląd. Czcionka wybrana poniżej ma pierwszeństwo dla tekstu.",
       "overwriteThemeFont": "Zastąp ustawienia czcionki motywu",
       "fontFamily": "Rodzina czcionek:",
       "fontSize": "Rozmiar czcionki",
@@ -466,7 +470,10 @@
         "description": "Włącz konwersję Pandoc",
         "detailedDescription": "Pokazuj w menu polecenia konwersji formatów. Wymaga zainstalowanego programu Pandoc.",
         "found": "Znaleziono: {path}",
-        "notFound": "Nie znaleziono"
+        "notFound": "Nie znaleziono",
+        "referenceDocx": "Dokument wzorcowy Word (.docx)",
+        "referenceOdt": "Dokument wzorcowy OpenDocument (.odt)",
+        "referenceNotes": "Pełna ścieżka dokumentu, którego style (czcionki, nagłówki, tabele, rozmiar strony) kopiuje eksport. Pozostaw puste, aby użyć czcionek edytora, stron A4 i tabel z obramowaniem."
       },
       "sidebar": {
         "title": "Pasek boczny i spis treści",
@@ -525,6 +532,9 @@
         "fontSize": "Rozmiar czcionki",
         "lineHeight": "Interlinia",
         "fontFamily": "Rodzina czcionek",
+        "fontFamilyNotes": "Używana jest pierwsza zainstalowana czcionka; kolejne są zapasowe, gdy brakuje czcionki lub znaku. Dotyczy całego dokumentu na ekranie; pliki Markdown nie zapisują czcionki.",
+        "headingFontFamily": "Czcionka nagłówków",
+        "headingFontFamilyNotes": "Czcionka nagłówków (H1–H6). Pozostaw puste, aby użyć czcionki tekstu.",
         "maxWidth": "Maksymalna szerokość treści edytora",
         "maxWidthNotes": "Maksymalna szerokość treści edytora. Wpisz liczbę z jednostką px, ch (znaki) lub %, np. 800px, 80ch lub 60%. Pozostaw puste, aby użyć domyślnej szerokości.",
         "maxWidthInvalid": "Wpisz liczbę z jednostką px, ch lub %, np. 800px.",

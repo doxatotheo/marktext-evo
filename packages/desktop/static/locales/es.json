@@ -23,6 +23,8 @@
       "export": "Exportar",
       "exportHtml": "Exportar como HTML",
       "exportPdf": "Exportar como PDF",
+      "exportDocx": "Exportar como Word (.docx)",
+      "exportOdt": "Exportar como OpenDocument (.odt)",
       "convertWithPandoc": "Convertir con Pandoc",
       "import": "Importar",
       "print": "Imprimir",
@@ -337,6 +339,8 @@
     "showFrontMatter": "Mostrar metadatos",
     "style": {
       "label": "Estilo",
+      "useEditorFonts": "Usar las fuentes del editor",
+      "useEditorFontsDetail": "Imprime y exporta con las fuentes de texto, títulos y código elegidas en Preferencias → Apariencia. Una fuente elegida abajo sigue teniendo prioridad para el texto.",
       "overwriteThemeFont": "Sobrescribir configuración de fuente del tema",
       "fontFamily": "Familia de fuente:",
       "fontSize": "Tamaño de fuente",
@@ -466,7 +470,10 @@
         "description": "Activar la conversión con Pandoc",
         "detailedDescription": "Muestra comandos de conversión en el menú. Requiere instalar Pandoc.",
         "found": "Encontrado: {path}",
-        "notFound": "No encontrado"
+        "notFound": "No encontrado",
+        "referenceDocx": "Documento de referencia de Word (.docx)",
+        "referenceOdt": "Documento de referencia OpenDocument (.odt)",
+        "referenceNotes": "Ruta completa de un documento cuyos estilos (fuentes, títulos, tablas, tamaño de página) copia la exportación. Déjelo vacío para usar las fuentes del editor, páginas A4 y tablas con bordes."
       },
       "sidebar": {
         "title": "Barra lateral e índice",
@@ -525,6 +532,9 @@
         "fontSize": "Tamaño de fuente",
         "lineHeight": "Altura de línea",
         "fontFamily": "Familia de fuente",
+        "fontFamilyNotes": "Se usa la primera fuente instalada; las siguientes sirven de respaldo si falta una fuente o un carácter. Se aplica a todo el documento en pantalla; un archivo Markdown no guarda ninguna fuente.",
+        "headingFontFamily": "Fuente de los títulos",
+        "headingFontFamilyNotes": "Fuente usada para los títulos (H1–H6). Déjelo vacío para usar la fuente del texto.",
         "maxWidth": "Anchura máxima del contenido del editor",
         "maxWidthNotes": "Ancho máximo del contenido del editor. Introduce un número seguido de px, ch (caracteres) o %, por ejemplo 800px, 80ch o 60%. Déjalo vacío para usar el ancho predeterminado.",
         "maxWidthInvalid": "Introduce un número seguido de px, ch o %, por ejemplo 800px.",

@@ -107,6 +107,12 @@
           name="style"
         >
           <bool
+            :description="t('exportSettings.style.useEditorFonts')"
+            :detailed-description="t('exportSettings.style.useEditorFontsDetail')"
+            :bool="useEditorFonts"
+            :on-change="(value: unknown) => onSelectChange('useEditorFonts', value)"
+          />
+          <bool
             :description="t('exportSettings.style.overwriteThemeFont')"
             :bool="fontSettingsOverwrite"
             :on-change="(value: unknown) => onSelectChange('fontSettingsOverwrite', value)"
@@ -311,6 +317,7 @@ const pageMarginRight = ref(15)
 const pageMarginBottom = ref(20)
 const pageMarginLeft = ref(15)
 const fontSettingsOverwrite = ref(false)
+const useEditorFonts = ref(true)
 const fontFamily = ref('Default')
 const fontSize = ref(14)
 const lineHeight = ref(1.5)
@@ -346,6 +353,7 @@ const persistableSettings: Record<string, Ref<unknown>> = {
   pageMarginRight,
   pageMarginBottom,
   pageMarginLeft,
+  useEditorFonts,
   fontSettingsOverwrite,
   fontFamily,
   fontSize,
@@ -431,8 +439,9 @@ const handleClicked = () => {
     autoNumberingHeadings: autoNumberingHeadings.value,
     showFrontMatter: showFrontMatter.value,
     theme: theme.value === 'default' ? null : theme.value,
+    useEditorFonts: useEditorFonts.value,
     // An empty title falls back to the UI language, not to an English default.
-    tocTitle: tocTitle.value.trim() || t('exportSettings.toc.title'),
+    tocTitle: String(tocTitle.value ?? '').trim() || t('exportSettings.toc.title'),
     tocIncludeTopHeading: tocIncludeTopHeading.value
   }
 
@@ -486,6 +495,7 @@ const onSelectChange = (key: string, value: unknown) => {
     htmlTitle,
     pageSize,
     isLandscape,
+    useEditorFonts,
     fontSettingsOverwrite,
     fontFamily,
     fontSize,

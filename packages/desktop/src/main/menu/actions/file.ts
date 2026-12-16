@@ -36,6 +36,8 @@ import pandoc, {
   shouldMirrorMedia
 } from '../../utils/pandoc'
 import { t, getCurrentLanguage } from '../../i18n'
+import { isStyledPandocTarget } from '../../utils/pandocStyling'
+import { prepareStyledExport } from '../../utils/pandocStyledExport'
 import type { PandocExportPayload, TabOptions } from '@shared/types/files'
 
 export interface ManagedFileActions {
@@ -200,7 +202,9 @@ const handlePandocExport = async(e: IpcMainEvent, payload: PandocExportPayload):
     texMathGfm,
     texMathSingleBackslash,
     texMathDoubleBackslash,
-    fancyLists
+    fancyLists,
+    fonts,
+    referenceDoc
   } = payload
   // The save dialog and pandoc's link resolution both need the document's folder.
   const sourceDir = pathname ? path.dirname(pathname) : undefined
@@ -234,17 +238,28 @@ const handlePandocExport = async(e: IpcMainEvent, payload: PandocExportPayload):
     const linksMedia = formatLinksMedia(format.target)
     const media = linksMedia ? await listLinkedMedia(markdown, reader) : []
 
-    const { warnings } = await pandoc.toFile(format.target, filePath, markdown, {
-      cwd: sourceDir,
-      resourcePath: sourceDir,
-      mirrorMedia: linksMedia && shouldMirrorMedia(media, sourceDir, filePath),
-      reader,
-      // Only EPUB takes a title, for its title page; `lang` is the app's, not the spawn locale.
-      metadata: {
-        ...(format.target === 'epub3' ? { title: title || stem } : {}),
-        lang: getPandocLanguage(getCurrentLanguage())
-      }
-    })
+    // DOCX and ODT take the editor's fonts, A4 pages and bordered tables.
+    const styling = isStyledPandocTarget(format.target)
+      ? await prepareStyledExport(format.target, fonts ?? { text: '', heading: '', code: '' }, referenceDoc ?? '')
+      : null
+    let warnings: string
+    try {
+      ;({ warnings } = await pandoc.toFile(format.target, filePath, markdown, {
+        cwd: sourceDir,
+        resourcePath: sourceDir,
+        mirrorMedia: linksMedia && shouldMirrorMedia(media, sourceDir, filePath),
+        reader,
+        // Only EPUB takes a title, for its title page; `lang` is the app's, not the spawn locale.
+        metadata: {
+          ...(format.target === 'epub3' ? { title: title || stem } : {}),
+          lang: getPandocLanguage(getCurrentLanguage())
+        },
+        extraArgs: styling?.extraArgs
+      }))
+      await styling?.finish(filePath)
+    } finally {
+      await styling?.cleanup()
+    }
 
     // Pandoc can exit successfully after replacing unreadable images with alt text; surface its nonblank warnings.
     const message = summarizePandocWarnings(warnings)

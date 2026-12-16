@@ -23,6 +23,8 @@
       "export": "匯出",
       "exportHtml": "匯出為 HTML",
       "exportPdf": "匯出為 PDF",
+      "exportDocx": "匯出為 Word (.docx)",
+      "exportOdt": "匯出為 OpenDocument (.odt)",
       "convertWithPandoc": "使用 Pandoc 轉換",
       "import": "匯入",
       "print": "列印",
@@ -337,6 +339,8 @@
     "showFrontMatter": "顯示前置資料",
     "style": {
       "label": "樣式",
+      "useEditorFonts": "使用編輯器字型",
+      "useEditorFontsDetail": "使用 偏好設定 → 外觀 中選擇的內文、標題和程式碼字型進行列印與匯出。下方選擇的字型對內文優先。",
       "overwriteThemeFont": "覆寫主題字型設定",
       "fontFamily": "字型系列：",
       "fontSize": "字型大小",
@@ -466,7 +470,10 @@
         "description": "啟用 Pandoc 格式轉換",
         "detailedDescription": "在選單中顯示格式轉換命令，需要先安裝 Pandoc。",
         "found": "已找到：{path}",
-        "notFound": "未找到"
+        "notFound": "未找到",
+        "referenceDocx": "Word 參考文件 (.docx)",
+        "referenceOdt": "OpenDocument 參考文件 (.odt)",
+        "referenceNotes": "匯出時沿用其樣式（字型、標題、表格、頁面大小）的文件完整路徑。留空則使用編輯器字型、A4 頁面與有框線的表格。"
       },
       "sidebar": {
         "title": "側邊欄與目錄",
@@ -525,6 +532,9 @@
         "fontSize": "字型大小",
         "lineHeight": "行高",
         "fontFamily": "字型系列",
+        "fontFamilyNotes": "使用第一個已安裝的字型；其後的字型在缺少字型或字元時作為備用。適用於螢幕上的整份文件；Markdown 檔案不儲存字型。",
+        "headingFontFamily": "標題字型",
+        "headingFontFamilyNotes": "用於標題（H1–H6）的字型。留空則使用內文字型。",
         "maxWidth": "編輯器內容最大寬度",
         "maxWidthNotes": "編輯器內容的最大寬度。數字後需帶單位 px、ch（字元數）或 %，例如 800px、80ch、60%。留空則使用預設寬度。",
         "maxWidthInvalid": "請輸入數字並帶上單位 px、ch 或 %，例如 800px。",

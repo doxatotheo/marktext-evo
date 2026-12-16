@@ -140,6 +140,10 @@ export interface PandocExportPayload {
   texMathSingleBackslash: boolean
   texMathDoubleBackslash: boolean
   fancyLists: boolean
+  /** Editor font stacks (CSS syntax) that style DOCX and ODT exports. */
+  fonts?: { text: string; heading: string; code: string }
+  /** A user's reference document for this target, replacing the generated one. */
+  referenceDoc?: string
 }
 
 /** Position in normalized editor text, independent of its disk line endings. */

@@ -23,6 +23,8 @@
       "export": "导出",
       "exportHtml": "导出为 HTML",
       "exportPdf": "导出为 PDF",
+      "exportDocx": "导出为 Word (.docx)",
+      "exportOdt": "导出为 OpenDocument (.odt)",
       "convertWithPandoc": "使用 Pandoc 转换",
       "import": "导入",
       "print": "打印",
@@ -335,6 +337,8 @@
     },
     "style": {
       "label": "样式",
+      "useEditorFonts": "使用编辑器字体",
+      "useEditorFontsDetail": "使用 偏好设置 → 外观 中选择的正文、标题和代码字体进行打印和导出。下方选择的字体对正文优先。",
       "overwriteThemeFont": "覆盖主题字体设置",
       "fontFamily": "字体系列：",
       "fontSize": "字体大小",
@@ -466,7 +470,10 @@
         "description": "启用 Pandoc 格式转换",
         "detailedDescription": "在菜单中显示格式转换命令，需要先安装 Pandoc。",
         "found": "已找到：{path}",
-        "notFound": "未找到"
+        "notFound": "未找到",
+        "referenceDocx": "Word 参考文档 (.docx)",
+        "referenceOdt": "OpenDocument 参考文档 (.odt)",
+        "referenceNotes": "导出时沿用其样式（字体、标题、表格、页面大小）的文档的完整路径。留空则使用编辑器字体、A4 页面和带边框的表格。"
       },
       "sidebar": {
         "title": "侧边栏和目录",
@@ -525,6 +532,9 @@
         "fontSize": "字体大小",
         "lineHeight": "行高",
         "fontFamily": "字体系列",
+        "fontFamilyNotes": "使用第一个已安装的字体；其后的字体在缺少字体或字符时作为备用。适用于屏幕上的整个文档；Markdown 文件不保存字体。",
+        "headingFontFamily": "标题字体",
+        "headingFontFamilyNotes": "用于标题（H1–H6）的字体。留空则使用正文字体。",
         "maxWidth": "编辑器内容最大宽度",
         "maxWidthNotes": "编辑器内容的最大宽度。数字后需带单位 px、ch（字符数）或 %，例如 800px、80ch、60%。留空则使用默认宽度。",
         "maxWidthInvalid": "请输入数字并带上单位 px、ch 或 %，例如 800px。",

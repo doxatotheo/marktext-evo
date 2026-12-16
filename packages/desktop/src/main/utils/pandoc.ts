@@ -285,6 +285,10 @@ const getCommand = async(): Promise<string> => (await findCommand()) ?? pandocCo
 interface PandocFn {
   (from: string, to: string, ...args: string[]): Promise<string>
   exists: () => Promise<boolean>
+  /** The first line of `pandoc --version`, or '' when it cannot run. */
+  versionBanner: () => Promise<string>
+  /** A file pandoc ships, such as `reference.docx`, from `--print-default-data-file`. */
+  readDataFile: (name: string) => Promise<Buffer>
   toFile: (
     to: string,
     outputPath: string,
@@ -310,6 +314,37 @@ const pandoc = (async(from: string, to: string, ...args: string[]): Promise<stri
 }) as PandocFn
 
 pandoc.exists = async(): Promise<boolean> => (await findCommand()) !== null
+
+pandoc.versionBanner = async(): Promise<string> => {
+  const command = await getCommand()
+  return new Promise((resolve) => {
+    const proc = spawn(command, ['--version'])
+    let banner = ''
+    proc.on('error', () => resolve(''))
+    proc.stdout.on('data', (chunk: Buffer | string) => {
+      banner += chunk.toString()
+    })
+    proc.on('close', () => resolve(banner.split(/\r?\n/)[0] ?? ''))
+  })
+}
+
+pandoc.readDataFile = async(name: string): Promise<Buffer> => {
+  const command = await getCommand()
+  return new Promise((resolve, reject) => {
+    const proc = spawn(command, ['--print-default-data-file', name])
+    const chunks: Buffer[] = []
+    let errorOutput = ''
+    proc.on('error', reject)
+    proc.stdout.on('data', (chunk: Buffer) => chunks.push(chunk))
+    proc.stderr.on('data', (chunk: Buffer | string) => {
+      errorOutput += chunk.toString()
+    })
+    proc.on('close', (code: number | null) => {
+      if (code === 0) resolve(Buffer.concat(chunks))
+      else reject(new Error(errorOutput.trim() || `pandoc exited with code ${String(code)}`))
+    })
+  })
+}
 
 // The file `PATH` would run for `command`, or `null` when it holds none.
 export const findOnPath = (
@@ -352,6 +387,8 @@ export interface PandocToFileOptions {
   /** Reader used to parse `input`; see `getPandocReader`. */
   reader?: string
   metadata?: Record<string, string>
+  /** Appended before the output, e.g. `--reference-doc` and `--lua-filter`. */
+  extraArgs?: string[]
 }
 
 export interface PandocToFileResult {
@@ -373,7 +410,8 @@ pandoc.toFile = async(
       reader = getPandocReader({ superSubScript: false }),
       metadata = {},
       resourcePath,
-      mirrorMedia
+      mirrorMedia,
+      extraArgs = []
     } = options
     const option = ['-f', reader, '-t', to, '-s']
     // pandoc splits `--metadata` on the first colon only, so "Q3: plan" survives.
@@ -386,6 +424,7 @@ pandoc.toFile = async(
       option.push('--extract-media=.')
       if (resourcePath) option.push(`--resource-path=${resourcePath}`)
     }
+    option.push(...extraArgs)
     option.push('-o', outputPath)
     // The links pandoc writes are relative to where it runs, so a mirrored export has
     // to run in the folder it is written to.

@@ -43,8 +43,17 @@
           id="setting-editorFontFamily"
           multiple
           :description="preferenceLabel('editorFontFamily')"
+          :notes="preferenceNotes('editorFontFamily')"
           :value="editorFontFamily"
           :on-change="(value) => onSelectChange('editorFontFamily', value)"
+        />
+        <font-text-box
+          id="setting-headingFontFamily"
+          multiple
+          :description="preferenceLabel('headingFontFamily')"
+          :notes="preferenceNotes('headingFontFamily')"
+          :value="headingFontFamily"
+          :on-change="(value) => onSelectChange('headingFontFamily', value)"
         />
         <font-text-box
           id="setting-codeFontFamily"
@@ -258,6 +267,7 @@ const defaultEncodingOptions = getDefaultEncodingOptions()
 const {
   fontSize,
   editorFontFamily,
+  headingFontFamily,
   lineHeight,
   autoPairBracket,
   autoPairMarkdownSyntax,

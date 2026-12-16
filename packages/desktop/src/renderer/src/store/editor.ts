@@ -1258,6 +1258,15 @@ export const useEditorStore = defineStore('editor', {
         texMathSingleBackslash: preferencesStore.texMathSingleBackslash === true,
         texMathDoubleBackslash: preferencesStore.texMathDoubleBackslash === true,
         fancyLists: preferencesStore.fancyLists === true,
+        fonts: {
+          text: preferencesStore.editorFontFamily,
+          heading: preferencesStore.headingFontFamily,
+          code: preferencesStore.codeFontFamily
+        },
+        referenceDoc:
+          target === 'docx'
+            ? preferencesStore.pandocReferenceDocx
+            : target === 'odt' ? preferencesStore.pandocReferenceOdt : '',
         title: this.documentTitle,
         pathname
       })

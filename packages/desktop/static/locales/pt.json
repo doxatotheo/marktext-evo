@@ -23,6 +23,8 @@
       "export": "Exportar",
       "exportHtml": "Exportar como HTML",
       "exportPdf": "Exportar como PDF",
+      "exportDocx": "Exportar como Word (.docx)",
+      "exportOdt": "Exportar como OpenDocument (.odt)",
       "convertWithPandoc": "Converter com o Pandoc",
       "import": "Importar",
       "print": "Imprimir",
@@ -337,6 +339,8 @@
     "showFrontMatter": "Mostrar front matter",
     "style": {
       "label": "Estilo",
+      "useEditorFonts": "Usar as fontes do editor",
+      "useEditorFontsDetail": "Imprime e exporta com as fontes de texto, títulos e código escolhidas em Preferências → Aparência. Uma fonte escolhida abaixo continua a ter prioridade para o texto.",
       "overwriteThemeFont": "Sobrescrever configurações de fonte do tema",
       "fontFamily": "Família da fonte:",
       "fontSize": "Tamanho da fonte",
@@ -466,7 +470,10 @@
         "description": "Ativar conversão com Pandoc",
         "detailedDescription": "Mostra comandos de conversão no menu. É necessário instalar o Pandoc.",
         "found": "Encontrado: {path}",
-        "notFound": "Não encontrado"
+        "notFound": "Não encontrado",
+        "referenceDocx": "Documento de referência Word (.docx)",
+        "referenceOdt": "Documento de referência OpenDocument (.odt)",
+        "referenceNotes": "Caminho completo de um documento cujos estilos (fontes, títulos, tabelas, tamanho da página) a exportação copia. Deixe vazio para usar as fontes do editor, páginas A4 e tabelas com contornos."
       },
       "sidebar": {
         "title": "Barra lateral e índice",
@@ -525,6 +532,9 @@
         "fontSize": "Tamanho da fonte",
         "lineHeight": "Altura da linha",
         "fontFamily": "Família da fonte",
+        "fontFamilyNotes": "É usada a primeira fonte instalada; as seguintes servem de reserva se faltar uma fonte ou um caractere. Aplica-se a todo o documento no ecrã; um ficheiro Markdown não guarda nenhuma fonte.",
+        "headingFontFamily": "Fonte dos títulos",
+        "headingFontFamilyNotes": "Fonte usada nos títulos (H1–H6). Deixe vazio para usar a fonte do texto.",
         "maxWidth": "Largura máxima do conteúdo do editor",
         "maxWidthNotes": "Largura máxima do conteúdo do editor. Digite um número seguido de px, ch (caracteres) ou %, por exemplo 800px, 80ch ou 60%. Deixe vazio para usar a largura padrão.",
         "maxWidthInvalid": "Digite um número seguido de px, ch ou %, por exemplo 800px.",

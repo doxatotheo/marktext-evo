@@ -208,6 +208,7 @@ const {
   codeBlockLineNumbers,
   trimUnnecessaryCodeBlockEmptyLines,
   editorFontFamily,
+  headingFontFamily,
   hideQuickInsertHint,
   hideLinkPopup,
   autoCheck,
@@ -257,6 +258,9 @@ const toSequenceTheme = (value: string): IMuyaOptions['sequenceTheme'] =>
 const defaultFontFamily = DEFAULT_EDITOR_FONT_FAMILY
 const resolveEditorFont = (family: string): string =>
   family ? `${family}, ${defaultFontFamily}` : defaultFontFamily
+// Empty means "same as the text"; otherwise the text stack backs up the heading font.
+const resolveHeadingFont = (family: string, textFamily: string): string =>
+  family ? `${family}, ${resolveEditorFont(textFamily)}` : ''
 const resolveCodeFont = (family: string): string =>
   family ? `${family}, ${DEFAULT_CODE_FONT_FAMILY}` : DEFAULT_CODE_FONT_FAMILY
 const selectionChange = ref<ISelectionChangePayload | null>(null)
@@ -460,7 +464,16 @@ watch(lineHeight, (value, oldValue) => {
 
 watch(editorFontFamily, (value, oldValue) => {
   if (value !== oldValue && editor.value) {
-    editor.value.setOptions({ editorFontFamily: resolveEditorFont(value) })
+    editor.value.setOptions({
+      editorFontFamily: resolveEditorFont(value),
+      headingFontFamily: resolveHeadingFont(headingFontFamily.value, value)
+    })
+  }
+})
+
+watch(headingFontFamily, (value, oldValue) => {
+  if (value !== oldValue && editor.value) {
+    editor.value.setOptions({ headingFontFamily: resolveHeadingFont(value, editorFontFamily.value) })
   }
 })
 
@@ -1266,6 +1279,7 @@ interface ExportOptions {
   pageSizeWidth?: number
   pageSizeHeight?: number
   isLandscape?: boolean
+  useEditorFonts?: boolean
   [key: string]: unknown
 }
 
@@ -1281,7 +1295,12 @@ const handleExport = async (options: unknown) => {
   if (!muya) return
 
   editorStore.flushActiveEditor()
-  const extraCss = await getCssForOptions(opts as unknown as PdfCssOptions)
+  const cssOptions: PdfCssOptions = { ...(opts as unknown as PdfCssOptions) }
+  if (opts.useEditorFonts) {
+    cssOptions.editorFontFamily = editorFontFamily.value
+    cssOptions.headingFontFamily = headingFontFamily.value
+  }
+  const extraCss = await getCssForOptions(cssOptions)
   const tocOptions = {
     tocTitle: opts.tocTitle,
     tocIncludeTopHeading: opts.tocIncludeTopHeading
@@ -1760,6 +1779,7 @@ onMounted(() => {
     fontSize: fontSize.value,
     lineHeight: lineHeight.value,
     editorFontFamily: resolveEditorFont(editorFontFamily.value),
+    headingFontFamily: resolveHeadingFont(headingFontFamily.value, editorFontFamily.value),
     codeFontSize: codeFontSize.value,
     codeFontFamily: resolveCodeFont(codeFontFamily.value),
     wrapCodeBlocks: wrapCodeBlocks.value,

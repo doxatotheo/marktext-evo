@@ -1635,6 +1635,13 @@ function applyAppearance(domNode: HTMLElement, options: Partial<IMuyaOptions>) {
         style.setProperty('--mu-line-height', `${options.lineHeight}`);
     if (options.editorFontFamily)
         style.setProperty('--mu-font-family', options.editorFontFamily);
+    // Unlike the text font, the heading font can be cleared back to "same as text".
+    if ('headingFontFamily' in options) {
+        if (options.headingFontFamily)
+            style.setProperty('--mu-heading-font-family', options.headingFontFamily);
+        else
+            style.removeProperty('--mu-heading-font-family');
+    }
     if (typeof options.codeFontSize === 'number')
         style.setProperty('--mu-code-font-size', `${options.codeFontSize}px`);
     if (options.codeFontFamily)

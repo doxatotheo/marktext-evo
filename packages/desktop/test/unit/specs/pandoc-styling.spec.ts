@@ -1,0 +1,276 @@
+import { execFileSync, spawnSync } from 'child_process'
+import fs from 'fs'
+import os from 'os'
+import path from 'path'
+import { afterAll, describe, expect, it } from 'vitest'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import {
+  TABLE_WIDTHS_LUA,
+  addOdtTableBorders,
+  finishOdtExport,
+  parsePandocVersion,
+  pickFontFamily,
+  rewriteZipEntries,
+  setDocxA4,
+  splitFontStack,
+  styleDocxStyles,
+  styleOdtStyles,
+  styleReferenceDocument,
+  supportsTableWidthFilter
+} from 'main_renderer/utils/pandocStyling'
+
+// Excerpts of pandoc's default reference.docx / reference.odt, as pandoc 3 prints them.
+const DOCX_STYLES = `<w:styles>
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:asciiTheme="minorHAnsi" w:eastAsiaTheme="minorHAnsi" w:hAnsiTheme="minorHAnsi" w:cstheme="minorBidi" />
+        <w:sz w:val="24" />
+      </w:rPr>
+    </w:rPrDefault>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:styleId="Heading1">
+    <w:name w:val="Heading 1" />
+    <w:rPr>
+      <w:rFonts w:asciiTheme="majorHAnsi" w:eastAsiaTheme="majorEastAsia" w:hAnsiTheme="majorHAnsi" w:cstheme="majorBidi" />
+      <w:b />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="BodyText">
+    <w:name w:val="Body Text" />
+  </w:style>
+  <w:style w:type="table" w:default="1" w:styleId="Table">
+    <w:name w:val="Table" />
+    <w:tblPr>
+      <w:tblInd w:w="0" w:type="dxa" />
+      <w:tblCellMar>
+        <w:top w:w="0" w:type="dxa" />
+        <w:left w:w="108" w:type="dxa" />
+        <w:bottom w:w="0" w:type="dxa" />
+        <w:right w:w="108" w:type="dxa" />
+      </w:tblCellMar>
+    </w:tblPr>
+    <w:tblStylePr w:type="firstRow">
+      <w:tblPr>
+        <w:jc w:val="left"/>
+      </w:tblPr>
+    </w:tblStylePr>
+  </w:style>
+  <w:style w:type="character" w:customStyle="1" w:styleId="VerbatimChar">
+    <w:name w:val="Verbatim Char" />
+    <w:rPr>
+      <w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" />
+    </w:rPr>
+  </w:style>
+</w:styles>`
+
+const ODT_STYLES = `<office:document-styles xmlns:office="o">
+  <office:font-face-decls>
+    <style:font-face style:name="Arial" svg:font-family="Arial" />
+  </office:font-face-decls>
+  <office:styles>
+    <style:style style:name="Standard" style:family="paragraph"
+    style:class="text" />
+    <style:default-style style:family="paragraph">
+      <style:text-properties style:use-window-font-color="true" style:font-name="Times New Roman" fo:font-size="12pt" />
+    </style:default-style>
+    <style:style style:name="Heading" style:family="paragraph">
+      <style:text-properties style:font-name="Arial" fo:font-size="14pt" />
+    </style:style>
+    <style:style style:name="Preformatted_20_Text" style:family="paragraph">
+      <style:text-properties style:font-name="Courier New" fo:font-size="10pt" />
+    </style:style>
+  </office:styles>
+  <office:automatic-styles>
+    <style:page-layout style:name="Mpm1">
+      <style:page-layout-properties fo:page-width="8.5in" fo:page-height="11in" fo:margin-top="1in" fo:margin-bottom="1in" fo:margin-left="1in" fo:margin-right="1in" />
+    </style:page-layout>
+  </office:automatic-styles>
+</office:document-styles>`
+
+const FONTS = { text: 'EB Garamond', heading: 'Open Sans', code: 'DejaVu Sans Mono' }
+
+const docxStyle = (xml: string, id: string): string =>
+  new RegExp(`<w:style\\b[^>]*w:styleId="${id}"[\\s\\S]*?</w:style>`).exec(xml)?.[0] ?? ''
+
+describe('font stacks', () => {
+  it('splits a CSS stack into unquoted named families', () => {
+    expect(splitFontStack('"EB Garamond", \'Century Gothic\', serif, Arial')).toEqual([
+      'EB Garamond',
+      'Century Gothic',
+      'Arial'
+    ])
+    expect(splitFontStack('')).toEqual([])
+  })
+
+  it('picks the first installed family, or the first one when none is known', () => {
+    const installed = new Set(['century gothic', 'arial'])
+    expect(pickFontFamily('"Open Sans", "Century Gothic"', installed)).toBe('Century Gothic')
+    expect(pickFontFamily('"Open Sans", "Century Gothic"', new Set())).toBe('Open Sans')
+    expect(pickFontFamily('"Missing"', installed)).toBe('Missing')
+    expect(pickFontFamily('', installed)).toBe('')
+  })
+})
+
+describe('DOCX reference styles', () => {
+  const styled = styleDocxStyles(DOCX_STYLES, FONTS)
+
+  it('sets the text, heading and code fonts', () => {
+    expect(styled).toMatch(/<w:rPrDefault><w:rPr>\s*<w:rFonts w:ascii="EB Garamond"/)
+    expect(docxStyle(styled, 'Heading1')).toContain('w:ascii="Open Sans"')
+    expect(docxStyle(styled, 'Heading1')).not.toContain('majorHAnsi')
+    expect(docxStyle(styled, 'VerbatimChar')).toContain('w:ascii="DejaVu Sans Mono"')
+  })
+
+  it('gives headings the text font when no heading font is chosen', () => {
+    const sameFont = styleDocxStyles(DOCX_STYLES, { ...FONTS, heading: '' })
+    expect(docxStyle(sameFont, 'Heading1')).toContain('w:ascii="EB Garamond"')
+  })
+
+  it('leaves a role alone when its font is empty', () => {
+    const untouched = styleDocxStyles(DOCX_STYLES, { text: '', heading: '', code: '' })
+    expect(untouched).toContain('w:asciiTheme="minorHAnsi"')
+    expect(docxStyle(untouched, 'Heading1')).toContain('majorHAnsi')
+    expect(docxStyle(untouched, 'VerbatimChar')).toContain('Consolas')
+  })
+
+  it('frames the table style, before its cell margins as the schema orders them', () => {
+    const table = docxStyle(styled, 'Table')
+    expect(table).toMatch(/<w:tblInd [^>]*\/>\s*<w:tblBorders>.*<w:insideV w:val="single"[^>]*\/><\/w:tblBorders>\s*<w:tblCellMar>/s)
+    expect(table).toContain('<w:top w:w="57" w:type="dxa" />')
+    // Only the whole-table properties get borders, not the first-row format.
+    expect(table.match(/<w:tblBorders>/g)).toHaveLength(1)
+    // Styling twice does not add a second frame.
+    expect(docxStyle(styleDocxStyles(styled, FONTS), 'Table').match(/<w:tblBorders>/g)).toHaveLength(1)
+  })
+
+  it('escapes font names for XML attributes', () => {
+    const xml = styleDocxStyles(DOCX_STYLES, { ...FONTS, text: 'A&B "Pro"' })
+    expect(xml).toContain('w:ascii="A&amp;B &quot;Pro&quot;"')
+  })
+
+  it('replaces the empty section of the reference body with an A4 page', () => {
+    const a4 = setDocxA4('<w:body><w:p /><w:sectPr /></w:body>')
+    expect(a4).toContain('<w:pgSz w:w="11906" w:h="16838" />')
+    expect(a4.match(/<w:sectPr>/g)).toHaveLength(1)
+    expect(setDocxA4('<w:body><w:p /></w:body>')).toMatch(/<w:sectPr>.*<\/w:sectPr><\/w:body>$/)
+    expect(setDocxA4('<w:body><w:sectPr><w:pgSz w:w="12240" w:h="15840" /></w:sectPr></w:body>'))
+      .not.toContain('12240')
+  })
+})
+
+describe('ODT reference styles', () => {
+  const styled = styleOdtStyles(ODT_STYLES, FONTS)
+
+  it('declares the fonts and sets them on the default, heading and code styles', () => {
+    expect(styled).toContain('<style:font-face style:name="EB Garamond"')
+    expect(styled).toContain('<style:font-face style:name="DejaVu Sans Mono"')
+    expect(styled).toMatch(/<style:default-style style:family="paragraph">\s*<style:text-properties [^>]*style:font-name="EB Garamond"/)
+    expect(styled).toMatch(/style:name="Heading" [^>]*>\s*<style:text-properties style:font-name="Open Sans"/)
+    expect(styled).toMatch(/style:name="Standard"[^>]*\/>/)
+    expect(styled).toMatch(/style:name="Preformatted_20_Text" [^>]*>\s*<style:text-properties style:font-name="DejaVu Sans Mono"/)
+  })
+
+  it('turns the Letter page into A4 with 2 cm margins', () => {
+    expect(styled).toContain('fo:page-width="21cm" fo:page-height="29.7cm" fo:margin-top="2cm" fo:margin-bottom="2cm" fo:margin-left="2cm" fo:margin-right="2cm"')
+  })
+
+  it('frames the table cells pandoc writes borderless', () => {
+    const content = `<office:automatic-styles>
+    <style:style style:name="TableHeaderRowCell" style:family="table-cell">
+      <style:table-cell-properties fo:border="none" />
+    </style:style>
+    <style:style style:name="TableRowCell" style:family="table-cell">
+      <style:table-cell-properties fo:border="none" />
+    </style:style>
+    <style:style style:name="Other" style:family="table-cell">
+      <style:table-cell-properties fo:border="none" />
+    </style:style>
+    </office:automatic-styles>`
+    const framed = addOdtTableBorders(content)
+    expect(framed.match(/fo:border="0.5pt solid #a6a6a6" fo:padding="0.1cm"/g)).toHaveLength(2)
+    expect(framed).toMatch(/style:name="Other"[^]*fo:border="none"/)
+  })
+})
+
+describe('zip rewriting', () => {
+  it('rewrites only the named entries and keeps an uncompressed mimetype first', () => {
+    const archive = zipSync({
+      mimetype: [strToU8('application/vnd.oasis.opendocument.text'), { level: 0 }],
+      'content.xml': strToU8('<a>old</a>'),
+      'Pictures/x.png': new Uint8Array([1, 2, 3])
+    })
+    const rewritten = rewriteZipEntries(archive, { 'content.xml': (xml) => xml.replace('old', 'new') })
+    const entries = unzipSync(rewritten)
+    expect(Object.keys(entries)[0]).toBe('mimetype')
+    expect(strFromU8(entries['content.xml'])).toBe('<a>new</a>')
+    expect([...entries['Pictures/x.png']]).toEqual([1, 2, 3])
+    // ODF readers sniff the type from the bytes right after the first local header.
+    expect(strFromU8(rewritten.subarray(30, 38))).toBe('mimetype')
+    expect(strFromU8(rewritten.subarray(38, 38 + 39))).toBe('application/vnd.oasis.opendocument.text')
+  })
+})
+
+describe('pandoc version', () => {
+  it('parses the banner and gates the table filter on pandoc 2.10', () => {
+    expect(parsePandocVersion('pandoc 3.1.3')).toEqual([3, 1, 3])
+    expect(parsePandocVersion('pandoc.exe 2.9.2.1')).toEqual([2, 9, 2, 1])
+    expect(parsePandocVersion('')).toBeNull()
+    expect(supportsTableWidthFilter([3, 1, 3])).toBe(true)
+    expect(supportsTableWidthFilter([2, 10])).toBe(true)
+    expect(supportsTableWidthFilter([2, 9, 2, 1])).toBe(false)
+    expect(supportsTableWidthFilter(null)).toBe(false)
+  })
+})
+
+// The same pipeline against the pandoc on this machine, when there is one.
+const pandocBanner = spawnSync('pandoc', ['--version'], { encoding: 'utf8' })
+const hasPandoc = pandocBanner.status === 0 &&
+  supportsTableWidthFilter(parsePandocVersion(pandocBanner.stdout ?? ''))
+
+describe.skipIf(!hasPandoc)('export through the installed pandoc', () => {
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-pandoc-styling-'))
+  afterAll(() => fs.rmSync(workDir, { recursive: true, force: true }))
+
+  const markdown = '# Titre\n\n| Référence | Remarque |\n|---|---|\n' +
+    `| Jn 1.1 | ${'Une remarque nettement plus longue que la référence. '.repeat(3)} |\n`
+
+  const convert = (target: 'docx' | 'odt'): Uint8Array => {
+    const reference = styleReferenceDocument(
+      target,
+      execFileSync('pandoc', ['--print-default-data-file', `reference.${target}`]),
+      FONTS
+    )
+    const referencePath = path.join(workDir, `reference.${target}`)
+    const filterPath = path.join(workDir, 'widths.lua')
+    const outputPath = path.join(workDir, `out.${target}`)
+    fs.writeFileSync(referencePath, reference)
+    fs.writeFileSync(filterPath, TABLE_WIDTHS_LUA)
+    execFileSync('pandoc', ['-f', 'gfm', '-t', target, `--reference-doc=${referencePath}`, `--lua-filter=${filterPath}`, '-o', outputPath], {
+      input: markdown
+    })
+    return fs.readFileSync(outputPath)
+  }
+
+  it('writes a DOCX with the fonts, an A4 page and content-sized columns', () => {
+    const entries = unzipSync(convert('docx'))
+    const styles = strFromU8(entries['word/styles.xml'])
+    const document = strFromU8(entries['word/document.xml'])
+    expect(styles).toContain('w:ascii="EB Garamond"')
+    expect(styles).toContain('<w:tblBorders>')
+    // Pandoc rewrites the section, attribute order included.
+    expect(document).toMatch(/<w:pgSz (?=[^>]*w:w="11906")(?=[^>]*w:h="16838")[^>]*\/>/)
+    const columns = [...document.matchAll(/<w:gridCol w:w="(\d+)"/g)].map((match) => Number(match[1]))
+    expect(columns).toHaveLength(2)
+    expect(columns[1]).toBeGreaterThan(columns[0] * 2)
+  })
+
+  it('writes an ODT whose cells are framed once finished', () => {
+    const finished = unzipSync(finishOdtExport(convert('odt')))
+    const content = strFromU8(finished['content.xml'])
+    expect(content).toMatch(/style:name="TableRowCell"[^]*?fo:border="0.5pt solid #a6a6a6"/)
+    const styles = strFromU8(finished['styles.xml'])
+    expect(styles).toContain('fo:page-width="21cm"')
+    expect(styles).toMatch(/<style:style style:name="Heading"[^>]*>\s*<style:paragraph-properties[^>]*\/>\s*<style:text-properties style:font-name="Open Sans"/)
+  })
+})

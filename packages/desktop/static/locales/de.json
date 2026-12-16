@@ -23,6 +23,8 @@
       "export": "Exportieren",
       "exportHtml": "Als HTML exportieren",
       "exportPdf": "Als PDF exportieren",
+      "exportDocx": "Als Word exportieren (.docx)",
+      "exportOdt": "Als OpenDocument exportieren (.odt)",
       "convertWithPandoc": "Mit Pandoc konvertieren",
       "import": "Importieren",
       "print": "Drucken",
@@ -337,6 +339,8 @@
     "showFrontMatter": "Front Matter anzeigen",
     "style": {
       "label": "Stil",
+      "useEditorFonts": "Editor-Schriftarten verwenden",
+      "useEditorFontsDetail": "Drucken und exportieren mit den in Einstellungen → Darstellung gewählten Schriftarten für Text, Überschriften und Code. Eine unten gewählte Schriftart hat für den Text Vorrang.",
       "overwriteThemeFont": "Design-Schrifteinstellungen überschreiben",
       "fontFamily": "Schriftfamilie:",
       "fontSize": "Schriftgröße",
@@ -466,7 +470,10 @@
         "description": "Pandoc-Konvertierung aktivieren",
         "detailedDescription": "Zeigt Konvertierungsbefehle im Menü an. Pandoc muss installiert sein.",
         "found": "Gefunden: {path}",
-        "notFound": "Nicht gefunden"
+        "notFound": "Nicht gefunden",
+        "referenceDocx": "Word-Vorlagedokument (.docx)",
+        "referenceOdt": "OpenDocument-Vorlagedokument (.odt)",
+        "referenceNotes": "Vollständiger Pfad eines Dokuments, dessen Formatvorlagen (Schriftarten, Überschriften, Tabellen, Seitenformat) der Export übernimmt. Leer lassen für die Editor-Schriftarten, A4-Seiten und Tabellen mit Rahmen."
       },
       "sidebar": {
         "title": "Seitenleiste und Inhaltsverzeichnis",
@@ -525,6 +532,9 @@
         "fontSize": "Schriftgröße",
         "lineHeight": "Zeilenhöhe",
         "fontFamily": "Schriftfamilie",
+        "fontFamilyNotes": "Die erste installierte Schriftart wird verwendet; die folgenden dienen als Ersatz für fehlende Schriftarten oder Zeichen. Gilt für das gesamte Dokument auf dem Bildschirm; Markdown-Dateien speichern keine Schriftart.",
+        "headingFontFamily": "Schriftart für Überschriften",
+        "headingFontFamilyNotes": "Schriftart für Überschriften (H1–H6). Leer lassen, um die Textschriftart zu verwenden.",
         "maxWidth": "Maximale Breite des Editorinhalts",
         "maxWidthNotes": "Maximale Breite des Editor-Inhalts. Geben Sie eine Zahl gefolgt von px, ch (Zeichen) oder % ein, z. B. 800px, 80ch oder 60%. Leer lassen, um die Standardbreite zu verwenden.",
         "maxWidthInvalid": "Geben Sie eine Zahl gefolgt von px, ch oder % ein, z. B. 800px.",

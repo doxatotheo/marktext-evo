@@ -43,6 +43,7 @@ export interface UserPreferences extends RecoveryPreferences {
   defaultOpenMode: 'edit' | 'read'
   language: string
   editorFontFamily: string
+  headingFontFamily: string
   fontSize: number
   lineHeight: number
   wrapCodeBlocks: boolean
@@ -164,6 +165,8 @@ export interface UserPreferences extends RecoveryPreferences {
   autoRevealInSidebar: boolean
   openFilesInPreviewMode: boolean
   showPandocConvert: boolean
+  pandocReferenceDocx: string
+  pandocReferenceOdt: string
   searchExclusions: string[]
   searchMaxFileSize: string
   searchIncludeHidden: boolean

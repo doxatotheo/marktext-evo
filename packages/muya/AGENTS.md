@@ -92,6 +92,7 @@ renders the standalone defaults.
 | `fontSize` (number, px) | `--mu-font-size` | `16px` | `.mu-editor` base text |
 | `lineHeight` (number) | `--mu-line-height` | `1.6` | `.mu-editor` base text |
 | `editorFontFamily` (string) | `--mu-font-family` | Open Sans stack | `.mu-editor` base text |
+| `headingFontFamily` (string) | `--mu-heading-font-family` | text font (`inherit`) | `h1`–`h6`; `''` clears it |
 | `codeFontSize` (number, px) | `--mu-code-font-size` | `90%` | `.mu-code-block` only |
 | `codeFontFamily` (string) | `--mu-code-font-family` | DejaVu Sans Mono stack | inline code and code blocks |
 | `wrapCodeBlocks` (boolean) | — (`.mu-code-wrap` root class) | off (`pre`) | code-block line wrapping |

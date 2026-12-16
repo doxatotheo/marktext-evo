@@ -150,6 +150,50 @@ describe('getCssForOptions', () => {
     expect(overrideAt).toBeGreaterThan(themeAt)
   })
 
+  it('prints with the editor text and heading fonts after the theme', async() => {
+    const w = globalThis as unknown as {
+      window: { fileUtils: { isFile: () => Promise<boolean>, readFile: () => Promise<string> } }
+    }
+    w.window.fileUtils = {
+      isFile: async() => true,
+      readFile: async() => '.markdown-body{font-family:"Theme";}'
+    }
+
+    const { getCssForOptions } = await loadPdf()
+    const css = await getCssForOptions({
+      theme: 'mytheme',
+      editorFontFamily: '"EB Garamond", "Century Gothic"',
+      headingFontFamily: '"Open Sans"'
+    })
+
+    const textRule = '.markdown-body{font-family:"Noto Music","Noto Sans Math","EB Garamond", "Century Gothic","Open Sans"'
+    expect(css).toContain(textRule)
+    expect(css.indexOf(textRule)).toBeGreaterThan(css.indexOf('"Theme"'))
+    expect(css).toContain('.hf-container{font-family:"Noto Music","Noto Sans Math","EB Garamond"')
+    // Headings fall back to the text font before the generic fallbacks.
+    expect(css).toContain(
+      '.markdown-body :is(h1,h2,h3,h4,h5,h6){font-family:"Noto Music","Noto Sans Math","Open Sans","EB Garamond", "Century Gothic","Open Sans"'
+    )
+  })
+
+  it('lets the "overwrite theme font" family win over the editor font', async() => {
+    const { getCssForOptions } = await loadPdf()
+    const css = await getCssForOptions({ editorFontFamily: '"EB Garamond"', fontFamily: 'Foo' })
+
+    const editorAt = css.indexOf('"EB Garamond"')
+    const overrideAt = css.lastIndexOf('"Foo"')
+    expect(editorAt).toBeGreaterThanOrEqual(0)
+    expect(overrideAt).toBeGreaterThan(editorAt)
+    expect(css).not.toContain('.hf-container{font-family:"Noto Music","Noto Sans Math","EB Garamond"')
+  })
+
+  it('adds no heading rule when the heading font is empty', async() => {
+    const { getCssForOptions } = await loadPdf()
+    const css = await getCssForOptions({ editorFontFamily: '"EB Garamond"', headingFontFamily: '' })
+
+    expect(css).not.toContain(':is(h1,h2,h3,h4,h5,h6)')
+  })
+
   it('adds heading auto-numbering CSS when autoNumberingHeadings is set', async() => {
     const { getCssForOptions } = await loadPdf()
     const css = await getCssForOptions({ autoNumberingHeadings: true })

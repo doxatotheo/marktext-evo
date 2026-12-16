@@ -37,8 +37,11 @@ export interface PreferencesState {
   treePathExcludePatterns: string[]
   language: string
   showPandocConvert: boolean
+  pandocReferenceDocx: string
+  pandocReferenceOdt: string
 
   editorFontFamily: string
+  headingFontFamily: string
   fontSize: number
   lineHeight: number
   codeFontSize: number
@@ -163,8 +166,11 @@ export const usePreferencesStore = defineStore('preferences', {
     treePathExcludePatterns: [],
     language: 'en',
     showPandocConvert: false,
+    pandocReferenceDocx: '',
+    pandocReferenceOdt: '',
 
     editorFontFamily: 'Open Sans',
+    headingFontFamily: '',
     fontSize: 16,
     lineHeight: 1.6,
     codeFontSize: 14,

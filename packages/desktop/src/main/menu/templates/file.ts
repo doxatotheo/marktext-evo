@@ -174,6 +174,20 @@ export default function(
           click(_menuItem, browserWindow) {
             actions.exportFile(browserWindow as BrowserWindow | undefined, 'pdf')
           }
+        },
+        // Word and OpenDocument go through pandoc, which tells the user when it is missing.
+        { type: 'separator' },
+        {
+          label: t('menu.file.exportDocx'),
+          click(_menuItem, browserWindow) {
+            actions.exportWithPandoc(browserWindow as BrowserWindow | undefined, 'docx')
+          }
+        },
+        {
+          label: t('menu.file.exportOdt'),
+          click(_menuItem, browserWindow) {
+            actions.exportWithPandoc(browserWindow as BrowserWindow | undefined, 'odt')
+          }
         }
       ]
     },

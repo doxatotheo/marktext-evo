@@ -1,0 +1,352 @@
+// Word and OpenDocument exports through pandoc look like the editor: the text,
+// heading and code fonts chosen in Preferences, A4 pages, bordered tables and
+// column widths that follow their content. Pandoc's own defaults give Letter
+// pages, theme fonts, borderless tables and evenly split columns.
+//
+// The styling lives in a reference document generated from pandoc's default
+// one (`--print-default-data-file`), a Lua filter that sizes table columns,
+// and, for ODT only, a pass over the written file: pandoc writes every table
+// cell with `fo:border="none"` into the document itself, where no reference
+// document can reach it.
+
+import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
+
+export type StyledPandocTarget = 'docx' | 'odt'
+
+/** One font name per role; an empty name leaves pandoc's default for that role. */
+export interface PandocFonts {
+  text: string
+  heading: string
+  code: string
+}
+
+export const isStyledPandocTarget = (target: string): target is StyledPandocTarget =>
+  target === 'docx' || target === 'odt'
+
+/**
+ * The first family of a CSS font stack such as `"EB Garamond", "Century Gothic", serif`
+ * that the system has, or the first family when none is known to be installed. Word
+ * and LibreOffice take a single font name, not a fallback list.
+ */
+export const pickFontFamily = (stack: string, installed?: ReadonlySet<string>): string => {
+  const families = splitFontStack(stack)
+  if (families.length === 0) return ''
+  if (installed && installed.size > 0) {
+    const found = families.find((family) => installed.has(family.toLowerCase()))
+    if (found) return found
+  }
+  return families[0]
+}
+
+const GENERIC_FAMILIES = new Set([
+  'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui',
+  'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'emoji', 'math', 'fangsong'
+])
+
+/** Named families of a CSS font stack, unquoted; generic keywords name no font. */
+export const splitFontStack = (stack: string): string[] => {
+  const families: string[] = []
+  let family = ''
+  let quote = ''
+  let escaped = false
+  const push = (): void => {
+    const name = family.trim()
+    if (name && !GENERIC_FAMILIES.has(name.toLowerCase())) families.push(name)
+    family = ''
+  }
+  for (const char of stack) {
+    if (escaped) {
+      family += char
+      escaped = false
+    } else if (char === '\\') {
+      escaped = true
+    } else if (quote) {
+      if (char === quote) quote = ''
+      else family += char
+    } else if (char === '"' || char === "'") {
+      quote = char
+    } else if (char === ',') {
+      push()
+    } else {
+      family += char
+    }
+  }
+  push()
+  return families
+}
+
+// A style element with content. Self-closing ones (pandoc's ODT "Standard" is
+// `<style:style … />`) must not open a match, or it would run on into the next
+// style's body under the wrong name.
+const DOCX_STYLE_BLOCK = /<w:style\b[^>]*?(?<!\/)>[\s\S]*?<\/w:style>/g
+const ODT_STYLE_BLOCK = /<style:style\b[^>]*?(?<!\/)>[\s\S]*?<\/style:style>/g
+
+const escapeXmlAttr = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
+
+// A4 with 2 cm margins, in twentieths of a point (Word) and centimetres (ODF).
+const A4_TWIPS = { width: 11906, height: 16838, margin: 1134, headerFooter: 567 }
+const A4_CM = { width: '21cm', height: '29.7cm', margin: '2cm' }
+const TABLE_BORDER_COLOR = 'A6A6A6'
+
+// ---------------------------------------------------------------------------
+// DOCX
+// ---------------------------------------------------------------------------
+
+const docxFonts = (name: string): string => {
+  const font = escapeXmlAttr(name)
+  return `<w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:eastAsia="${font}" w:cs="${font}" />`
+}
+
+/** Replace the run fonts of every `<w:style>` whose id matches `ids`. */
+const setDocxStyleFonts = (styles: string, ids: RegExp, fontName: string): string =>
+  styles.replace(DOCX_STYLE_BLOCK, (style) => {
+    const id = /w:styleId="([^"]*)"/.exec(style)?.[1]
+    if (!id || !ids.test(id)) return style
+    if (/<w:rFonts\b[^>]*\/>/.test(style)) return style.replace(/<w:rFonts\b[^>]*\/>/, docxFonts(fontName))
+    if (/<w:rPr>/.test(style)) return style.replace('<w:rPr>', `<w:rPr>${docxFonts(fontName)}`)
+    return style.replace('</w:style>', `<w:rPr>${docxFonts(fontName)}</w:rPr></w:style>`)
+  })
+
+const DOCX_TABLE_BORDERS =
+  '<w:tblBorders>' +
+  ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
+    .map((edge) => `<w:${edge} w:val="single" w:sz="4" w:space="0" w:color="${TABLE_BORDER_COLOR}" />`)
+    .join('') +
+  '</w:tblBorders>'
+
+/** Borders and a little vertical cell padding on the "Table" style pandoc applies to every table. */
+const addDocxTableBorders = (styles: string): string =>
+  styles.replace(/<w:style\b[^>]*w:styleId="Table"[^>]*>[\s\S]*?<\/w:style>/, (style) => {
+    if (style.includes('<w:tblBorders>')) return style
+    // The first <w:tblPr> is the whole table's; later ones belong to conditional formats.
+    return style.replace(/<w:tblPr>([\s\S]*?)<\/w:tblPr>/, (_match, body: string) => {
+      // The schema orders tblBorders before shd, tblLayout, tblCellMar and tblLook.
+      const anchor = /<w:(shd|tblLayout|tblCellMar|tblLook)\b/.exec(body)
+      let next = anchor
+        ? body.slice(0, anchor.index) + DOCX_TABLE_BORDERS + body.slice(anchor.index)
+        : body + DOCX_TABLE_BORDERS
+      next = next.replace(
+        /(<w:tblCellMar>[\s\S]*?)<w:top w:w="0" w:type="dxa"\s*\/>([\s\S]*?)<w:bottom w:w="0" w:type="dxa"\s*\/>/,
+        '$1<w:top w:w="57" w:type="dxa" />$2<w:bottom w:w="57" w:type="dxa" />'
+      )
+      return `<w:tblPr>${next}</w:tblPr>`
+    })
+  })
+
+export const styleDocxStyles = (styles: string, fonts: PandocFonts): string => {
+  let next = styles
+  if (fonts.text) {
+    next = next.replace(/<w:rPrDefault>\s*<w:rPr>([\s\S]*?)<\/w:rPr>/, (_match, body: string) => {
+      const withFonts = /<w:rFonts\b[^>]*\/>/.test(body)
+        ? body.replace(/<w:rFonts\b[^>]*\/>/, docxFonts(fonts.text))
+        : docxFonts(fonts.text) + body
+      return `<w:rPrDefault><w:rPr>${withFonts}</w:rPr>`
+    })
+  }
+  const headingFont = fonts.heading || fonts.text
+  if (headingFont) {
+    next = setDocxStyleFonts(next, /^(Heading[1-9]|Title|Subtitle)$/, headingFont)
+  }
+  if (fonts.code) {
+    next = setDocxStyleFonts(next, /^(VerbatimChar|SourceCode)$/, fonts.code)
+  }
+  return addDocxTableBorders(next)
+}
+
+const DOCX_A4_SECTION =
+  `<w:sectPr><w:pgSz w:w="${A4_TWIPS.width}" w:h="${A4_TWIPS.height}" />` +
+  `<w:pgMar w:top="${A4_TWIPS.margin}" w:right="${A4_TWIPS.margin}" w:bottom="${A4_TWIPS.margin}" ` +
+  `w:left="${A4_TWIPS.margin}" w:header="${A4_TWIPS.headerFooter}" w:footer="${A4_TWIPS.headerFooter}" w:gutter="0" />` +
+  '</w:sectPr>'
+
+/** Pandoc copies the reference body's first section properties, so that one becomes A4. */
+export const setDocxA4 = (document: string): string => {
+  if (/<w:sectPr\s*\/>/.test(document)) return document.replace(/<w:sectPr\s*\/>/, DOCX_A4_SECTION)
+  if (/<w:sectPr\b[\s\S]*?<\/w:sectPr>/.test(document)) {
+    return document.replace(/<w:sectPr\b[\s\S]*?<\/w:sectPr>/, DOCX_A4_SECTION)
+  }
+  return document.replace('</w:body>', `${DOCX_A4_SECTION}</w:body>`)
+}
+
+// ---------------------------------------------------------------------------
+// ODT
+// ---------------------------------------------------------------------------
+
+/** Sets `style:font-name` on the first text-properties of a style block. */
+const setOdtFontName = (block: string, fontName: string): string => {
+  const font = escapeXmlAttr(fontName)
+  if (/style:font-name="[^"]*"/.test(block)) return block.replace(/style:font-name="[^"]*"/, `style:font-name="${font}"`)
+  if (/<style:text-properties\b/.test(block)) {
+    return block.replace(/<style:text-properties\b/, `<style:text-properties style:font-name="${font}"`)
+  }
+  return block.replace(/<\/style:(style|default-style)>$/, `<style:text-properties style:font-name="${font}" /></style:$1>`)
+}
+
+const setOdtStyleFonts = (styles: string, names: RegExp, fontName: string): string =>
+  styles.replace(ODT_STYLE_BLOCK, (style) => {
+    const name = /style:name="([^"]*)"/.exec(style)?.[1]
+    return name && names.test(name) ? setOdtFontName(style, fontName) : style
+  })
+
+const addOdtFontFaces = (styles: string, fontNames: string[]): string => {
+  const missing = [...new Set(fontNames.filter(Boolean))].filter(
+    (name) => !styles.includes(`style:name="${escapeXmlAttr(name)}"`)
+  )
+  if (missing.length === 0) return styles
+  const faces = missing
+    .map((name) => {
+      const font = escapeXmlAttr(name)
+      return `<style:font-face style:name="${font}" svg:font-family="&apos;${font}&apos;" />`
+    })
+    .join('')
+  if (styles.includes('</office:font-face-decls>')) return styles.replace('</office:font-face-decls>', `${faces}</office:font-face-decls>`)
+  return styles.replace(/(<office:document-styles\b[^>]*>)/, `$1<office:font-face-decls>${faces}</office:font-face-decls>`)
+}
+
+const setOdtA4 = (styles: string): string =>
+  styles.replace(/<style:page-layout-properties\b[^>]*>/g, (tag) => {
+    let next = tag
+      .replace(/fo:page-width="[^"]*"/, `fo:page-width="${A4_CM.width}"`)
+      .replace(/fo:page-height="[^"]*"/, `fo:page-height="${A4_CM.height}"`)
+    for (const side of ['top', 'bottom', 'left', 'right']) {
+      next = next.replace(new RegExp(`fo:margin-${side}="[^"]*"`), `fo:margin-${side}="${A4_CM.margin}"`)
+    }
+    return next
+  })
+
+export const styleOdtStyles = (styles: string, fonts: PandocFonts): string => {
+  const headingFont = fonts.heading || fonts.text
+  let next = addOdtFontFaces(styles, [fonts.text, headingFont, fonts.code])
+  if (fonts.text) {
+    next = next.replace(/<style:default-style style:family="paragraph">[\s\S]*?<\/style:default-style>/, (block) =>
+      setOdtFontName(block, fonts.text)
+    )
+  }
+  if (headingFont) next = setOdtStyleFonts(next, /^(Heading|Title|Subtitle)$/, headingFont)
+  if (fonts.code) next = setOdtStyleFonts(next, /^(Preformatted_20_Text|Source_20_Text|Source_Text)$/, fonts.code)
+  return setOdtA4(next)
+}
+
+/** Pandoc writes its two table-cell styles borderless into content.xml; give them a frame. */
+export const addOdtTableBorders = (content: string): string =>
+  content.replace(
+    /(<style:style style:name="Table(?:Header)?RowCell" style:family="table-cell">\s*<style:table-cell-properties\b[^>]*?)\s*fo:border="none"/g,
+    `$1 fo:border="0.5pt solid #${TABLE_BORDER_COLOR.toLowerCase()}" fo:padding="0.1cm"`
+  )
+
+// ---------------------------------------------------------------------------
+// Archives
+// ---------------------------------------------------------------------------
+
+/**
+ * Rewrites the named XML entries of a zip-based document. ODF requires its
+ * `mimetype` entry first and uncompressed; `zipSync` keeps insertion order.
+ */
+export const rewriteZipEntries = (
+  archive: Uint8Array,
+  edits: Record<string, (xml: string) => string>
+): Uint8Array => {
+  const entries = unzipSync(archive)
+  const output: Zippable = {}
+  for (const [name, data] of Object.entries(entries)) {
+    const edit = edits[name]
+    const bytes = edit ? strToU8(edit(strFromU8(data))) : data
+    output[name] = name === 'mimetype' ? [bytes, { level: 0 }] : bytes
+  }
+  return zipSync(output, { level: 6 })
+}
+
+export const styleReferenceDocument = (
+  target: StyledPandocTarget,
+  reference: Uint8Array,
+  fonts: PandocFonts
+): Uint8Array =>
+  target === 'docx'
+    ? rewriteZipEntries(reference, {
+      'word/styles.xml': (xml) => styleDocxStyles(xml, fonts),
+      'word/document.xml': setDocxA4
+    })
+    : rewriteZipEntries(reference, { 'styles.xml': (xml) => styleOdtStyles(xml, fonts) })
+
+export const finishOdtExport = (odt: Uint8Array): Uint8Array =>
+  rewriteZipEntries(odt, { 'content.xml': addOdtTableBorders })
+
+// ---------------------------------------------------------------------------
+// Table column widths
+// ---------------------------------------------------------------------------
+
+/** `pandoc 3.1.3` → [3, 1, 3]; `null` when the banner has no version. */
+export const parsePandocVersion = (banner: string): number[] | null => {
+  const match = /pandoc(?:\.exe)?\s+(\d+(?:\.\d+)*)/i.exec(banner)
+  return match ? match[1].split('.').map(Number) : null
+}
+
+const atLeast = (version: number[], minimum: number[]): boolean => {
+  for (let i = 0; i < minimum.length; i++) {
+    const part = version[i] ?? 0
+    if (part !== minimum[i]) return part > minimum[i]
+  }
+  return true
+}
+
+/** The filter reads `Table.colspecs`, `head`, `bodies` and `foot`, introduced in pandoc 2.10. */
+export const supportsTableWidthFilter = (version: number[] | null): boolean =>
+  version !== null && atLeast(version, [2, 10])
+
+/**
+ * Sizes every table's columns the way a browser's automatic layout does, in
+ * characters over a line of `LINE`: content that fits keeps its natural width
+ * (a small table stays small), otherwise each column gets its longest word
+ * plus a share of the rest proportional to how much more its text needs.
+ * Pandoc otherwise splits GFM tables into equal columns.
+ */
+export const TABLE_WIDTHS_LUA = `-- Generated by MarkText: table column widths from their content.
+local LINE = 90
+local PAD = 2
+local function len(s) return utf8.len(s) or #s end
+function Table(tbl)
+  local n = #tbl.colspecs
+  if n == 0 then return nil end
+  local maxw, minw = {}, {}
+  for i = 1, n do maxw[i] = 1; minw[i] = 1 end
+  local function scan(rows)
+    for _, row in ipairs(rows) do
+      local col = 1
+      for _, cell in ipairs(row.cells) do
+        local span = cell.col_span or 1
+        if span == 1 and col <= n then
+          local text = pandoc.utils.stringify(cell.contents)
+          maxw[col] = math.max(maxw[col], len(text))
+          for word in text:gmatch('%S+') do minw[col] = math.max(minw[col], len(word)) end
+        end
+        col = col + span
+      end
+    end
+  end
+  scan(tbl.head.rows)
+  for _, body in ipairs(tbl.bodies) do scan(body.head); scan(body.body) end
+  scan(tbl.foot.rows)
+  local smin, smax = 0, 0
+  for i = 1, n do
+    minw[i] = minw[i] + PAD; maxw[i] = maxw[i] + PAD
+    smin = smin + minw[i]; smax = smax + maxw[i]
+  end
+  local w = {}
+  if smax <= LINE then
+    for i = 1, n do w[i] = maxw[i] end
+  elseif smin >= LINE then
+    for i = 1, n do w[i] = minw[i] * LINE / smin end
+  else
+    local extra, spread = LINE - smin, smax - smin
+    for i = 1, n do w[i] = minw[i] + extra * (maxw[i] - minw[i]) / spread end
+  end
+  for i = 1, n do tbl.colspecs[i] = { tbl.colspecs[i][1], w[i] / LINE } end
+  return tbl
+end
+`

@@ -23,6 +23,8 @@
       "export": "Esporta",
       "exportHtml": "Esporta in HTML",
       "exportPdf": "Esporta in PDF",
+      "exportDocx": "Esporta come Word (.docx)",
+      "exportOdt": "Esporta come OpenDocument (.odt)",
       "convertWithPandoc": "Converti con Pandoc",
       "import": "Importa",
       "print": "Stampa",
@@ -337,6 +339,8 @@
     "showFrontMatter": "Mostra Front Matter",
     "style": {
       "label": "Stile",
+      "useEditorFonts": "Usa i caratteri dell'editor",
+      "useEditorFontsDetail": "Stampa ed esporta con i caratteri di testo, titoli e codice scelti in Preferenze → Aspetto. Un carattere scelto qui sotto ha comunque la precedenza per il testo.",
       "overwriteThemeFont": "Sovrascrivi le impostazioni dei caratteri del tema",
       "fontFamily": "Famiglia di caratteri:",
       "fontSize": "Dimensione caratteri",
@@ -466,7 +470,10 @@
         "description": "Attivazione della conversione Pandoc",
         "detailedDescription": "Mostra i comandi di conversione nel menu. Richiede l’installazione di Pandoc.",
         "found": "Trovato in: {path}",
-        "notFound": "Non trovato"
+        "notFound": "Non trovato",
+        "referenceDocx": "Documento di riferimento Word (.docx)",
+        "referenceOdt": "Documento di riferimento OpenDocument (.odt)",
+        "referenceNotes": "Percorso completo di un documento di cui l'esportazione copia gli stili (caratteri, titoli, tabelle, formato pagina). Lascia vuoto per usare i caratteri dell'editor, pagine A4 e tabelle con bordi."
       },
       "sidebar": {
         "title": "Barra laterale e Sommario",
@@ -525,6 +532,9 @@
         "fontSize": "Dimensione caratteri",
         "lineHeight": "Altezza riga",
         "fontFamily": "Famiglia di caratteri",
+        "fontFamilyNotes": "Viene usato il primo carattere installato; i successivi servono da riserva se manca un carattere o un glifo. Si applica a tutto il documento sullo schermo; un file Markdown non memorizza alcun carattere.",
+        "headingFontFamily": "Carattere dei titoli",
+        "headingFontFamilyNotes": "Carattere usato per i titoli (H1–H6). Lascia vuoto per usare il carattere del testo.",
         "maxWidth": "Larghezza massima del contenuto dell’editor",
         "maxWidthNotes": "Larghezza massima del contenuto dell’editor. Inserire un numero seguito da: px (pixel), ch (caratteri) o % (percentuale). Per esempio: 800px, 80ch o 60%. Se la casella rimane vuota, viene usata la larghezza predefinita.",
         "maxWidthInvalid": "Inserisci un numero seguito da px, ch o %. Per esempio: 800px.",

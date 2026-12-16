@@ -95,6 +95,12 @@
     "pattern": "^(?:$|[^\\s]+((-|\\s)*[^\\s])*)$",
     "default": "Open Sans"
   },
+  "headingFontFamily": {
+    "description": "Editor--Heading font family. Empty uses the editor font family.",
+    "type": "string",
+    "pattern": "^(?:$|[^\\s]+((-|\\s)*[^\\s])*)$",
+    "default": ""
+  },
   "fontSize": {
     "description": "Editor--Font size in pixels",
     "type": "number",
@@ -502,6 +508,16 @@
     "description": "General--Show the Pandoc conversion menu. Requires Pandoc to be installed.",
     "type": "boolean",
     "default": false
+  },
+  "pandocReferenceDocx": {
+    "description": "General--Word document whose styles the DOCX export uses. Empty generates one from the editor fonts.",
+    "type": "string",
+    "default": ""
+  },
+  "pandocReferenceOdt": {
+    "description": "General--OpenDocument text whose styles the ODT export uses. Empty generates one from the editor fonts.",
+    "type": "string",
+    "default": ""
   },
   "searchExclusions": {
     "description": "Searcher--List of glob patterns to exclude from search.--internal",
