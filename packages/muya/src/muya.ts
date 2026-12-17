@@ -501,6 +501,15 @@ export class Muya {
         this.editor.selection.selectAll();
     }
 
+    /** The level (1–6) of the heading holding the caret, or `null` outside a heading. */
+    getHeadingLevel(): number | null {
+        const block = this.editor.selection.getTextSelection()?.anchor.block?.parent;
+        if (!block || (block.blockName !== 'atx-heading' && block.blockName !== 'setext-heading'))
+            return null;
+        const state = block.getState();
+        return isAtxHeadingState(state) || isSetextHeadingState(state) ? state.meta.level : null;
+    }
+
     /** Inserts or removes the row or column of the table cell holding the caret. */
     editTable(edit: ITableEdit) {
         if (!this.canMutate)
@@ -1678,6 +1687,30 @@ function applyAppearance(domNode: HTMLElement, options: Partial<IMuyaOptions>) {
             style.setProperty('--mu-heading-font-family', options.headingFontFamily);
         else
             style.removeProperty('--mu-heading-font-family');
+    }
+    // Per-level heading colours: every level is rewritten, so a shorter list
+    // or an empty entry gives the level back to the theme.
+    if ('headingColors' in options) {
+        for (let level = 1; level <= 6; level++) {
+            const color = options.headingColors?.[level - 1];
+            if (color)
+                style.setProperty(`--mu-h${level}-color`, color);
+            else
+                style.removeProperty(`--mu-h${level}-color`);
+        }
+    }
+    if ('headingBackgrounds' in options) {
+        for (let level = 1; level <= 6; level++) {
+            const background = options.headingBackgrounds?.[level - 1];
+            if (background) {
+                style.setProperty(`--mu-h${level}-background`, background);
+                style.setProperty(`--mu-h${level}-padding`, '0.25em');
+            }
+            else {
+                style.removeProperty(`--mu-h${level}-background`);
+                style.removeProperty(`--mu-h${level}-padding`);
+            }
+        }
     }
     if (typeof options.codeFontSize === 'number')
         style.setProperty('--mu-code-font-size', `${options.codeFontSize}px`);

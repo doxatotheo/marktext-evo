@@ -270,6 +270,14 @@ const setCheckedMenuItem = (
   })
 }
 
+/** The level (1–6) whose "Heading N" entry is checked in `menu`, or `null`. */
+export const checkedHeadingLevel = (menu: Menu | null | undefined): number | null => {
+  for (let level = 1; level <= 6; level++) {
+    if (menu?.getMenuItemById(`heading${level}MenuItem`)?.checked) return level
+  }
+  return null
+}
+
 export const updateSelectionMenus = (
   applicationMenu: Menu,
   state: SelectionState
@@ -288,6 +296,13 @@ export const updateSelectionMenus = (
   formatItems.forEach((item: MenuItem) => (item.enabled = true))
 
   setCheckedMenuItem(paragraphItems, state)
+  // "Every heading of this level" only means something with the caret in a heading.
+  const headingLevel = checkedHeadingLevel(applicationMenu)
+  // Ids from `headingLevelColorMenuId` (menu/textColors.ts).
+  for (const id of ['textColor-headingLevelMenuItem', 'backgroundColor-headingLevelMenuItem']) {
+    const item = applicationMenu.getMenuItemById(id)
+    if (item) item.enabled = headingLevel !== null
+  }
   const alerts = applicationMenu.getMenuItemById('githubAlertsMenuItem')
   const syncAlerts = (): void => {
     if (!alerts) return

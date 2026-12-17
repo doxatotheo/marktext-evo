@@ -142,6 +142,8 @@ export interface PandocExportPayload {
   fancyLists: boolean
   /** Editor font stacks (CSS syntax) that style DOCX and ODT exports. */
   fonts?: { text: string; heading: string; code: string }
+  /** Heading colours per level (index 0 = h1, '#rrggbb' or ''), like the fonts. */
+  headingColors?: { colors: string[]; backgrounds: string[] }
   /** A user's reference document for this target, replacing the generated one. */
   referenceDoc?: string
 }

@@ -13,6 +13,13 @@ export interface IMuyaOptions {
     editorFontFamily?: string;
     /** Headings (h1–h6). Empty or absent: headings use `editorFontFamily`. */
     headingFontFamily?: string;
+    /**
+     * Per-level heading text colours, index 0 = h1. Any CSS colour; an empty
+     * entry (or a missing one) keeps the theme's colour.
+     */
+    headingColors?: string[];
+    /** Per-level heading background colours (a band behind the heading), index 0 = h1; empty: none. */
+    headingBackgrounds?: string[];
     codeFontSize?: number;
     codeFontFamily?: string;
     wrapCodeBlocks?: boolean;

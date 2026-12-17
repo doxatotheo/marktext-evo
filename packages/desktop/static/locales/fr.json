@@ -154,7 +154,9 @@
         "green": "Vert",
         "blue": "Bleu",
         "purple": "Violet"
-      }
+      },
+      "headingLevelColor": "Tous les titres de ce niveau",
+      "headingLevelColorN": "Tous les titres de niveau {level}"
     },
     "theme": {
       "theme": "Thème (&T)",
@@ -562,6 +564,12 @@
         "fontFamilyNotes": "La première police installée est utilisée ; les suivantes servent de secours si une police ou un caractère manque. S’applique à tout le document à l’écran ; un fichier Markdown n’enregistre aucune police.",
         "headingFontFamily": "Police des titres",
         "headingFontFamilyNotes": "Police utilisée pour les titres (H1 à H6). Laissez vide pour reprendre la police du texte.",
+        "headingColors": "Couleurs des titres",
+        "headingColorsNotes": "Couleur du texte et du fond de chaque niveau de titre, dans l’éditeur, à l’impression et à l’export (PDF, HTML, Word, ODT). Une couleur posée à la main sur un titre reste prioritaire. En thème sombre, l’éditeur adoucit ces couleurs pour qu’elles restent lisibles.",
+        "headingColorsSame": "Même réglage pour tous les niveaux",
+        "headingLevel": "Titre {level}",
+        "headingAllLevels": "Tous les titres",
+        "headingColorAuto": "Automatique (thème)",
         "maxWidth": "Largeur maximale du contenu de l’éditeur",
         "maxWidthNotes": "Largeur maximale du contenu de l'éditeur. Saisissez un nombre suivi de px, ch (caractères) ou %, par exemple 800px, 80ch ou 60%. Laissez vide pour utiliser la largeur par défaut.",
         "maxWidthInvalid": "Saisissez un nombre suivi de px, ch ou %, par exemple 800px.",

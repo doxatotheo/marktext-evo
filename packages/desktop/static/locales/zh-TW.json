@@ -154,7 +154,9 @@
         "green": "綠色",
         "blue": "藍色",
         "purple": "紫色"
-      }
+      },
+      "headingLevelColor": "此層級的所有標題",
+      "headingLevelColorN": "所有 {level} 級標題"
     },
     "theme": {
       "theme": "主題(&T)",
@@ -562,6 +564,12 @@
         "fontFamilyNotes": "使用第一個已安裝的字型；其後的字型在缺少字型或字元時作為備用。適用於螢幕上的整份文件；Markdown 檔案不儲存字型。",
         "headingFontFamily": "標題字型",
         "headingFontFamilyNotes": "用於標題（H1–H6）的字型。留空則使用內文字型。",
+        "headingColors": "標題顏色",
+        "headingColorsNotes": "每級標題的文字顏色與背景顏色，套用於編輯器、列印與匯出（PDF、HTML、Word、ODT）。在標題上手動設定的顏色仍然優先。在深色主題中，編輯器會柔化這些顏色以保持可讀。",
+        "headingColorsSame": "所有層級使用相同設定",
+        "headingLevel": "標題 {level}",
+        "headingAllLevels": "所有標題",
+        "headingColorAuto": "自動（主題）",
         "maxWidth": "編輯器內容最大寬度",
         "maxWidthNotes": "編輯器內容的最大寬度。數字後需帶單位 px、ch（字元數）或 %，例如 800px、80ch、60%。留空則使用預設寬度。",
         "maxWidthInvalid": "請輸入數字並帶上單位 px、ch 或 %，例如 800px。",

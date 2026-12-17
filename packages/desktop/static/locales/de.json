@@ -154,7 +154,9 @@
         "green": "Grün",
         "blue": "Blau",
         "purple": "Lila"
-      }
+      },
+      "headingLevelColor": "Alle Überschriften dieser Ebene",
+      "headingLevelColorN": "Alle Überschriften der Ebene {level}"
     },
     "theme": {
       "theme": "Design (&T)",
@@ -562,6 +564,12 @@
         "fontFamilyNotes": "Die erste installierte Schriftart wird verwendet; die folgenden dienen als Ersatz für fehlende Schriftarten oder Zeichen. Gilt für das gesamte Dokument auf dem Bildschirm; Markdown-Dateien speichern keine Schriftart.",
         "headingFontFamily": "Schriftart für Überschriften",
         "headingFontFamilyNotes": "Schriftart für Überschriften (H1–H6). Leer lassen, um die Textschriftart zu verwenden.",
+        "headingColors": "Farben der Überschriften",
+        "headingColorsNotes": "Text- und Hintergrundfarbe jeder Überschriftenebene im Editor, beim Drucken und beim Export (PDF, HTML, Word, ODT). Eine von Hand gesetzte Farbe hat weiterhin Vorrang. In einem dunklen Design werden die Farben im Editor abgeschwächt, damit sie lesbar bleiben.",
+        "headingColorsSame": "Gleiche Einstellung für alle Ebenen",
+        "headingLevel": "Überschrift {level}",
+        "headingAllLevels": "Alle Überschriften",
+        "headingColorAuto": "Automatisch (Design)",
         "maxWidth": "Maximale Breite des Editorinhalts",
         "maxWidthNotes": "Maximale Breite des Editor-Inhalts. Geben Sie eine Zahl gefolgt von px, ch (Zeichen) oder % ein, z. B. 800px, 80ch oder 60%. Leer lassen, um die Standardbreite zu verwenden.",
         "maxWidthInvalid": "Geben Sie eine Zahl gefolgt von px, ch oder % ein, z. B. 800px.",

@@ -154,7 +154,9 @@
         "green": "绿色",
         "blue": "蓝色",
         "purple": "紫色"
-      }
+      },
+      "headingLevelColor": "此级别的所有标题",
+      "headingLevelColorN": "所有 {level} 级标题"
     },
     "theme": {
       "theme": "主题(&T)",
@@ -562,6 +564,12 @@
         "fontFamilyNotes": "使用第一个已安装的字体；其后的字体在缺少字体或字符时作为备用。适用于屏幕上的整个文档；Markdown 文件不保存字体。",
         "headingFontFamily": "标题字体",
         "headingFontFamilyNotes": "用于标题（H1–H6）的字体。留空则使用正文字体。",
+        "headingColors": "标题颜色",
+        "headingColorsNotes": "每级标题的文字颜色和背景颜色，作用于编辑器、打印和导出（PDF、HTML、Word、ODT）。在标题上手动设置的颜色仍然优先。在深色主题中，编辑器会柔化这些颜色以保持可读。",
+        "headingColorsSame": "所有级别使用相同设置",
+        "headingLevel": "标题 {level}",
+        "headingAllLevels": "所有标题",
+        "headingColorAuto": "自动（主题）",
         "maxWidth": "编辑器内容最大宽度",
         "maxWidthNotes": "编辑器内容的最大宽度。数字后需带单位 px、ch（字符数）或 %，例如 800px、80ch、60%。留空则使用默认宽度。",
         "maxWidthInvalid": "请输入数字并带上单位 px、ch 或 %，例如 800px。",

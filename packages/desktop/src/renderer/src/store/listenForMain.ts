@@ -66,6 +66,9 @@ export const useListenForMainStore = defineStore('listenForMain', () => {
     window.electron.ipcRenderer.on('mt::editor-color-action', (_e, payload) => {
       bus.emit('formatColor', payload)
     })
+    window.electron.ipcRenderer.on('mt::editor-heading-color-action', (_e, payload) => {
+      bus.emit('headingColor', payload)
+    })
     window.electron.ipcRenderer.on('mt::editor-table-action', (_e, payload) => {
       bus.emit('tableEdit', payload)
     })

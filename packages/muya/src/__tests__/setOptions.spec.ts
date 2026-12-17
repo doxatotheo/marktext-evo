@@ -167,6 +167,28 @@ describe('muya runtime options', () => {
         expect(style.getPropertyValue('--mu-heading-font-family')).toBe('Inter');
     });
 
+    it('setOptions sets and clears the per-level heading colours', () => {
+        const muya = bootMuya('## Title\n');
+        const { style } = muya.domNode;
+        muya.setOptions({
+            headingColors: ['', '#3370ff', '', '', '', ''],
+            headingBackgrounds: ['#fde2e2', '', '', '', '', ''],
+        });
+        expect(style.getPropertyValue('--mu-h1-color')).toBe('');
+        expect(style.getPropertyValue('--mu-h2-color')).toBe('#3370ff');
+        expect(style.getPropertyValue('--mu-h1-background')).toBe('#fde2e2');
+        expect(style.getPropertyValue('--mu-h1-padding')).toBe('0.25em');
+        expect(style.getPropertyValue('--mu-h2-background')).toBe('');
+        // Options that do not mention them leave them alone.
+        muya.setOptions({ fontSize: 17 });
+        expect(style.getPropertyValue('--mu-h2-color')).toBe('#3370ff');
+        // An empty list gives every level back to the theme.
+        muya.setOptions({ headingColors: [], headingBackgrounds: [] });
+        expect(style.getPropertyValue('--mu-h2-color')).toBe('');
+        expect(style.getPropertyValue('--mu-h1-background')).toBe('');
+        expect(style.getPropertyValue('--mu-h1-padding')).toBe('');
+    });
+
     it('setOptions toggles the .mu-code-wrap class', () => {
         const muya = bootMuya('x\n');
         muya.setOptions({ wrapCodeBlocks: true });

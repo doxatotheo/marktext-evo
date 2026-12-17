@@ -45,7 +45,7 @@ type ContextMenuEvent = {
   readonly defaultPrevented?: boolean
 }
 
-const NO_EDITING: EditorMenuState = { canFormat: false, canInsert: false, inTable: false, hasMathBlock: false }
+const NO_EDITING: EditorMenuState = { canFormat: false, canInsert: false, inTable: false, hasMathBlock: false, headingLevel: null }
 
 // Clipboard first, then what applies to the selection (formatting), then what
 // adds content (insert, table rows and columns, paragraphs), then the

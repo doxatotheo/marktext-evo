@@ -204,6 +204,7 @@ const handlePandocExport = async(e: IpcMainEvent, payload: PandocExportPayload):
     texMathDoubleBackslash,
     fancyLists,
     fonts,
+    headingColors,
     referenceDoc
   } = payload
   const markdown = repairWrappedHeadings(documentMarkdown)
@@ -241,7 +242,12 @@ const handlePandocExport = async(e: IpcMainEvent, payload: PandocExportPayload):
 
     // DOCX and ODT take the editor's fonts, A4 pages and bordered tables.
     const styling = isStyledPandocTarget(format.target)
-      ? await prepareStyledExport(format.target, fonts ?? { text: '', heading: '', code: '' }, referenceDoc ?? '')
+      ? await prepareStyledExport(
+        format.target,
+        fonts ?? { text: '', heading: '', code: '' },
+        referenceDoc ?? '',
+        headingColors
+      )
       : null
     let warnings: string
     try {

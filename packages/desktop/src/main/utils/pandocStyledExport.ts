@@ -12,6 +12,7 @@ import {
   parsePandocVersion,
   pickFontFamily,
   styleReferenceDocument,
+  type PandocHeadingColors,
   supportsTableWidthFilter,
   type PandocFonts,
   type StyledPandocTarget
@@ -52,7 +53,8 @@ const resolveFonts = async(stacks: PandocFontStacks): Promise<PandocFonts> => {
 export const prepareStyledExport = async(
   target: StyledPandocTarget,
   stacks: PandocFontStacks,
-  userReference = ''
+  userReference = '',
+  headingColors?: PandocHeadingColors
 ): Promise<StyledExportPlan> => {
   const workDir = await mkdtemp(path.join(os.tmpdir(), 'marktext-pandoc-'))
   const extraArgs: string[] = []
@@ -78,7 +80,12 @@ export const prepareStyledExport = async(
     if (reference) log.warn(`pandoc reference document not found, using the generated one: ${reference}`)
     try {
       const fonts = await resolveFonts(stacks)
-      const styled = styleReferenceDocument(target, await pandoc.readDataFile(`reference.${target}`), fonts)
+      const styled = styleReferenceDocument(
+        target,
+        await pandoc.readDataFile(`reference.${target}`),
+        fonts,
+        headingColors
+      )
       const referencePath = path.join(workDir, `reference.${target}`)
       await writeFile(referencePath, styled)
       extraArgs.push(`--reference-doc=${referencePath}`)

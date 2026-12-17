@@ -154,7 +154,9 @@
         "green": "Verde",
         "blue": "Azul",
         "purple": "Roxo"
-      }
+      },
+      "headingLevelColor": "Todos os títulos deste nível",
+      "headingLevelColorN": "Todos os títulos de nível {level}"
     },
     "theme": {
       "theme": "&Tema",
@@ -562,6 +564,12 @@
         "fontFamilyNotes": "É usada a primeira fonte instalada; as seguintes servem de reserva se faltar uma fonte ou um caractere. Aplica-se a todo o documento no ecrã; um ficheiro Markdown não guarda nenhuma fonte.",
         "headingFontFamily": "Fonte dos títulos",
         "headingFontFamilyNotes": "Fonte usada nos títulos (H1–H6). Deixe vazio para usar a fonte do texto.",
+        "headingColors": "Cores dos títulos",
+        "headingColorsNotes": "Cor do texto e do fundo de cada nível de título, no editor, na impressão e nas exportações (PDF, HTML, Word, ODT). Uma cor aplicada à mão num título continua a ter prioridade. Num tema escuro, o editor suaviza estas cores para que continuem legíveis.",
+        "headingColorsSame": "Mesma definição para todos os níveis",
+        "headingLevel": "Título {level}",
+        "headingAllLevels": "Todos os títulos",
+        "headingColorAuto": "Automático (tema)",
         "maxWidth": "Largura máxima do conteúdo do editor",
         "maxWidthNotes": "Largura máxima do conteúdo do editor. Digite um número seguido de px, ch (caracteres) ou %, por exemplo 800px, 80ch ou 60%. Deixe vazio para usar a largura padrão.",
         "maxWidthInvalid": "Digite um número seguido de px, ch ou %, por exemplo 800px.",

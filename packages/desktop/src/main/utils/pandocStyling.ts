@@ -1,5 +1,5 @@
 // Word and OpenDocument exports through pandoc look like the editor: the text,
-// heading and code fonts chosen in Preferences, A4 pages, bordered tables and
+// heading and code fonts and the heading colours chosen in Preferences, A4 pages, bordered tables and
 // column widths that follow their content. Pandoc's own defaults give Letter
 // pages, theme fonts, borderless tables and evenly split columns.
 //
@@ -19,6 +19,15 @@ export interface PandocFonts {
   text: string
   heading: string
   code: string
+}
+
+/**
+ * Heading colours per level, index 0 = h1: '#rrggbb', or '' to keep the
+ * reference document's own colour (text) or no shading (background).
+ */
+export interface PandocHeadingColors {
+  colors: string[]
+  backgrounds: string[]
 }
 
 export const isStyledPandocTarget = (target: string): target is StyledPandocTarget =>
@@ -263,17 +272,154 @@ export const rewriteZipEntries = (
   return zipSync(output, { level: 6 })
 }
 
+
+// ---------------------------------------------------------------------------
+// Heading colours
+// ---------------------------------------------------------------------------
+
+/** `#3370FF` → `3370FF`; '' for anything that is not a 6-digit hex colour. */
+const hexDigits = (color: string | undefined): string =>
+  typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color) ? color.slice(1).toUpperCase() : ''
+
+/** The levels (1–6) with a colour or a background, with their hex digits. */
+const headingColorLevels = (headings: PandocHeadingColors | undefined) =>
+  [1, 2, 3, 4, 5, 6]
+    .map((level) => ({
+      level,
+      color: hexDigits(headings?.colors?.[level - 1]),
+      background: hexDigits(headings?.backgrounds?.[level - 1])
+    }))
+    .filter(({ color, background }) => color || background)
+
+/** Inserts `element` into an OOXML property list before the first of `later`, else at its end. */
+const insertOrdered = (body: string, element: string, later: string[]): string => {
+  const anchor = new RegExp(`<w:(?:${later.join('|')})\\b`).exec(body)
+  return anchor ? body.slice(0, anchor.index) + element + body.slice(anchor.index) : body + element
+}
+
+// Elements that follow <w:color> in a run's properties, and <w:shd> in a paragraph's.
+const DOCX_AFTER_COLOR = [
+  'spacing', 'w', 'kern', 'position', 'sz', 'szCs', 'highlight', 'u', 'effect', 'bdr', 'shd',
+  'fitText', 'vertAlign', 'rtl', 'cs', 'em', 'lang', 'eastAsianLayout', 'specVanish', 'oMath'
+]
+const DOCX_AFTER_PARAGRAPH_SHADING = [
+  'tabs', 'suppressAutoHyphens', 'kinsoku', 'wordWrap', 'overflowPunct', 'topLinePunct',
+  'autoSpaceDE', 'autoSpaceDN', 'bidi', 'adjustRightInd', 'snapToGrid', 'spacing', 'ind',
+  'contextualSpacing', 'mirrorIndents', 'suppressOverlap', 'jc', 'textDirection',
+  'textAlignment', 'textboxTightWrap', 'outlineLvl', 'divId', 'cnfStyle', 'rPr'
+]
+
+/** Colours the paragraph styles Heading1–Heading6: the text, and a shaded band behind the heading. */
+export const setDocxHeadingColors = (styles: string, headings: PandocHeadingColors | undefined): string => {
+  const levels = headingColorLevels(headings)
+  if (levels.length === 0) return styles
+  return styles.replace(DOCX_STYLE_BLOCK, (style) => {
+    const id = /w:styleId="Heading([1-6])"/.exec(style)?.[1]
+    if (!id || !/w:type="paragraph"/.test(style)) return style
+    const entry = levels.find(({ level }) => level === Number(id))
+    if (!entry) return style
+    let next = style
+    if (entry.background) {
+      const shading = `<w:shd w:val="clear" w:color="auto" w:fill="${entry.background}" />`
+      if (/<w:pPr>[\s\S]*?<\/w:pPr>/.test(next)) {
+        next = next.replace(/<w:pPr>([\s\S]*?)<\/w:pPr>/, (_match, body: string) =>
+          `<w:pPr>${insertOrdered(body.replace(/<w:shd\b[^>]*\/>/g, ''), shading, DOCX_AFTER_PARAGRAPH_SHADING)}</w:pPr>`
+        )
+      } else {
+        const anchor = next.search(/<w:rPr\b|<\/w:style>/)
+        next = `${next.slice(0, anchor)}<w:pPr>${shading}</w:pPr>${next.slice(anchor)}`
+      }
+    }
+    if (entry.color) {
+      const color = `<w:color w:val="${entry.color}" />`
+      if (/<w:rPr>[\s\S]*?<\/w:rPr>/.test(next)) {
+        next = next.replace(/<w:rPr>([\s\S]*?)<\/w:rPr>/, (_match, body: string) =>
+          `<w:rPr>${insertOrdered(body.replace(/<w:color\b[^>]*\/>/g, ''), color, DOCX_AFTER_COLOR)}</w:rPr>`
+        )
+      } else {
+        next = next.replace('</w:style>', `<w:rPr>${color}</w:rPr></w:style>`)
+      }
+    }
+    return next
+  })
+}
+
+/** Sets (or replaces) the attribute `name` on the first `<element ...>` of `block`, adding the element if missing. */
+const setOdtProperty = (
+  block: string,
+  element: 'style:paragraph-properties' | 'style:text-properties',
+  name: string,
+  value: string
+): string => {
+  const tag = new RegExp(`<${element}\\b[^>]*?(/?)>`)
+  const found = tag.exec(block)
+  if (found) {
+    const current = found[0]
+    const attribute = new RegExp(`\\s${name}="[^"]*"`)
+    const updated = attribute.test(current)
+      ? current.replace(attribute, ` ${name}="${value}"`)
+      : current.replace(/\s*(\/?)>$/, (_match, slash: string) => ` ${name}="${value}"${slash ? ' /' : ''}>`)
+    return block.replace(current, updated)
+  }
+  const created = `<${element} ${name}="${value}" />`
+  // ODF orders paragraph-properties before text-properties.
+  if (element === 'style:paragraph-properties') {
+    return block.replace(/(<style:style\b[^>]*>)/, `$1${created}`)
+  }
+  return block.replace(/<\/style:style>$/, `${created}</style:style>`)
+}
+
+/** Colours the paragraph styles Heading_20_1–6: the text, and a background band with a little padding. */
+export const setOdtHeadingColors = (styles: string, headings: PandocHeadingColors | undefined): string => {
+  const levels = headingColorLevels(headings)
+  if (levels.length === 0) return styles
+  let next = styles.replace(ODT_STYLE_BLOCK, (style) => {
+    const id = /style:name="Heading_20_([1-6])"/.exec(style)?.[1]
+    const entry = id ? levels.find(({ level }) => level === Number(id)) : undefined
+    if (!entry) return style
+    let block = style
+    if (entry.background) {
+      block = setOdtProperty(block, 'style:paragraph-properties', 'fo:background-color', `#${entry.background.toLowerCase()}`)
+      block = setOdtProperty(block, 'style:paragraph-properties', 'fo:padding', '0.1cm')
+    }
+    if (entry.color) block = setOdtProperty(block, 'style:text-properties', 'fo:color', `#${entry.color.toLowerCase()}`)
+    return block
+  })
+  // A reference document without a level's style gets one, based on "Heading".
+  const missing = levels.filter(({ level }) => !next.includes(`style:name="Heading_20_${level}"`))
+  if (missing.length > 0) {
+    const definitions = missing.map(({ level, color, background }) => {
+      const paragraph = background
+        ? `<style:paragraph-properties fo:background-color="#${background.toLowerCase()}" fo:padding="0.1cm" />`
+        : ''
+      const text = color ? `<style:text-properties fo:color="#${color.toLowerCase()}" />` : ''
+      return (
+        `<style:style style:name="Heading_20_${level}" style:display-name="Heading ${level}" ` +
+        'style:family="paragraph" style:parent-style-name="Heading" style:next-style-name="Text_20_body" ' +
+        `style:default-outline-level="${level}" style:class="text">${paragraph}${text}</style:style>`
+      )
+    }).join('')
+    next = next.includes('</office:styles>')
+      ? next.replace('</office:styles>', `${definitions}</office:styles>`)
+      : next.replace('</office:document-styles>', `<office:styles>${definitions}</office:styles></office:document-styles>`)
+  }
+  return next
+}
+
 export const styleReferenceDocument = (
   target: StyledPandocTarget,
   reference: Uint8Array,
-  fonts: PandocFonts
+  fonts: PandocFonts,
+  headings?: PandocHeadingColors
 ): Uint8Array =>
   target === 'docx'
     ? rewriteZipEntries(reference, {
-      'word/styles.xml': (xml) => styleDocxStyles(xml, fonts),
+      'word/styles.xml': (xml) => setDocxHeadingColors(styleDocxStyles(xml, fonts), headings),
       'word/document.xml': setDocxA4
     })
-    : rewriteZipEntries(reference, { 'styles.xml': (xml) => styleOdtStyles(xml, fonts) })
+    : rewriteZipEntries(reference, {
+      'styles.xml': (xml) => setOdtHeadingColors(styleOdtStyles(xml, fonts), headings)
+    })
 
 export const finishOdtExport = (odt: Uint8Array): Uint8Array =>
   rewriteZipEntries(odt, { 'content.xml': addOdtTableBorders })

@@ -42,6 +42,8 @@ export interface PreferencesState {
 
   editorFontFamily: string
   headingFontFamily: string
+  headingColors: string[]
+  headingBackgrounds: string[]
   fontSize: number
   lineHeight: number
   codeFontSize: number
@@ -171,6 +173,8 @@ export const usePreferencesStore = defineStore('preferences', {
 
     editorFontFamily: 'Open Sans',
     headingFontFamily: '',
+    headingColors: ['', '', '', '', '', ''],
+    headingBackgrounds: ['', '', '', '', '', ''],
     fontSize: 16,
     lineHeight: 1.6,
     codeFontSize: 14,

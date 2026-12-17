@@ -107,6 +107,39 @@ test.describe('Insert menu, colours and table editing', () => {
     )
   })
 
+  test('"every heading of this level" colours all headings of the caret level, not the file', async() => {
+    const markdown = '## Un\n\ntexte\n\n## Deux\n\n### Trois\n'
+    await setSourceMarkdown(page, app, markdown)
+    const enabled = (): Promise<boolean> => app.evaluate(({ Menu }) =>
+      Menu.getApplicationMenu()?.getMenuItemById('textColor-headingLevelMenuItem')?.enabled === true)
+
+    await page.locator('.editor-component p .mu-paragraph-content', { hasText: 'texte' }).click()
+    await expect.poll(enabled).toBe(false)
+    await page.locator('.editor-component h2 .mu-atxheading-content', { hasText: 'Deux' }).click()
+    await expect.poll(enabled).toBe(true)
+
+    await clickMenuById(app, 'textColor-heading-blueMenuItem')
+    await clickMenuById(app, 'backgroundColor-heading-yellowMenuItem')
+    const looks = (): Promise<string[]> => page.evaluate(() =>
+      [...document.querySelectorAll('.editor-component :is(h2, h3)')].map((heading) => {
+        const style = getComputedStyle(heading)
+        return `${heading.tagName} ${style.color} ${style.backgroundColor}`
+      }))
+    await expect.poll(looks).toEqual([
+      'H2 rgb(51, 112, 255) rgb(255, 243, 196)',
+      'H2 rgb(51, 112, 255) rgb(255, 243, 196)',
+      expect.stringMatching(/^H3 (?!rgb\(51, 112, 255\))/)
+    ])
+    expect(await getMarkdownContent(page, app)).toBe(markdown)
+
+    // Back to the theme's colours.
+    await page.locator('.editor-component h2 .mu-atxheading-content', { hasText: 'Un' }).click()
+    await expect.poll(enabled).toBe(true)
+    await clickMenuById(app, 'textColor-heading-noneMenuItem')
+    await clickMenuById(app, 'backgroundColor-heading-noneMenuItem')
+    await expect.poll(async() => (await looks())[0]).not.toContain('51, 112, 255')
+  })
+
   // Alt+- and Alt+0 are typed without Shift on the usual layouts; Alt+Plus is
   // not (Shift+= or Shift+1), so the injected chord checks the two others.
   test('Alt+- zooms out and Alt+0 resets the zoom (Linux and Windows)', async() => {

@@ -55,6 +55,11 @@
           :value="headingFontFamily"
           :on-change="(value) => onSelectChange('headingFontFamily', value)"
         />
+        <heading-colors
+          id="setting-headingColors"
+          :description="preferenceLabel('headingColors')"
+          :notes="preferenceNotes('headingColors')"
+        />
         <font-text-box
           id="setting-codeFontFamily"
           multiple
@@ -234,6 +239,7 @@
 
 <script setup lang="ts">
 import { preferenceLabel, preferenceNotes } from '@/prefComponents/registry'
+import HeadingColors from './headingColors.vue'
 
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'

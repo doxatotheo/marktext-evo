@@ -44,6 +44,10 @@ export interface UserPreferences extends RecoveryPreferences {
   language: string
   editorFontFamily: string
   headingFontFamily: string
+  /** Text colour per heading level, index 0 = h1: '#rrggbb' or '' (theme). */
+  headingColors: string[]
+  /** Background colour per heading level, index 0 = h1: '#rrggbb' or '' (none). */
+  headingBackgrounds: string[]
   fontSize: number
   lineHeight: number
   wrapCodeBlocks: boolean

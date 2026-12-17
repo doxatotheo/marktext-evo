@@ -154,7 +154,9 @@
         "green": "Green",
         "blue": "Blue",
         "purple": "Purple"
-      }
+      },
+      "headingLevelColor": "Every Heading of This Level",
+      "headingLevelColorN": "Every Level {level} Heading"
     },
     "theme": {
       "theme": "&Theme",
@@ -562,6 +564,12 @@
         "fontFamilyNotes": "The first installed font is used; the following ones are fallbacks for missing fonts or characters. Applies to the whole document on screen; Markdown files store no font.",
         "headingFontFamily": "Heading font",
         "headingFontFamilyNotes": "Font used for headings (H1–H6). Leave empty to use the text font.",
+        "headingColors": "Heading colors",
+        "headingColorsNotes": "Text and background color of each heading level, in the editor, when printing and in exports (PDF, HTML, Word, ODT). A color set by hand on a heading still wins. On a dark theme the editor softens these colors so they stay readable.",
+        "headingColorsSame": "Same for every level",
+        "headingLevel": "Heading {level}",
+        "headingAllLevels": "All headings",
+        "headingColorAuto": "Automatic (theme)",
         "maxWidth": "Maximum editor content width",
         "maxWidthNotes": "Maximum width of editor content. Enter a number followed by px, ch (characters) or %, e.g. 800px, 80ch or 60%. Leave empty to use the default width.",
         "maxWidthInvalid": "Enter a number followed by px, ch or %, e.g. 800px.",

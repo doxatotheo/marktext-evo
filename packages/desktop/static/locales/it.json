@@ -154,7 +154,9 @@
         "green": "Verde",
         "blue": "Blu",
         "purple": "Viola"
-      }
+      },
+      "headingLevelColor": "Tutti i titoli di questo livello",
+      "headingLevelColorN": "Tutti i titoli di livello {level}"
     },
     "theme": {
       "theme": "&Tema",
@@ -562,6 +564,12 @@
         "fontFamilyNotes": "Viene usato il primo carattere installato; i successivi servono da riserva se manca un carattere o un glifo. Si applica a tutto il documento sullo schermo; un file Markdown non memorizza alcun carattere.",
         "headingFontFamily": "Carattere dei titoli",
         "headingFontFamilyNotes": "Carattere usato per i titoli (H1–H6). Lascia vuoto per usare il carattere del testo.",
+        "headingColors": "Colori dei titoli",
+        "headingColorsNotes": "Colore del testo e dello sfondo di ogni livello di titolo, nell’editor, in stampa e nelle esportazioni (PDF, HTML, Word, ODT). Un colore applicato a mano su un titolo resta prioritario. Con un tema scuro l’editor attenua questi colori perché restino leggibili.",
+        "headingColorsSame": "Stessa impostazione per tutti i livelli",
+        "headingLevel": "Titolo {level}",
+        "headingAllLevels": "Tutti i titoli",
+        "headingColorAuto": "Automatico (tema)",
         "maxWidth": "Larghezza massima del contenuto dell’editor",
         "maxWidthNotes": "Larghezza massima del contenuto dell’editor. Inserire un numero seguito da: px (pixel), ch (caratteri) o % (percentuale). Per esempio: 800px, 80ch o 60%. Se la casella rimane vuota, viene usata la larghezza predefinita.",
         "maxWidthInvalid": "Inserisci un numero seguito da px, ch o %. Per esempio: 800px.",

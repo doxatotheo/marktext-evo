@@ -154,7 +154,9 @@
         "green": "Yeşil",
         "blue": "Mavi",
         "purple": "Mor"
-      }
+      },
+      "headingLevelColor": "Bu düzeydeki tüm başlıklar",
+      "headingLevelColorN": "{level}. düzeydeki tüm başlıklar"
     },
     "theme": {
       "theme": "&Tema",
@@ -562,6 +564,12 @@
         "fontFamilyNotes": "Yüklü ilk yazı tipi kullanılır; sonrakiler eksik yazı tipi veya karakterler için yedektir. Ekrandaki tüm belgeye uygulanır; Markdown dosyaları yazı tipi saklamaz.",
         "headingFontFamily": "Başlık yazı tipi",
         "headingFontFamilyNotes": "Başlıklar (H1–H6) için yazı tipi. Metin yazı tipini kullanmak için boş bırakın.",
+        "headingColors": "Başlık renkleri",
+        "headingColorsNotes": "Her başlık düzeyinin metin ve arka plan rengi; düzenleyicide, yazdırmada ve dışa aktarmada (PDF, HTML, Word, ODT) kullanılır. Bir başlığa elle verilen renk önceliklidir. Koyu temada düzenleyici bu renkleri okunur kalmaları için yumuşatır.",
+        "headingColorsSame": "Tüm düzeyler için aynı ayar",
+        "headingLevel": "Başlık {level}",
+        "headingAllLevels": "Tüm başlıklar",
+        "headingColorAuto": "Otomatik (tema)",
         "maxWidth": "Düzenleyici içeriğinin en fazla genişliği",
         "maxWidthNotes": "Düzenleyici içeriğinin maksimum genişliği. Bir sayının ardından px, ch (karakter) veya % girin, örneğin 800px, 80ch veya 60%. Varsayılan genişliği kullanmak için boş bırakın.",
         "maxWidthInvalid": "Bir sayının ardından px, ch veya % girin, örneğin 800px.",

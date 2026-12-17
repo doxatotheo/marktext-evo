@@ -17,6 +17,8 @@ import {
   pickFontFamily,
   repairWrappedHeadings,
   rewriteZipEntries,
+  setDocxHeadingColors,
+  setOdtHeadingColors,
   setDocxA4,
   splitFontStack,
   styleDocxStyles,
@@ -359,5 +361,94 @@ describe.skipIf(!hasPandoc)('colours through the installed pandoc', () => {
     expect(content).toMatch(/<text:h [^>]*>[^]*?text:style-name="MT_20_Color_20_3370FF"/)
     expect(styles).toContain('style:name="MT_20_Color_20_3370FF"')
     expect(styles).toMatch(/style:name="MT_20_Color_20_E64340_20_Background_20_FFF3C4"[^]*?fo:color="#e64340" fo:background-color="#fff3c4"/)
+  })
+})
+
+describe('heading colours', () => {
+  const headings = {
+    colors: ['', '#3370FF', '', '', '', ''],
+    backgrounds: ['', '#e1eaff', '', '#fff3c4', '', '']
+  }
+  const docxHeading = (level: number, body = '') =>
+    `<w:style w:type="paragraph" w:styleId="Heading${level}"><w:name w:val="heading ${level}" />${body}</w:style>`
+
+  it('replaces the theme colour of a DOCX heading style and shades its paragraph', () => {
+    const styles = docxHeading(
+      2,
+      '<w:pPr><w:keepNext /><w:spacing w:before="160" /><w:outlineLvl w:val="1" /></w:pPr>' +
+      '<w:rPr><w:rFonts w:ascii="X" /><w:color w:val="0F4761" w:themeColor="accent1" /><w:sz w:val="32" /></w:rPr>'
+    )
+    expect(setDocxHeadingColors(styles, headings)).toBe(docxHeading(
+      2,
+      '<w:pPr><w:keepNext /><w:shd w:val="clear" w:color="auto" w:fill="E1EAFF" /><w:spacing w:before="160" />' +
+      '<w:outlineLvl w:val="1" /></w:pPr>' +
+      '<w:rPr><w:rFonts w:ascii="X" /><w:color w:val="3370FF" /><w:sz w:val="32" /></w:rPr>'
+    ))
+  })
+
+  it('adds the properties a DOCX heading style lacks, and leaves the other levels alone', () => {
+    const styles = docxHeading(4) + docxHeading(1, '<w:rPr><w:b /></w:rPr>')
+    expect(setDocxHeadingColors(styles, headings)).toBe(
+      docxHeading(4, '<w:pPr><w:shd w:val="clear" w:color="auto" w:fill="FFF3C4" /></w:pPr>') +
+      docxHeading(1, '<w:rPr><w:b /></w:rPr>')
+    )
+    // Nothing chosen: the styles are returned as they were.
+    expect(setDocxHeadingColors(styles, { colors: [], backgrounds: [] })).toBe(styles)
+    expect(setDocxHeadingColors(styles, undefined)).toBe(styles)
+  })
+
+  it('colours the ODT heading styles, creating a missing level', () => {
+    const styles =
+      '<office:document-styles><office:styles>' +
+      '<style:style style:name="Heading_20_2" style:family="paragraph">' +
+      '<style:text-properties fo:font-size="14pt" fo:color="#000000" /></style:style>' +
+      '</office:styles></office:document-styles>'
+    const next = setOdtHeadingColors(styles, headings)
+    expect(next).toContain(
+      '<style:style style:name="Heading_20_2" style:family="paragraph">' +
+      '<style:paragraph-properties fo:background-color="#e1eaff" fo:padding="0.1cm" />' +
+      '<style:text-properties fo:font-size="14pt" fo:color="#3370ff" /></style:style>'
+    )
+    expect(next).toContain(
+      '<style:style style:name="Heading_20_4" style:display-name="Heading 4" style:family="paragraph" ' +
+      'style:parent-style-name="Heading" style:next-style-name="Text_20_body" style:default-outline-level="4" ' +
+      'style:class="text"><style:paragraph-properties fo:background-color="#fff3c4" fo:padding="0.1cm" />' +
+      '</style:style></office:styles>'
+    )
+  })
+})
+
+describe.skipIf(!hasPandoc)('heading colours through the installed pandoc', () => {
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-pandoc-headings-'))
+  afterAll(() => fs.rmSync(workDir, { recursive: true, force: true }))
+  const headings = { colors: ['', '#e64340', '', '', '', ''], backgrounds: ['', '#fde2e2', '', '', '', ''] }
+  const fonts = { text: '', heading: '', code: '' }
+
+  it.each(['docx', 'odt'] as const)('styles the reference document pandoc applies to a %s', (target) => {
+    const reference = styleReferenceDocument(
+      target,
+      execFileSync('pandoc', ['--print-default-data-file', `reference.${target}`]),
+      fonts,
+      headings
+    )
+    const referencePath = path.join(workDir, `reference.${target}`)
+    const outputPath = path.join(workDir, `out.${target}`)
+    fs.writeFileSync(referencePath, reference)
+    execFileSync('pandoc', ['-f', 'gfm', '-t', target, `--reference-doc=${referencePath}`, '-o', outputPath], {
+      input: '# Un\n\n## Deux\n'
+    })
+    const entries = unzipSync(fs.readFileSync(outputPath))
+    const styles = strFromU8(entries[target === 'docx' ? 'word/styles.xml' : 'styles.xml'])
+    if (target === 'docx') {
+      const heading2 = /<w:style [^>]*w:styleId="Heading2"[^]*?<\/w:style>/.exec(styles)?.[0] ?? ''
+      expect(heading2).toContain('<w:color w:val="E64340" />')
+      expect(heading2).toContain('w:fill="FDE2E2"')
+      const heading1 = /<w:style [^>]*w:styleId="Heading1"[^]*?<\/w:style>/.exec(styles)?.[0] ?? ''
+      expect(heading1).not.toContain('E64340')
+    } else {
+      const heading2 = /<style:style style:name="Heading_20_2"[^]*?<\/style:style>/.exec(styles)?.[0] ?? ''
+      expect(heading2).toContain('fo:color="#e64340"')
+      expect(heading2).toContain('fo:background-color="#fde2e2"')
+    }
   })
 })

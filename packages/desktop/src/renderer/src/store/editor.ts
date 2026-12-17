@@ -1263,6 +1263,10 @@ export const useEditorStore = defineStore('editor', {
           heading: preferencesStore.headingFontFamily,
           code: preferencesStore.codeFontFamily
         },
+        headingColors: {
+          colors: [...preferencesStore.headingColors],
+          backgrounds: [...preferencesStore.headingBackgrounds]
+        },
         referenceDoc:
           target === 'docx'
             ? preferencesStore.pandocReferenceDocx

@@ -81,6 +81,13 @@ export const textColor = (win: Win, type: 'color' | 'bg_color', value: string | 
 }
 
 
+/** Makes `value` the colour of every heading of the caret's level (a preference, not the file). */
+export const headingColor = (win: Win, type: 'color' | 'bg_color', value: string | null): void => {
+  if (win && win.webContents) {
+    win.webContents.send('mt::editor-heading-color-action', { type, value })
+  }
+}
+
 export const loadFormatCommands = (commandManager: CommandManager): void => {
   commandManager.add(COMMANDS.FORMAT_CLEAR_FORMAT, clearFormat)
   commandManager.add(COMMANDS.FORMAT_EMPHASIS, emphasis)

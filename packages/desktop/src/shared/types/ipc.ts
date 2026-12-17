@@ -225,6 +225,7 @@ export interface IpcMainEventChannels extends StateIpcMainEvents {
   'mt::editor-ask-file-save-as': []
   'mt::editor-close-tab': [tabId?: string]
   'mt::editor-color-action': [payload: { type: 'color' | 'bg_color'; value: string | null }]
+  'mt::editor-heading-color-action': [payload: { type: 'color' | 'bg_color'; value: string | null }]
   'mt::editor-edit-action': [action: string]
   'mt::editor-format-action': [payload: { type: string }]
   'mt::editor-move-file': []

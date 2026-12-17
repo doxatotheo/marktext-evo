@@ -146,6 +146,7 @@ import {
 import { findActiveHeadingSlug, type HeadingPosition } from '@/util/findActiveHeading'
 import { addCommonStyle, setEditorWidth } from '@/util/theme'
 import { isDarkThemeId, resolveMermaidTheme } from 'common/theme'
+import { editorHeadingColors, headingColorsCss, withHeadingColor } from 'common/colors'
 import { usePreferencesStore } from '@/store/preferences'
 import {
   registerDocumentView,
@@ -210,6 +211,8 @@ const {
   trimUnnecessaryCodeBlockEmptyLines,
   editorFontFamily,
   headingFontFamily,
+  headingColors,
+  headingBackgrounds,
   hideQuickInsertHint,
   hideLinkPopup,
   autoCheck,
@@ -491,6 +494,14 @@ watch(tabSize, (value, oldValue) => {
     editor.value.setOptions({ tabSize: value })
   }
 })
+
+// The chosen heading colours, toned for a dark theme (see editorHeadingColors).
+watch([headingColors, headingBackgrounds, theme], () => {
+  if (!editor.value) return
+  editor.value.setOptions(
+    editorHeadingColors(headingColors.value, headingBackgrounds.value, isDarkThemeId(theme.value))
+  )
+}, { deep: true })
 
 watch([theme, mermaidLightTheme, mermaidDarkTheme], () => {
   if (!editor.value) return
@@ -1301,7 +1312,11 @@ const handleExport = async (options: unknown) => {
     cssOptions.editorFontFamily = editorFontFamily.value
     cssOptions.headingFontFamily = headingFontFamily.value
   }
-  const extraCss = await getCssForOptions(cssOptions)
+  // The heading colours are part of the document's look, like the editor fonts
+  // but not tied to that option: printed and exported as chosen.
+  const extraCss =
+    (await getCssForOptions(cssOptions)) +
+    headingColorsCss(headingColors.value, headingBackgrounds.value, '.markdown-body')
   const tocOptions = {
     tocTitle: opts.tocTitle,
     tocIncludeTopHeading: opts.tocIncludeTopHeading
@@ -1477,6 +1492,22 @@ const handleFormatColor = (payload: unknown) => {
   }
   const { type, value } = payload as { type: 'color' | 'bg_color', value: string | null }
   editor.value.formatColor(type, value)
+}
+
+// "Every heading of this level": a preference for the caret's heading level, not
+// a change to the document.
+const handleHeadingColor = (payload: unknown) => {
+  if (sourceCode.value || !editor.value) {
+    return
+  }
+  const level = editor.value.getHeadingLevel()
+  if (level === null) return
+  const { type, value } = payload as { type: 'color' | 'bg_color', value: string | null }
+  const key = type === 'color' ? 'headingColors' : 'headingBackgrounds'
+  preferencesStore.SET_SINGLE_PREFERENCE({
+    type: key,
+    value: withHeadingColor(type === 'color' ? headingColors.value : headingBackgrounds.value, level, value ?? '')
+  })
 }
 
 const handleTableEdit = (payload: unknown) => {
@@ -1796,6 +1827,7 @@ onMounted(() => {
     lineHeight: lineHeight.value,
     editorFontFamily: resolveEditorFont(editorFontFamily.value),
     headingFontFamily: resolveHeadingFont(headingFontFamily.value, editorFontFamily.value),
+    ...editorHeadingColors(headingColors.value, headingBackgrounds.value, isDarkThemeId(theme.value)),
     codeFontSize: codeFontSize.value,
     codeFontFamily: resolveCodeFont(codeFontFamily.value),
     wrapCodeBlocks: wrapCodeBlocks.value,
@@ -1938,6 +1970,7 @@ onMounted(() => {
   bus.on('format', handleInlineFormat)
   bus.on('formatColor', handleFormatColor)
   bus.on('tableEdit', handleTableEdit)
+  bus.on('headingColor', handleHeadingColor)
   bus.on('searchValue', handleSearch)
   bus.on('search-visibility', handleSearchVisibility)
   bus.on('search-focus-editor', focusSearchEditor)
@@ -2113,6 +2146,7 @@ onBeforeUnmount(() => {
   bus.off('format', handleInlineFormat)
   bus.off('formatColor', handleFormatColor)
   bus.off('tableEdit', handleTableEdit)
+  bus.off('headingColor', handleHeadingColor)
   bus.off('searchValue', handleSearch)
   bus.off('search-visibility', handleSearchVisibility)
   bus.off('search-focus-editor', focusSearchEditor)

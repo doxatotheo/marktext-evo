@@ -21,6 +21,8 @@
   "language": "en",
   "editorFontFamily": "Open Sans",
   "headingFontFamily": "",
+  "headingColors": ["", "", "", "", "", ""],
+  "headingBackgrounds": ["", "", "", "", "", ""],
   "fontSize": 16,
   "lineHeight": 1.6,
   "codeFontSize": 14,

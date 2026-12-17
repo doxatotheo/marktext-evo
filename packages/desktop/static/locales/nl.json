@@ -154,7 +154,9 @@
         "green": "Groen",
         "blue": "Blauw",
         "purple": "Paars"
-      }
+      },
+      "headingLevelColor": "Alle koppen van dit niveau",
+      "headingLevelColorN": "Alle koppen van niveau {level}"
     },
     "theme": {
       "theme": "&Thema",
@@ -562,6 +564,12 @@
         "fontFamilyNotes": "Het eerste geïnstalleerde lettertype wordt gebruikt; de volgende dienen als reserve voor ontbrekende lettertypen of tekens. Geldt voor het hele document op het scherm; Markdown-bestanden slaan geen lettertype op.",
         "headingFontFamily": "Lettertype voor koppen",
         "headingFontFamilyNotes": "Lettertype voor koppen (H1–H6). Laat leeg om het tekstlettertype te gebruiken.",
+        "headingColors": "Kleuren van koppen",
+        "headingColorsNotes": "Tekst- en achtergrondkleur van elk kopniveau, in de editor, bij afdrukken en bij exporteren (PDF, HTML, Word, ODT). Een met de hand ingestelde kleur op een kop blijft voorgaan. Bij een donker thema maakt de editor deze kleuren zachter zodat ze leesbaar blijven.",
+        "headingColorsSame": "Zelfde instelling voor alle niveaus",
+        "headingLevel": "Kop {level}",
+        "headingAllLevels": "Alle koppen",
+        "headingColorAuto": "Automatisch (thema)",
         "maxWidth": "Maximale breedte van de editorinhoud",
         "maxWidthNotes": "Maximale breedte van editorinhoud. Voer een getal in gevolgd door px, ch (tekens) of %, bijvoorbeeld 800px, 80ch of 60%. Laat leeg om de standaardbreedte te gebruiken.",
         "maxWidthInvalid": "Voer een getal in gevolgd door px, ch of %, bijvoorbeeld 800px.",

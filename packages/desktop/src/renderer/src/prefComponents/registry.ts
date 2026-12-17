@@ -121,6 +121,12 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "label": "preferences.editor.textEditor.headingFontFamily",
     "notes": "preferences.editor.textEditor.headingFontFamilyNotes"
   },
+  "headingColors": {
+    "category": "appearance",
+    "label": "preferences.editor.textEditor.headingColors",
+    "notes": "preferences.editor.textEditor.headingColorsNotes",
+    "aliases": ["headingBackgrounds", "Heading color", "Heading background color"]
+  },
   "codeFontFamily": {
     "category": "appearance",
     "label": "preferences.editor.textEditor.codeFontFamily",

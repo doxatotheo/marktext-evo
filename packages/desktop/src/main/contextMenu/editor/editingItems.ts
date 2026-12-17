@@ -1,6 +1,7 @@
 import type { BrowserWindow, Menu, MenuItemConstructorOptions } from 'electron'
 import * as formatActions from '../../menu/actions/format'
 import * as paragraphActions from '../../menu/actions/paragraph'
+import { checkedHeadingLevel } from '../../menu/actions/paragraph'
 import { BACKGROUND_COLORS, TEXT_COLORS, colorMenuItems } from '../../menu/textColors'
 import { t } from '../../i18n'
 
@@ -20,6 +21,8 @@ export interface EditorMenuState {
   inTable: boolean
   /** Math blocks are offered (pandoc's tex_math_dollars is on). */
   hasMathBlock: boolean
+  /** Level (1–6) of the heading holding the caret, or `null`. */
+  headingLevel: number | null
 }
 
 export const readEditorMenuState = (menu: Menu | null | undefined): EditorMenuState => {
@@ -29,12 +32,13 @@ export const readEditorMenuState = (menu: Menu | null | undefined): EditorMenuSt
     canFormat: item('strongMenuItem')?.enabled === true,
     canInsert: table?.enabled === true,
     inTable: table?.checked === true,
-    hasMathBlock: item('mathBlockMenuItem') !== null
+    hasMathBlock: item('mathBlockMenuItem') !== null,
+    headingLevel: checkedHeadingLevel(menu)
   }
 }
 
 /** Bold, italic, link and colours for a text selection. */
-export const getFormatItems = ({ canFormat }: EditorMenuState): MenuItemConstructorOptions[] => [
+export const getFormatItems = ({ canFormat, headingLevel }: EditorMenuState): MenuItemConstructorOptions[] => [
   {
     label: t('menu.format.bold'),
     enabled: canFormat,
@@ -59,12 +63,12 @@ export const getFormatItems = ({ canFormat }: EditorMenuState): MenuItemConstruc
   {
     label: t('menu.format.textColor'),
     enabled: canFormat,
-    submenu: colorMenuItems('color', t('menu.format.colors.default'), TEXT_COLORS)
+    submenu: colorMenuItems('color', t('menu.format.colors.default'), TEXT_COLORS, headingLevel)
   },
   {
     label: t('menu.format.backgroundColor'),
     enabled: canFormat,
-    submenu: colorMenuItems('bg_color', t('menu.format.colors.noBackground'), BACKGROUND_COLORS)
+    submenu: colorMenuItems('bg_color', t('menu.format.colors.noBackground'), BACKGROUND_COLORS, headingLevel)
   }
 ]
 

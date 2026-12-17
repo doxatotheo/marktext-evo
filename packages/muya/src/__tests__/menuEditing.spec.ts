@@ -102,3 +102,19 @@ describe('muya.formatColor()', () => {
         expect(heading.text).toBe('# <span style="color:#3370ff">Title</span>');
     });
 });
+
+describe('muya.getHeadingLevel()', () => {
+    it('reads the level of an ATX or setext heading under the caret, and null elsewhere', () => {
+        const muya = bootMuya('### Three\n\nTwo\n---\n\nplain\n');
+        const page = muya.editor.scrollPage!;
+        const contents = [page.firstContentInDescendant()!];
+        while (contents.length < 3)
+            contents.push(contents[contents.length - 1].nextContentInContext()!);
+
+        const levels = contents.map((content) => {
+            select(muya, content, 0, 0);
+            return muya.getHeadingLevel();
+        });
+        expect(levels).toEqual([3, 2, null]);
+    });
+});

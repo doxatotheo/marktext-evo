@@ -154,7 +154,9 @@
         "green": "Zielony",
         "blue": "Niebieski",
         "purple": "Fioletowy"
-      }
+      },
+      "headingLevelColor": "Wszystkie nagłówki tego poziomu",
+      "headingLevelColorN": "Wszystkie nagłówki poziomu {level}"
     },
     "theme": {
       "theme": "&Motyw",
@@ -562,6 +564,12 @@
         "fontFamilyNotes": "Używana jest pierwsza zainstalowana czcionka; kolejne są zapasowe, gdy brakuje czcionki lub znaku. Dotyczy całego dokumentu na ekranie; pliki Markdown nie zapisują czcionki.",
         "headingFontFamily": "Czcionka nagłówków",
         "headingFontFamilyNotes": "Czcionka nagłówków (H1–H6). Pozostaw puste, aby użyć czcionki tekstu.",
+        "headingColors": "Kolory nagłówków",
+        "headingColorsNotes": "Kolor tekstu i tła każdego poziomu nagłówka w edytorze, przy drukowaniu i w eksporcie (PDF, HTML, Word, ODT). Kolor nadany ręcznie nagłówkowi ma pierwszeństwo. W ciemnym motywie edytor łagodzi te kolory, aby pozostały czytelne.",
+        "headingColorsSame": "To samo ustawienie dla wszystkich poziomów",
+        "headingLevel": "Nagłówek {level}",
+        "headingAllLevels": "Wszystkie nagłówki",
+        "headingColorAuto": "Automatyczny (motyw)",
         "maxWidth": "Maksymalna szerokość treści edytora",
         "maxWidthNotes": "Maksymalna szerokość treści edytora. Wpisz liczbę z jednostką px, ch (znaki) lub %, np. 800px, 80ch lub 60%. Pozostaw puste, aby użyć domyślnej szerokości.",
         "maxWidthInvalid": "Wpisz liczbę z jednostką px, ch lub %, np. 800px.",

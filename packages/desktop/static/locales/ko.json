@@ -154,7 +154,9 @@
         "green": "초록",
         "blue": "파랑",
         "purple": "보라"
-      }
+      },
+      "headingLevelColor": "이 수준의 모든 제목",
+      "headingLevelColorN": "수준 {level}의 모든 제목"
     },
     "theme": {
       "theme": "&테마",
@@ -562,6 +564,12 @@
         "fontFamilyNotes": "설치된 첫 번째 글꼴이 사용되며, 나머지는 글꼴이나 문자가 없을 때의 대체 글꼴입니다. 화면의 문서 전체에 적용되며, Markdown 파일에는 글꼴이 저장되지 않습니다.",
         "headingFontFamily": "제목 글꼴",
         "headingFontFamilyNotes": "제목(H1–H6)에 사용할 글꼴입니다. 비워 두면 본문 글꼴을 사용합니다.",
+        "headingColors": "제목 색상",
+        "headingColorsNotes": "각 제목 수준의 글자 색과 배경색으로, 편집기·인쇄·내보내기(PDF, HTML, Word, ODT)에 적용됩니다. 제목에 직접 지정한 색이 우선합니다. 어두운 테마에서는 읽기 쉽도록 편집기에서 색을 부드럽게 표시합니다.",
+        "headingColorsSame": "모든 수준에 같은 설정",
+        "headingLevel": "제목 {level}",
+        "headingAllLevels": "모든 제목",
+        "headingColorAuto": "자동(테마)",
         "maxWidth": "편집기 콘텐츠 최대 너비",
         "maxWidthNotes": "편집기 콘텐츠의 최대 너비입니다. 숫자 뒤에 px, ch(문자 수) 또는 % 단위를 붙여 입력하세요(예: 800px, 80ch, 60%). 비워 두면 기본 너비를 사용합니다.",
         "maxWidthInvalid": "숫자 뒤에 px, ch 또는 %를 붙여 입력하세요(예: 800px).",

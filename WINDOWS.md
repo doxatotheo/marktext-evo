@@ -64,6 +64,23 @@ Le reste des modifications est commun aux deux systèmes.
   `test/unit/specs/editor-context-menu-items.spec.ts`,
   `test/unit/specs/pandoc-styling.spec.ts`.
 
+### Couleurs des titres par niveau
+
+- Préférences → Apparence → « Couleurs des titres » : couleur du texte et
+  du fond pour chaque niveau H1 à H6 (même palette que le menu Format). Le
+  réglage s'enregistre dans les préférences (`headingColors`,
+  `headingBackgrounds`), jamais dans le fichier Markdown.
+- Raccourci : Format → Couleur du texte / Couleur de fond → « Tous les titres
+  de ce niveau » (aussi au clic droit sur un titre sélectionné).
+- Appliqué dans l'éditeur (adouci en thème sombre), à l'impression, en PDF,
+  en HTML et en Word/ODT (styles « Titre 1 » à « Titre 6 » ; pas avec un
+  modèle Word/ODT personnel, qui garde ses propres styles).
+- À vérifier sous Windows : la fenêtre Préférences (listes déroulantes, case
+  « Même réglage »), l'impression avec fond coloré, et l'ouverture d'un DOCX
+  exporté dans Word (styles Titre 2 colorés, bande de fond).
+- Tests : `test/e2e/insert-menu-colors.spec.ts` (« every heading of this
+  level »), `test/unit/specs/pandoc-styling.spec.ts` (« heading colours »).
+
 ### Tests préexistants dépendant de l'environnement
 
 - `packages/muya/src/state/__tests__/fancyLists.spec.ts` › « a nested list has

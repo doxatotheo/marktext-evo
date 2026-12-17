@@ -154,7 +154,9 @@
         "green": "緑",
         "blue": "青",
         "purple": "紫"
-      }
+      },
+      "headingLevelColor": "このレベルのすべての見出し",
+      "headingLevelColorN": "レベル {level} のすべての見出し"
     },
     "theme": {
       "theme": "テーマ (&T)",
@@ -562,6 +564,12 @@
         "fontFamilyNotes": "インストールされている最初のフォントが使われ、以降のフォントはフォントや文字が見つからない場合の代替になります。画面上の文書全体に適用されます。Markdown ファイルはフォントを保存しません。",
         "headingFontFamily": "見出しのフォント",
         "headingFontFamilyNotes": "見出し（H1〜H6）に使うフォント。空欄の場合は本文のフォントを使います。",
+        "headingColors": "見出しの色",
+        "headingColorsNotes": "各見出しレベルの文字色と背景色。エディター、印刷、エクスポート（PDF、HTML、Word、ODT）に適用されます。見出しに手動で設定した色が優先されます。ダークテーマでは、読みやすさを保つためにエディター上で色が和らげられます。",
+        "headingColorsSame": "すべてのレベルで同じ設定",
+        "headingLevel": "見出し {level}",
+        "headingAllLevels": "すべての見出し",
+        "headingColorAuto": "自動（テーマ）",
         "maxWidth": "エディター内容の最大幅",
         "maxWidthNotes": "エディターコンテンツの最大幅。数値の後に単位 px、ch (文字数)、% のいずれかを付けて入力します (例 : 800px、80ch、60%)。空欄の場合は既定の幅を使用します。",
         "maxWidthInvalid": "数値の後に px、ch、% のいずれかを付けて入力してください (例 : 800px)。",
