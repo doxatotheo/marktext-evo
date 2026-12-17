@@ -1,6 +1,7 @@
 import { type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
 import * as actions from '../actions/format'
 import { t } from '../../i18n'
+import { BACKGROUND_COLORS, TEXT_COLORS, colorMenuItems } from '../textColors'
 import type Keybindings from '../../keyboard/shortcutHandler'
 
 export default function(keybindings: Keybindings): MenuItemConstructorOptions {
@@ -33,6 +34,15 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
         accelerator: keybindings.getAccelerator('format.underline') ?? undefined,
         click(_menuItem, focusedWindow) {
           actions.underline(focusedWindow as BrowserWindow | undefined)
+        }
+      },
+      {
+        id: 'strikeMenuItem',
+        label: t('menu.format.strikethrough'),
+        type: 'checkbox',
+        accelerator: keybindings.getAccelerator('format.strike') ?? undefined,
+        click(_menuItem, focusedWindow) {
+          actions.strikethrough(focusedWindow as BrowserWindow | undefined)
         }
       },
       {
@@ -69,6 +79,19 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
         type: 'separator'
       },
       {
+        id: 'textColorMenuItem',
+        label: t('menu.format.textColor'),
+        submenu: colorMenuItems('color', t('menu.format.colors.default'), TEXT_COLORS)
+      },
+      {
+        id: 'backgroundColorMenuItem',
+        label: t('menu.format.backgroundColor'),
+        submenu: colorMenuItems('bg_color', t('menu.format.colors.noBackground'), BACKGROUND_COLORS)
+      },
+      {
+        type: 'separator'
+      },
+      {
         id: 'inlineCodeMenuItem',
         label: t('menu.format.inlineCode'),
         type: 'checkbox',
@@ -90,36 +113,7 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
         type: 'separator'
       },
       {
-        id: 'strikeMenuItem',
-        label: t('menu.format.strikethrough'),
-        type: 'checkbox',
-        accelerator: keybindings.getAccelerator('format.strike') ?? undefined,
-        click(_menuItem, focusedWindow) {
-          actions.strikethrough(focusedWindow as BrowserWindow | undefined)
-        }
-      },
-      {
-        id: 'hyperlinkMenuItem',
-        label: t('menu.format.hyperlink'),
-        type: 'checkbox',
-        accelerator: keybindings.getAccelerator('format.hyperlink') ?? undefined,
-        click(_menuItem, focusedWindow) {
-          actions.hyperlink(focusedWindow as BrowserWindow | undefined)
-        }
-      },
-      {
-        id: 'imageMenuItem',
-        label: t('menu.format.image'),
-        type: 'checkbox',
-        accelerator: keybindings.getAccelerator('format.image') ?? undefined,
-        click(_menuItem, focusedWindow) {
-          actions.image(focusedWindow as BrowserWindow | undefined)
-        }
-      },
-      {
-        type: 'separator'
-      },
-      {
+        id: 'clearFormatMenuItem',
         label: t('menu.format.clearFormat'),
         accelerator: keybindings.getAccelerator('format.clear-format') ?? undefined,
         click(_menuItem, focusedWindow) {

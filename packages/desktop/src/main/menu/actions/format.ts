@@ -73,6 +73,13 @@ export const underline = (win: Win): void => {
   format(win, 'u')
 }
 
+/** `null` restores the default colour (text) or removes the background. */
+export const textColor = (win: Win, type: 'color' | 'bg_color', value: string | null): void => {
+  if (win && win.webContents) {
+    win.webContents.send('mt::editor-color-action', { type, value })
+  }
+}
+
 
 export const loadFormatCommands = (commandManager: CommandManager): void => {
   commandManager.add(COMMANDS.FORMAT_CLEAR_FORMAT, clearFormat)
@@ -95,8 +102,13 @@ export const loadFormatCommands = (commandManager: CommandManager): void => {
 
 export const updateFormatMenu = (applicationMenu: Menu, formats: Record<string, boolean>): void => {
   const formatMenu = requireSubmenu(applicationMenu, 'formatMenuItem')
-  formatMenu.items.forEach((item: MenuItem) => (item.checked = false))
-  formatMenu.items.forEach((item: MenuItem) => {
+  // Link and image moved to the Insert menu and still show whether the caret is on one.
+  const insertItems = (applicationMenu.getMenuItemById('insertMenuEntry')?.submenu?.items ?? []).filter(
+    (item: MenuItem) => item.id === 'hyperlinkMenuItem' || item.id === 'imageMenuItem'
+  )
+  const items = [...formatMenu.items, ...insertItems]
+  items.forEach((item: MenuItem) => (item.checked = false))
+  items.forEach((item: MenuItem) => {
     if (item.id && formats[MENU_ID_FORMAT_MAP[item.id]]) {
       item.checked = true
     }

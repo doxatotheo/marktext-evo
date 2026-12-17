@@ -44,9 +44,8 @@
       "copyAsRich": "Copier en texte riche",
       "copyAsHtml": "Copier en HTML",
       "pasteAsPlainText": "Coller en texte brut",
-      "selectAll": "Sélectionner tout",
+      "selectAll": "Tout sélectionner",
       "duplicate": "Dupliquer",
-      "createParagraph": "Créer un paragraphe",
       "deleteParagraph": "Supprimer le paragraphe",
       "find": "Rechercher",
       "replace": "Remplacer",
@@ -60,33 +59,33 @@
     },
     "paragraph": {
       "title": "Paragraphe",
-      "paragraph": "Paragraphe",
+      "paragraph": "Paragraphe normal",
       "heading1": "Titre 1",
       "heading2": "Titre 2",
       "heading3": "Titre 3",
       "heading4": "Titre 4",
       "heading5": "Titre 5",
       "heading6": "Titre 6",
-      "promoteHeading": "Promouvoir le titre",
-      "demoteHeading": "Rétrograder le titre",
+      "promoteHeading": "Monter d'un niveau de titre",
+      "demoteHeading": "Descendre d'un niveau de titre",
       "table": "Tableau",
-      "codeFences": "Clôtures de code",
+      "codeFences": "Bloc de code",
       "quoteBlock": "Bloc de citation",
-      "githubAlerts": "Alertes GitHub",
-      "mathBlock": "Bloc mathématique",
+      "githubAlerts": "Encadré d'alerte (GitHub)",
+      "mathBlock": "Formule mathématique",
       "htmlBlock": "Bloc HTML",
-      "orderedList": "Liste ordonnée",
+      "orderedList": "Liste numérotée",
       "bulletList": "Liste à puces",
       "taskList": "Liste de tâches",
-      "looseListItem": "Élément de liste lâche",
-      "horizontalRule": "Règle horizontale",
-      "frontMatter": "Front Matter"
+      "looseListItem": "Liste aérée",
+      "horizontalRule": "Ligne de séparation",
+      "frontMatter": "Métadonnées (Front Matter)"
     },
     "window": {
       "title": "Fenêtre",
       "minimize": "Réduire",
-      "zoomIn": "Agrandir",
-      "zoomOut": "Réduire",
+      "zoomIn": "Zoom avant",
+      "zoomOut": "Zoom arrière",
       "resetZoom": "Réinitialiser le zoom",
       "fullScreen": "Plein écran",
       "bringAllToFront": "Tout amener au premier plan",
@@ -138,11 +137,24 @@
       "image": "Image",
       "superscript": "Exposant",
       "subscript": "Indice",
-      "highlight": "Surlignage",
+      "highlight": "Surligné",
       "inlineCode": "Code en ligne",
-      "inlineMath": "Math en ligne",
-      "hyperlink": "Hyperlien",
-      "clearFormat": "Effacer le format"
+      "inlineMath": "Formule en ligne",
+      "hyperlink": "Lien",
+      "clearFormat": "Effacer la mise en forme",
+      "textColor": "Couleur du texte",
+      "backgroundColor": "Couleur de fond",
+      "colors": {
+        "default": "Par défaut",
+        "noBackground": "Aucun fond",
+        "gray": "Gris",
+        "red": "Rouge",
+        "orange": "Orange",
+        "yellow": "Jaune",
+        "green": "Vert",
+        "blue": "Bleu",
+        "purple": "Violet"
+      }
     },
     "theme": {
       "theme": "Thème (&T)",
@@ -183,6 +195,14 @@
       "tokyoNightLight": "Tokyo Night Clair",
       "tokyoNightStorm": "Tokyo Night Storm",
       "ulyssesLight": "Ulysses Clair"
+    },
+    "insert": {
+      "title": "Insertion",
+      "diagram": "Diagramme",
+      "flowchart": "Organigramme (flowchart.js)",
+      "sequence": "Diagramme de séquence",
+      "paragraphBefore": "Paragraphe avant",
+      "paragraphAfter": "Paragraphe après"
     }
   },
   "contextMenu": {
@@ -219,7 +239,14 @@
       "copyPath": "Copier le chemin",
       "showInFolder": "Afficher dans le dossier",
       "showInSideBar": "Afficher dans la barre latérale"
-    }
+    },
+    "insert": "Insérer",
+    "insertRowAbove": "Insérer une ligne au-dessus",
+    "insertRowBelow": "Insérer une ligne en dessous",
+    "removeRow": "Supprimer la ligne",
+    "insertColumnLeft": "Insérer une colonne à gauche",
+    "insertColumnRight": "Insérer une colonne à droite",
+    "removeColumn": "Supprimer la colonne"
   },
   "search": {
     "searchPlaceholder": "Rechercher",

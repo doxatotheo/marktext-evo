@@ -1,9 +1,9 @@
 import type { VNode } from 'snabbdom';
 import type TableBodyCell from '../../block/gfm/table/cell';
-import type TableInner from '../../block/gfm/table/table';
 
 import type { Muya } from '../../index';
 import type { MenuItem } from './config';
+import { editTableAtCell } from '../../block/gfm/table/editAtCell';
 import { h, patch } from '../../utils/snabbdom';
 import BaseFloat from '../baseFloat';
 import { toolList } from './config';
@@ -106,38 +106,7 @@ export class TableRowColumMenu extends BaseFloat {
         if (!block?.outMostBlock)
             return this.hide();
 
-        const { table, row } = block;
-        const rowCount = (table.firstChild as TableInner).offset(row);
-        const columnCount = row.offset(block);
-        const { location, action, target } = item;
-
-        if (action === 'insert') {
-            let cursorBlock = null;
-
-            if (target === 'row') {
-                const offset = location === 'previous' ? rowCount : rowCount + 1;
-                cursorBlock = table.insertRow(offset);
-            }
-            else {
-                const offset = location === 'left' ? columnCount : columnCount + 1;
-                cursorBlock = table.insertColumn(offset);
-            }
-
-            if (cursorBlock)
-                cursorBlock.setCursor(0, 0);
-        }
-        else {
-            // After a row/column delete, the caret used to live inside a
-            // now-detached cell. The table
-            // mutators now return a surviving neighbour cell's content so we
-            // can re-anchor the caret on a still-attached cell.
-            const cursorBlock = target === 'row'
-                ? table.removeRow(rowCount)
-                : table.removeColumn(columnCount);
-
-            if (cursorBlock)
-                cursorBlock.setCursor(0, 0);
-        }
+        editTableAtCell(block, item);
 
         this.hide();
     }

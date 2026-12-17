@@ -199,3 +199,77 @@ describe('updateSelectionMenus — list kinds', () => {
     expect(loose.enabled).toBe(true)
   })
 })
+
+// The menu bar since the Insert menu exists: blocks that add content live in
+// Insert, link and image too, and duplicate/delete moved from Edit to Paragraph.
+describe('updateSelectionMenus with the Insert menu', () => {
+  const item = (id: string) => ({ id, enabled: true, checked: false })
+  const makeLayout = () => {
+    const paragraph = ['paragraphMenuItem', 'heading1MenuItem', 'quoteBlockMenuItem', 'orderListMenuItem',
+      'looseListItemMenuItem', 'duplicateMenuItem', 'deleteParagraphMenuItem'].map(item)
+    const insert = ['tableMenuItem', 'imageMenuItem', 'hyperlinkMenuItem', 'horizontalLineMenuItem',
+      'codeFencesMenuItem', 'mathBlockMenuItem', 'htmlBlockMenuItem', 'diagramMenuItem', 'frontMatterMenuItem',
+      'insertParagraphBeforeMenuItem', 'createParagraphMenuItem'].map(item)
+    const format = ['strongMenuItem', 'emphasisMenuItem', 'textColorMenuItem', 'backgroundColorMenuItem',
+      'inlineCodeMenuItem'].map(item)
+    const all = [...paragraph, ...insert, ...format]
+    return {
+      byId: (id: string) => {
+        const found = all.find((i) => i.id === id)
+        if (!found) throw new Error(`no menu item ${id}`)
+        return found
+      },
+      getMenuItemById: (id: string) => {
+        if (id === 'paragraphMenuEntry') return { submenu: { items: paragraph } }
+        if (id === 'insertMenuEntry') return { submenu: { items: insert } }
+        if (id === 'formatMenuItem') return { submenu: { items: format } }
+        return all.find((i) => i.id === id)
+      }
+    }
+  }
+
+  it('disables the block inserts with the paragraph entries, but never adding, duplicating or deleting a paragraph', () => {
+    const menu = makeLayout()
+
+    updateSelectionMenus(menu as unknown as Menu, { affiliation: {}, isDisabled: true })
+
+    for (const id of ['tableMenuItem', 'codeFencesMenuItem', 'diagramMenuItem', 'frontMatterMenuItem', 'heading1MenuItem']) {
+      expect(`${id}=${menu.byId(id).enabled}`).toBe(`${id}=false`)
+    }
+    for (const id of ['insertParagraphBeforeMenuItem', 'createParagraphMenuItem', 'duplicateMenuItem', 'deleteParagraphMenuItem']) {
+      expect(`${id}=${menu.byId(id).enabled}`).toBe(`${id}=true`)
+    }
+  })
+
+  it('ticks the Insert menu entry of the block under the caret', () => {
+    const menu = makeLayout()
+
+    updateSelectionMenus(menu as unknown as Menu, { affiliation: { figure: true }, isTable: true })
+
+    expect(menu.byId('tableMenuItem').checked).toBe(true)
+    expect(menu.byId('paragraphMenuItem').checked).toBe(false)
+  })
+
+  it('greys out link, image and colours across several blocks', () => {
+    const menu = makeLayout()
+
+    updateSelectionMenus(menu as unknown as Menu, { affiliation: {}, isMultiline: true })
+
+    for (const id of ['hyperlinkMenuItem', 'imageMenuItem', 'textColorMenuItem', 'backgroundColorMenuItem']) {
+      expect(`${id}=${menu.byId(id).enabled}`).toBe(`${id}=false`)
+    }
+    expect(menu.byId('strongMenuItem').enabled).toBe(true)
+    expect(menu.byId('codeFencesMenuItem').enabled).toBe(true)
+    expect(menu.byId('tableMenuItem').enabled).toBe(false)
+  })
+
+  it('greys out every text entry, Insert\'s link and image included, inside code', () => {
+    const menu = makeLayout()
+
+    updateSelectionMenus(menu as unknown as Menu, { affiliation: { pre: true }, isCodeFences: true })
+
+    for (const id of ['strongMenuItem', 'textColorMenuItem', 'hyperlinkMenuItem', 'imageMenuItem']) {
+      expect(`${id}=${menu.byId(id).enabled}`).toBe(`${id}=false`)
+    }
+  })
+})

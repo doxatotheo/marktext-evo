@@ -46,7 +46,6 @@
       "pasteAsPlainText": "일반 텍스트로 붙여넣기",
       "selectAll": "모두 선택",
       "duplicate": "복제",
-      "createParagraph": "단락 만들기",
       "deleteParagraph": "단락 삭제",
       "find": "찾기",
       "replace": "바꾸기",
@@ -142,7 +141,20 @@
       "inlineCode": "인라인 코드",
       "inlineMath": "인라인 수식",
       "hyperlink": "하이퍼링크",
-      "clearFormat": "서식 지우기"
+      "clearFormat": "서식 지우기",
+      "textColor": "글자 색",
+      "backgroundColor": "배경색",
+      "colors": {
+        "default": "기본값",
+        "noBackground": "배경 없음",
+        "gray": "회색",
+        "red": "빨강",
+        "orange": "주황",
+        "yellow": "노랑",
+        "green": "초록",
+        "blue": "파랑",
+        "purple": "보라"
+      }
     },
     "theme": {
       "theme": "&테마",
@@ -183,6 +195,14 @@
       "tokyoNightLight": "Tokyo Night 라이트",
       "tokyoNightStorm": "Tokyo Night Storm",
       "ulyssesLight": "율리시스 라이트"
+    },
+    "insert": {
+      "title": "삽입",
+      "diagram": "다이어그램",
+      "flowchart": "순서도 (flowchart.js)",
+      "sequence": "시퀀스 다이어그램",
+      "paragraphBefore": "앞에 단락",
+      "paragraphAfter": "뒤에 단락"
     }
   },
   "contextMenu": {
@@ -219,7 +239,14 @@
       "copyPath": "경로 복사",
       "showInFolder": "폴더에서 보기",
       "showInSideBar": "사이드바에서 보기"
-    }
+    },
+    "insert": "삽입",
+    "insertRowAbove": "위에 행 삽입",
+    "insertRowBelow": "아래에 행 삽입",
+    "removeRow": "행 삭제",
+    "insertColumnLeft": "왼쪽에 열 삽입",
+    "insertColumnRight": "오른쪽에 열 삽입",
+    "removeColumn": "열 삭제"
   },
   "search": {
     "searchPlaceholder": "검색",

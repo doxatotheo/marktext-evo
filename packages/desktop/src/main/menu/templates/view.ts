@@ -1,9 +1,13 @@
 import { type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
 import * as actions from '../actions/view'
+import { toggleFullScreen } from '../actions/window'
+import { zoomIn, zoomOut, resetZoom } from '../../windows/utils'
 import { t } from '../../i18n'
 import type Keybindings from '../../keyboard/shortcutHandler'
+import type Preference from '../../preferences'
+import theme from './theme'
 
-export default function(keybindings: Keybindings): MenuItemConstructorOptions {
+export default function(keybindings: Keybindings, preferences: Preference): MenuItemConstructorOptions {
   const submenu: MenuItemConstructorOptions[] = [
     {
       label: t('menu.view.commandPalette'),
@@ -87,6 +91,43 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
         actions.showTableOfContents(focusedWindow as BrowserWindow | undefined)
       }
     },
+    {
+      type: 'separator'
+    },
+    {
+      label: t('menu.window.zoomIn'),
+      accelerator: keybindings.getAccelerator('window.zoomIn') ?? undefined,
+      click(_menuItem, browserWindow) {
+        zoomIn(browserWindow as BrowserWindow | undefined)
+      }
+    },
+    {
+      label: t('menu.window.zoomOut'),
+      accelerator: keybindings.getAccelerator('window.zoomOut') ?? undefined,
+      click(_menuItem, browserWindow) {
+        zoomOut(browserWindow as BrowserWindow | undefined)
+      }
+    },
+    {
+      label: t('menu.window.resetZoom'),
+      accelerator: keybindings.getAccelerator('window.resetZoom') ?? undefined,
+      click(_menuItem, browserWindow) {
+        resetZoom(browserWindow as BrowserWindow | undefined)
+      }
+    },
+    {
+      label: t('menu.window.fullScreen'),
+      accelerator: keybindings.getAccelerator('window.toggle-full-screen') ?? undefined,
+      click(_item, browserWindow) {
+        if (browserWindow) {
+          toggleFullScreen(browserWindow as BrowserWindow)
+        }
+      }
+    },
+    {
+      type: 'separator'
+    },
+    theme(preferences),
     {
       label: t('menu.view.reloadImages'),
       accelerator: keybindings.getAccelerator('view.reload-images') ?? undefined,

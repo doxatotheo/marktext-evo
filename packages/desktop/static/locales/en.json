@@ -46,7 +46,6 @@
       "pasteAsPlainText": "Paste as Plain Text",
       "selectAll": "Select All",
       "duplicate": "Duplicate",
-      "createParagraph": "Create Paragraph",
       "deleteParagraph": "Delete Paragraph",
       "find": "Find",
       "replace": "Replace",
@@ -142,7 +141,20 @@
       "inlineCode": "Inline Code",
       "inlineMath": "Inline Math",
       "hyperlink": "Hyperlink",
-      "clearFormat": "Clear Formatting"
+      "clearFormat": "Clear Formatting",
+      "textColor": "Text Color",
+      "backgroundColor": "Background Color",
+      "colors": {
+        "default": "Default",
+        "noBackground": "No Background",
+        "gray": "Gray",
+        "red": "Red",
+        "orange": "Orange",
+        "yellow": "Yellow",
+        "green": "Green",
+        "blue": "Blue",
+        "purple": "Purple"
+      }
     },
     "theme": {
       "theme": "&Theme",
@@ -183,6 +195,14 @@
       "tokyoNightLight": "Tokyo Night Light",
       "tokyoNightStorm": "Tokyo Night Storm",
       "ulyssesLight": "Ulysses Light"
+    },
+    "insert": {
+      "title": "Insert",
+      "diagram": "Diagram",
+      "flowchart": "Flowchart (flowchart.js)",
+      "sequence": "Sequence Diagram",
+      "paragraphBefore": "Paragraph Before",
+      "paragraphAfter": "Paragraph After"
     }
   },
   "contextMenu": {
@@ -219,7 +239,14 @@
       "copyPath": "Copy path",
       "showInFolder": "Show in folder",
       "showInSideBar": "Show in Side Bar"
-    }
+    },
+    "insert": "Insert",
+    "insertRowAbove": "Insert Row Above",
+    "insertRowBelow": "Insert Row Below",
+    "removeRow": "Remove Row",
+    "insertColumnLeft": "Insert Column Left",
+    "insertColumnRight": "Insert Column Right",
+    "removeColumn": "Remove Column"
   },
   "search": {
     "searchPlaceholder": "Search",

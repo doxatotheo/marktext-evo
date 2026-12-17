@@ -150,4 +150,16 @@ describe('format.formatColor()', () => {
 
         expect(content.text).toContain('color:#3370ff');
     });
+
+    it('keeps the heading marker outside the span when the selection covers it', () => {
+        const content = selectInFirstBlock(bootMuya('# Title\n'), 0, 7);
+        content.formatColor('color', '#3370ff');
+        expect(content.text).toBe(`# ${BLUE_OPEN}Title</span>`);
+    });
+
+    it('ignores a selection that lies entirely inside the heading marker', () => {
+        const content = selectInFirstBlock(bootMuya('## Title\n'), 0, 2);
+        content.formatColor('color', '#3370ff');
+        expect(content.text).toBe('## Title');
+    });
 });

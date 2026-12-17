@@ -8,6 +8,7 @@ import type Accessor from '../app/accessor'
 import { zoomIn, zoomOut } from './utils'
 import { TITLE_BAR_HEIGHT, editorWinOptions, isLinux, isOsx } from '../config'
 import { showEditorContextMenu } from '../contextMenu/editor'
+import { readEditorMenuState } from '../contextMenu/editor/editingItems'
 import { switchLanguage } from '../spellchecker'
 import type { TabOptions } from '@shared/types/files'
 import { ProjectRoots, resolveExistingPath } from './projectRoots'
@@ -107,7 +108,14 @@ class EditorWindow extends BaseWindow {
     appMenu.addEditorMenu(win, { sourceCodeModeEnabled })
 
     win.webContents.on('context-menu', (event, params) => {
-      showEditorContextMenu(win, event, params, preferences.getItem('spellcheckerEnabled'))
+      const windowMenu = appMenu.has(win.id) ? appMenu.getWindowMenuById(win.id) : null
+      showEditorContextMenu(
+        win,
+        event,
+        params,
+        preferences.getItem('spellcheckerEnabled'),
+        readEditorMenuState(windowMenu)
+      )
     })
 
     win.webContents.once('did-finish-load', () => {

@@ -9,6 +9,7 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
   // Native separators ignore command visibility on Windows/Linux (#5884).
   const screenshotItems: MenuItemConstructorOptions[] = isOsx
     ? [
+      { type: 'separator' },
       {
         label: t('menu.edit.screenshot'),
         id: 'screenshot',
@@ -16,8 +17,7 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
         click(_menuItem, browserWindow) {
           actions.screenshot(browserWindow as BrowserWindow | undefined)
         }
-      },
-      { type: 'separator' }
+      }
     ]
     : []
 
@@ -106,33 +106,6 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
         type: 'separator'
       },
       {
-        id: 'duplicateMenuItem',
-        label: t('menu.edit.duplicate'),
-        accelerator: keybindings.getAccelerator(COMMANDS.EDIT_DUPLICATE) ?? undefined,
-        click(_menuItem, browserWindow) {
-          actions.editorDuplicate(browserWindow as BrowserWindow | undefined)
-        }
-      },
-      {
-        id: 'createParagraphMenuItem',
-        label: t('menu.edit.createParagraph'),
-        accelerator: keybindings.getAccelerator(COMMANDS.EDIT_CREATE_PARAGRAPH) ?? undefined,
-        click(_menuItem, browserWindow) {
-          actions.editorCreateParagraph(browserWindow as BrowserWindow | undefined)
-        }
-      },
-      {
-        id: 'deleteParagraphMenuItem',
-        label: t('menu.edit.deleteParagraph'),
-        accelerator: keybindings.getAccelerator(COMMANDS.EDIT_DELETE_PARAGRAPH) ?? undefined,
-        click(_menuItem, browserWindow) {
-          actions.editorDeleteParagraph(browserWindow as BrowserWindow | undefined)
-        }
-      },
-      {
-        type: 'separator'
-      },
-      {
         id: 'findMenuItem',
         label: t('menu.edit.find'),
         accelerator: keybindings.getAccelerator(COMMANDS.EDIT_FIND) ?? undefined,
@@ -174,32 +147,7 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
           actions.findInFolder(browserWindow as BrowserWindow | undefined)
         }
       },
-      {
-        type: 'separator'
-      },
-      ...screenshotItems,
-      {
-        // TODO: Remove this menu entry and add it to the command palette (#1408).
-        label: t('menu.edit.lineEnding'),
-        submenu: [
-          {
-            id: 'crlfLineEndingMenuEntry',
-            label: t('menu.edit.lineEndingCrlf'),
-            type: 'radio',
-            click(_menuItem, browserWindow) {
-              actions.lineEnding(browserWindow as BrowserWindow | undefined, 'crlf')
-            }
-          },
-          {
-            id: 'lfLineEndingMenuEntry',
-            label: t('menu.edit.lineEndingLf'),
-            type: 'radio',
-            click(_menuItem, browserWindow) {
-              actions.lineEnding(browserWindow as BrowserWindow | undefined, 'lf')
-            }
-          }
-        ]
-      }
+      ...screenshotItems
     ]
   }
 }

@@ -46,7 +46,6 @@
       "pasteAsPlainText": "Wklej jako zwykły tekst",
       "selectAll": "Zaznacz wszystko",
       "duplicate": "Duplikuj",
-      "createParagraph": "Utwórz akapit",
       "deleteParagraph": "Usuń akapit",
       "find": "Znajdź",
       "replace": "Zamień",
@@ -142,7 +141,20 @@
       "inlineCode": "Kod w linii",
       "inlineMath": "Wzór w linii",
       "hyperlink": "Hiperłącze",
-      "clearFormat": "Wyczyść formatowanie"
+      "clearFormat": "Wyczyść formatowanie",
+      "textColor": "Kolor tekstu",
+      "backgroundColor": "Kolor tła",
+      "colors": {
+        "default": "Domyślny",
+        "noBackground": "Bez tła",
+        "gray": "Szary",
+        "red": "Czerwony",
+        "orange": "Pomarańczowy",
+        "yellow": "Żółty",
+        "green": "Zielony",
+        "blue": "Niebieski",
+        "purple": "Fioletowy"
+      }
     },
     "theme": {
       "theme": "&Motyw",
@@ -183,6 +195,14 @@
       "tokyoNightLight": "Tokyo Night Light",
       "tokyoNightStorm": "Tokyo Night Storm",
       "ulyssesLight": "Ulysses Light"
+    },
+    "insert": {
+      "title": "Wstaw",
+      "diagram": "Diagram",
+      "flowchart": "Schemat blokowy (flowchart.js)",
+      "sequence": "Diagram sekwencji",
+      "paragraphBefore": "Akapit przed",
+      "paragraphAfter": "Akapit po"
     }
   },
   "contextMenu": {
@@ -219,7 +239,14 @@
       "copyPath": "Kopiuj ścieżkę",
       "showInFolder": "Pokaż w folderze",
       "showInSideBar": "Pokaż na pasku bocznym"
-    }
+    },
+    "insert": "Wstaw",
+    "insertRowAbove": "Wstaw wiersz powyżej",
+    "insertRowBelow": "Wstaw wiersz poniżej",
+    "removeRow": "Usuń wiersz",
+    "insertColumnLeft": "Wstaw kolumnę po lewej",
+    "insertColumnRight": "Wstaw kolumnę po prawej",
+    "removeColumn": "Usuń kolumnę"
   },
   "search": {
     "searchPlaceholder": "Szukaj",

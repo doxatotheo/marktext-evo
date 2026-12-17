@@ -46,7 +46,6 @@
       "pasteAsPlainText": "Plakken als platte tekst",
       "selectAll": "Alles selecteren",
       "duplicate": "Dupliceren",
-      "createParagraph": "Alinea aanmaken",
       "deleteParagraph": "Alinea verwijderen",
       "find": "Zoeken",
       "replace": "Vervangen",
@@ -142,7 +141,20 @@
       "inlineCode": "Inline code",
       "inlineMath": "Inline wiskunde",
       "hyperlink": "Hyperlink",
-      "clearFormat": "Opmaak wissen"
+      "clearFormat": "Opmaak wissen",
+      "textColor": "Tekstkleur",
+      "backgroundColor": "Achtergrondkleur",
+      "colors": {
+        "default": "Standaard",
+        "noBackground": "Geen achtergrond",
+        "gray": "Grijs",
+        "red": "Rood",
+        "orange": "Oranje",
+        "yellow": "Geel",
+        "green": "Groen",
+        "blue": "Blauw",
+        "purple": "Paars"
+      }
     },
     "theme": {
       "theme": "&Thema",
@@ -183,6 +195,14 @@
       "tokyoNightLight": "Tokyo Night Light",
       "tokyoNightStorm": "Tokyo Night Storm",
       "ulyssesLight": "Ulysses Light"
+    },
+    "insert": {
+      "title": "Invoegen",
+      "diagram": "Diagram",
+      "flowchart": "Stroomdiagram (flowchart.js)",
+      "sequence": "Sequentiediagram",
+      "paragraphBefore": "Alinea ervoor",
+      "paragraphAfter": "Alinea erna"
     }
   },
   "contextMenu": {
@@ -219,7 +239,14 @@
       "copyPath": "Pad kopiëren",
       "showInFolder": "Tonen in map",
       "showInSideBar": "Tonen in zijbalk"
-    }
+    },
+    "insert": "Invoegen",
+    "insertRowAbove": "Rij boven invoegen",
+    "insertRowBelow": "Rij onder invoegen",
+    "removeRow": "Rij verwijderen",
+    "insertColumnLeft": "Kolom links invoegen",
+    "insertColumnRight": "Kolom rechts invoegen",
+    "removeColumn": "Kolom verwijderen"
   },
   "search": {
     "searchPlaceholder": "Zoeken",

@@ -6,6 +6,9 @@ import type { CommandManager } from '../../commands'
 import { isOsx } from '../../config'
 import { searchFilesAndDir } from '../../utils/imagePathAutoComplement'
 import { requireMenuItem } from '../lookup'
+import { editorCreateParagraph, editorDeleteParagraph, editorDuplicate } from './blocks'
+
+export { editorCreateParagraph, editorDeleteParagraph, editorDuplicate, lineEnding } from './blocks'
 
 type Win = BrowserWindow | null | undefined
 
@@ -93,18 +96,6 @@ export const editorSelectAll = (win: Win): void => {
   edit(win, 'selectAll')
 }
 
-export const editorDuplicate = (win: Win): void => {
-  edit(win, 'duplicate')
-}
-
-export const editorCreateParagraph = (win: Win): void => {
-  edit(win, 'createParagraph')
-}
-
-export const editorDeleteParagraph = (win: Win): void => {
-  edit(win, 'deleteParagraph')
-}
-
 export const editorFind = (win: Win): void => {
   edit(win, 'find')
 }
@@ -153,11 +144,6 @@ export const screenshot = (win: Win): void => {
   ipcMain.emit('screen-capture', win)
 }
 
-export const lineEnding = (win: Win, lineEnding: string): void => {
-  if (win && win.webContents) {
-    win.webContents.send('mt::set-line-ending', lineEnding)
-  }
-}
 
 
 export const loadEditCommands = (commandManager: CommandManager): void => {

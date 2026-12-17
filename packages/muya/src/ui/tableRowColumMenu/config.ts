@@ -1,4 +1,6 @@
-export const toolList = {
+import type { ITableEdit } from '../../block/gfm/table/editAtCell';
+
+export const toolList: Record<'right' | 'bottom', Array<ITableEdit & { label: string }>> = {
     right: [
         {
             label: 'Insert Row Above',
@@ -41,4 +43,4 @@ export const toolList = {
     ],
 };
 
-export type MenuItem = typeof toolList['right'][number];
+export type MenuItem = ITableEdit & { label: string };

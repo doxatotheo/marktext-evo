@@ -1,5 +1,6 @@
 import { app, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
 import * as actions from '../actions/file'
+import { lineEnding } from '../actions/blocks'
 import { userSetting } from '../actions/marktext'
 import { isOsx } from '../../config'
 import { t } from '../../i18n'
@@ -149,6 +150,28 @@ export default function(
       click(_menuItem, browserWindow) {
         actions.rename(browserWindow as BrowserWindow | undefined)
       }
+    },
+    {
+      // TODO: Remove this menu entry and add it to the command palette (#1408).
+      label: t('menu.edit.lineEnding'),
+      submenu: [
+        {
+          id: 'crlfLineEndingMenuEntry',
+          label: t('menu.edit.lineEndingCrlf'),
+          type: 'radio',
+          click(_menuItem, browserWindow) {
+            lineEnding(browserWindow as BrowserWindow | undefined, 'crlf')
+          }
+        },
+        {
+          id: 'lfLineEndingMenuEntry',
+          label: t('menu.edit.lineEndingLf'),
+          type: 'radio',
+          click(_menuItem, browserWindow) {
+            lineEnding(browserWindow as BrowserWindow | undefined, 'lf')
+          }
+        }
+      ]
     },
     {
       type: 'separator'

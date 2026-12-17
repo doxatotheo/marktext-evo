@@ -2,6 +2,7 @@ import type { Menu, MenuItem } from 'electron'
 
 const blockedItems = [
   'paragraphMenuEntry',
+  'insertMenuEntry',
   'formatMenuItem',
   'fileSaveMenuItem',
   'fileSaveAsMenuItem',

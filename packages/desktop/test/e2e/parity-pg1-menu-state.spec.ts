@@ -18,15 +18,17 @@ import { launchWithMarkdown, setSourceMarkdown, waitForMenuReady } from './helpe
 
 interface MenuItemState { id: string; checked: boolean; enabled: boolean }
 
+// The block entries live in the Paragraph menu (kind and level of the current
+// block) and the Insert menu (table, code, math, HTML, rule, front matter);
+// Insert's link and image follow the text formats, not the block.
 const paragraphItemStates = async(app: ElectronApplication): Promise<MenuItemState[]> => {
   return await app.evaluate(({ Menu }) => {
     const menu = Menu.getApplicationMenu()
     if (!menu) return []
-    const entry = menu.getMenuItemById('paragraphMenuEntry')
-    const submenu = entry?.submenu
-    if (!submenu) return []
-    return submenu.items
-      .filter((item) => item.id)
+    const textEntries = new Set(['hyperlinkMenuItem', 'imageMenuItem'])
+    return ['paragraphMenuEntry', 'insertMenuEntry']
+      .flatMap((id) => menu.getMenuItemById(id)?.submenu?.items ?? [])
+      .filter((item) => item.id && !textEntries.has(item.id))
       .map((item) => ({ id: item.id as string, checked: !!item.checked, enabled: !!item.enabled }))
   })
 }

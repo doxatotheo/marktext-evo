@@ -125,6 +125,32 @@ export const increaseHeading = (win: Win): void => {
   transformEditorElement(win, 'upgrade heading')
 }
 
+export type DiagramType = 'mermaid' | 'plantuml' | 'vega-lite' | 'flowchart' | 'sequence'
+
+export const diagram = (win: Win, type: DiagramType): void => {
+  transformEditorElement(win, type)
+}
+
+export interface TableEdit {
+  action: 'insert' | 'remove'
+  target: 'row' | 'column'
+  location: 'previous' | 'next' | 'left' | 'right' | 'current'
+}
+
+/** Rows and columns of the table under the caret, as the editor's table handles offer them. */
+export const editTable = (win: Win, edit: TableEdit): void => {
+  if (win && win.webContents) {
+    win.webContents.send('mt::editor-table-action', edit)
+  }
+}
+
+/** The same insertion as the editor context menu's "Insert paragraph before/after". */
+export const insertParagraph = (win: Win, location: 'before' | 'after'): void => {
+  if (win && win.webContents) {
+    win.webContents.send('mt::cm-insert-paragraph', location)
+  }
+}
+
 
 export const loadParagraphCommands = (commandManager: CommandManager): void => {
   commandManager.add(COMMANDS.PARAGRAPH_BULLET_LIST, bulletList)
@@ -153,18 +179,53 @@ export const loadParagraphCommands = (commandManager: CommandManager): void => {
 // NOTE: Don't use static `getMenuItemById` here, instead request the menu by
 //       window id from `AppMenu` manager.
 
-const setParagraphMenuItemStatus = (paragraphMenu: Menu, bool: boolean): void => {
-  paragraphMenu.items.forEach((item: MenuItem) => (item.enabled = bool))
+const setParagraphMenuItemStatus = (paragraphItems: MenuItem[], bool: boolean): void => {
+  paragraphItems.forEach((item: MenuItem) => (item.enabled = bool))
 }
 
 const setMultipleStatus = (
-  paragraphMenu: Menu,
+  paragraphItems: MenuItem[],
   list: readonly string[],
   status: boolean
 ): void => {
-  paragraphMenu.items
+  paragraphItems
     .filter((item: MenuItem) => item.id && list.includes(item.id))
     .forEach((item: MenuItem) => (item.enabled = status))
+}
+
+// Insert-menu entries that act on the text like the Format menu's (they lived
+// there before the Insert menu existed); the other inserts act on blocks like
+// the Paragraph menu's. Adding, duplicating or deleting a whole paragraph
+// applies wherever the caret is, as it did from the Edit menu.
+const INSERT_FORMAT_ITEMS: readonly string[] = ['hyperlinkMenuItem', 'imageMenuItem']
+const ALWAYS_ENABLED_ITEMS: readonly string[] = [
+  'insertParagraphBeforeMenuItem',
+  'createParagraphMenuItem',
+  'duplicateMenuItem',
+  'deleteParagraphMenuItem'
+]
+// Text entries that need the selection inside one block.
+const SINGLE_BLOCK_FORMAT_ITEMS: readonly string[] = [
+  'hyperlinkMenuItem',
+  'imageMenuItem',
+  'textColorMenuItem',
+  'backgroundColorMenuItem'
+]
+
+/** The block entries (Paragraph + Insert) and the text entries (Format + Insert's link and image). */
+export const selectionMenuItems = (
+  applicationMenu: Menu
+): { paragraphItems: MenuItem[], formatItems: MenuItem[] } => {
+  const formatMenu = requireSubmenu(applicationMenu, 'formatMenuItem')
+  const paragraphMenu = requireSubmenu(applicationMenu, 'paragraphMenuEntry')
+  const insertItems = applicationMenu.getMenuItemById('insertMenuEntry')?.submenu?.items ?? []
+  const isFormat = (item: MenuItem): boolean => INSERT_FORMAT_ITEMS.includes(item.id)
+  return {
+    paragraphItems: [...paragraphMenu.items, ...insertItems.filter((item) => !isFormat(item))].filter(
+      (item) => !ALWAYS_ENABLED_ITEMS.includes(item.id)
+    ),
+    formatItems: [...formatMenu.items, ...insertItems.filter(isFormat)]
+  }
 }
 
 export interface SelectionState {
@@ -182,11 +243,11 @@ export interface SelectionState {
 }
 
 const setCheckedMenuItem = (
-  paragraphMenu: Menu,
+  paragraphItems: MenuItem[],
   { affiliation, isTable, isLooseListItem }: SelectionState
 ): void => {
-  paragraphMenu.items.forEach((item: MenuItem) => (item.checked = false))
-  paragraphMenu.items.forEach((item: MenuItem) => {
+  paragraphItems.forEach((item: MenuItem) => (item.checked = false))
+  paragraphItems.forEach((item: MenuItem) => {
     if (!item.id) {
       return false
     } else if (item.id === 'looseListItemMenuItem') {
@@ -223,11 +284,10 @@ export const updateSelectionMenus = (
     isCodeContent
   } = state
 
-  const formatMenu = requireSubmenu(applicationMenu, 'formatMenuItem')
-  const paragraphMenu = requireSubmenu(applicationMenu, 'paragraphMenuEntry')
-  formatMenu.items.forEach((item: MenuItem) => (item.enabled = true))
+  const { paragraphItems, formatItems } = selectionMenuItems(applicationMenu)
+  formatItems.forEach((item: MenuItem) => (item.enabled = true))
 
-  setCheckedMenuItem(paragraphMenu, state)
+  setCheckedMenuItem(paragraphItems, state)
   const alerts = applicationMenu.getMenuItemById('githubAlertsMenuItem')
   const syncAlerts = (): void => {
     if (!alerts) return
@@ -244,30 +304,30 @@ export const updateSelectionMenus = (
     }
   }
 
-  setParagraphMenuItemStatus(paragraphMenu, !isDisabled)
+  setParagraphMenuItemStatus(paragraphItems, !isDisabled)
   if (isDisabled) {
     syncAlerts()
     return
   }
 
   if (isCodeFences) {
-    setParagraphMenuItemStatus(paragraphMenu, false)
+    setParagraphMenuItemStatus(paragraphItems, false)
 
     // Non-formattable code-like content (code/math/html/frontmatter/diagram):
     // disable every format item. Tables never reach here (they return early via
     // isDisabled) so table cells keep formatting.
-    formatMenu.items.forEach((item: MenuItem) => (item.enabled = false))
+    formatItems.forEach((item: MenuItem) => (item.enabled = false))
 
     // A code line is selected — re-enable the code-fence toggle.
     if (isCodeContent && Object.keys(affiliation).some((b) => /code$/.test(b))) {
-      setMultipleStatus(paragraphMenu, ['codeFencesMenuItem'], true)
+      setMultipleStatus(paragraphItems, ['codeFencesMenuItem'], true)
     }
   } else if (isMultiline) {
-    // Format: link/image are meaningless across a multi-block selection.
-    formatMenu.items
-      .filter((item: MenuItem) => item.id === 'hyperlinkMenuItem' || item.id === 'imageMenuItem')
+    // Format: link/image/colours are meaningless across a multi-block selection.
+    formatItems
+      .filter((item: MenuItem) => SINGLE_BLOCK_FORMAT_ITEMS.includes(item.id))
       .forEach((item: MenuItem) => (item.enabled = false))
-    paragraphMenu.items.forEach((item: MenuItem) => {
+    paragraphItems.forEach((item: MenuItem) => {
       if (item.id) {
         item.enabled = CROSS_BLOCK_ENABLED_PARAGRAPH.includes(item.id)
       }
@@ -275,13 +335,13 @@ export const updateSelectionMenus = (
   }
 
   if (!affiliation.ul && !affiliation.ol && !affiliation.task) {
-    setMultipleStatus(paragraphMenu, ['looseListItemMenuItem'], false)
+    setMultipleStatus(paragraphItems, ['looseListItemMenuItem'], false)
   }
 
   // Front matter may exist at most once per document; disable the menu item
   // whenever the document already has one.
   if (state.hasFrontMatter) {
-    setMultipleStatus(paragraphMenu, ['frontMatterMenuItem'], false)
+    setMultipleStatus(paragraphItems, ['frontMatterMenuItem'], false)
   }
   syncAlerts()
 }

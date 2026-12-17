@@ -30,6 +30,8 @@ import { isEqualAccelerator } from 'common/keybinding'
 import paragraphTemplate from 'main_renderer/menu/templates/paragraph'
 import editTemplate from 'main_renderer/menu/templates/edit'
 import viewTemplate from 'main_renderer/menu/templates/view'
+import insertTemplate from 'main_renderer/menu/templates/insert'
+import formatTemplate from 'main_renderer/menu/templates/format'
 
 // Mimic the Electron application menu surface `updateFormatMenu` touches:
 // `getMenuItemById('formatMenuItem')` returning an object whose
@@ -113,7 +115,7 @@ describe('updateFormatMenu', () => {
 
 // Exercise templates against every platform map to catch hardcoded accelerators.
 // Muya's host hint mapping is covered separately in muya-shortcuts.spec.ts.
-describe('menu template accelerators match the platform keybinding tables (Paragraph/Edit/View)', () => {
+describe('menu template accelerators match the platform keybinding tables (Paragraph/Insert/Format/Edit/View)', () => {
   type Template = (kb: { getAccelerator(id: string): string | null }) => MenuItemConstructorOptions
 
   // Sentinel-id keybindings: records the id of every accelerator the template
@@ -160,20 +162,23 @@ describe('menu template accelerators match the platform keybinding tables (Parag
     ['Darwin', keybindingsDarwin]
   ]
 
-  // The Paragraph template also reads preferences — Math Block is listed only
-  // while `texMathDollars` is on (#5446). These accelerator checks want the
-  // full item set, so hand it a preference that answers with the defaults.
-  const defaultPreference = { getItem: () => undefined }
-  const paragraphWithDefaults: Template = (kb) =>
-    (paragraphTemplate as unknown as (
-      kb: unknown,
-      prefs: unknown
-    ) => MenuItemConstructorOptions)(kb, defaultPreference)
+  // The Paragraph and Insert templates also read preferences — Math Block is
+  // listed only while `texMathDollars` is on (#5446) — and View embeds the Theme
+  // menu. These accelerator checks want the full item set, so hand them a
+  // preference that answers with the defaults.
+  const defaultPreference = { getItem: () => undefined, getAll: () => ({}) }
+  const withDefaults = (template: unknown): Template => (kb) =>
+    (template as (kb: unknown, prefs: unknown) => MenuItemConstructorOptions)(kb, defaultPreference)
+  const paragraphWithDefaults = withDefaults(paragraphTemplate)
+  const insertWithDefaults = withDefaults(insertTemplate)
+  const viewWithDefaults = withDefaults(viewTemplate)
 
   const TEMPLATES: ReadonlyArray<readonly [string, Template]> = [
     ['paragraph', paragraphWithDefaults],
+    ['insert', insertWithDefaults],
+    ['format', formatTemplate as unknown as Template],
     ['edit', editTemplate as unknown as Template],
-    ['view', viewTemplate as unknown as Template]
+    ['view', viewWithDefaults]
   ]
 
   for (const [tName, template] of TEMPLATES) {
@@ -213,13 +218,18 @@ describe('menu template accelerators match the platform keybinding tables (Parag
   // values, so a wholesale table edit is caught even if the pass-through holds.
   it('binds the checklist-named ids to their documented platform accelerators', () => {
     expect(referencedIds(paragraphWithDefaults)).toContain('paragraph.heading-1')
-    expect(referencedIds(paragraphWithDefaults)).toContain('paragraph.front-matter')
-    expect(referencedIds(editTemplate as unknown as Template)).toContain('edit.duplicate')
+    expect(referencedIds(insertWithDefaults)).toContain('paragraph.front-matter')
+    expect(referencedIds(insertWithDefaults)).toContain('format.image')
+    expect(referencedIds(paragraphWithDefaults)).toContain('edit.duplicate')
     expect(referencedIds(editTemplate as unknown as Template)).toContain('edit.find-next')
     expect(referencedIds(editTemplate as unknown as Template)).toContain('edit.find-previous')
-    expect(referencedIds(viewTemplate as unknown as Template)).toContain('view.source-code-mode')
-    expect(referencedIds(viewTemplate as unknown as Template)).toContain('view.typewriter-mode')
-    expect(referencedIds(viewTemplate as unknown as Template)).toContain('view.focus-mode')
+    expect(referencedIds(viewWithDefaults)).toContain('view.source-code-mode')
+    expect(referencedIds(viewWithDefaults)).toContain('view.typewriter-mode')
+    expect(referencedIds(viewWithDefaults)).toContain('view.focus-mode')
+    expect(referencedIds(viewWithDefaults)).toContain('window.zoomIn')
+    expect(isEqualAccelerator(accel(keybindingsLinux, 'window.zoomIn'), 'Alt+Plus')).toBe(true)
+    expect(isEqualAccelerator(accel(keybindingsWindows, 'window.resetZoom'), 'Alt+0')).toBe(true)
+    expect(isEqualAccelerator(accel(keybindingsDarwin, 'window.zoomOut'), 'Command+Ctrl+-')).toBe(true)
 
     expect(isEqualAccelerator(accel(keybindingsDarwin, 'paragraph.heading-1'), 'Command+1')).toBe(true)
     expect(keybindingsWindows.get('paragraph.heading-1')).toBe('')

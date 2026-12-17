@@ -1,6 +1,8 @@
 import type Content from './block/base/content';
 import type Parent from './block/base/parent';
 import type { IHeadingFoldState } from './block/folding';
+import type TableBodyCell from './block/gfm/table/cell';
+import type { ITableEdit } from './block/gfm/table/editAtCell';
 import type { Listener, TEventListener } from './event/types';
 import type { ILocale } from './i18n/types';
 import type { IReplaceOption, ISearchOption } from './search/types';
@@ -9,9 +11,11 @@ import type { TSelectionState } from './selection/types';
 import type { ITocItem } from './state/getTOC';
 import type { IBulletListState, IOrderListState, ITableState, ITaskListState, TState } from './state/types';
 import type { IMuyaOptions, Nullable } from './types';
+import type { ColorFormatType } from './utils/colorSpan';
 import Format from './block/base/format';
 import { canTurnInto, insertBlockBelowByLabel, insertFrontMatterAtStart, replaceBlockByLabel } from './block/blockTransforms';
 import { getHeadingFoldState, revealBlock, setHeadingFoldState } from './block/folding';
+import { editTableAtCell } from './block/gfm/table/editAtCell';
 import { canConvertGithubAlert, convertGithubAlert } from './block/githubAlerts';
 import { ScrollPage } from './block/scrollPage';
 import emptyStates from './config/emptyStates';
@@ -495,6 +499,39 @@ export class Muya {
 
     selectAll() {
         this.editor.selection.selectAll();
+    }
+
+    /** Inserts or removes the row or column of the table cell holding the caret. */
+    editTable(edit: ITableEdit) {
+        if (!this.canMutate)
+            return;
+        const cell = this.editor.selection.getTextSelection()?.anchor.block?.parent;
+        if (cell?.blockName !== 'table.cell')
+            return;
+
+        editTableAtCell(cell as TableBodyCell, edit);
+    }
+
+    /**
+     * Colours the selected text as the inline toolbar's swatches do; `null`
+     * removes that colour. Only a selection inside one block can be coloured.
+     */
+    formatColor(type: ColorFormatType, value: string | null) {
+        if (!this.canMutate)
+            return;
+        const sel = this.editor.selection.getTextSelection();
+        if (!sel || !sel.isSelectionInSameBlock || !(sel.anchor.block instanceof Format))
+            return;
+
+        // The application menu reaches here after an IPC round-trip: put the
+        // cached selection back before the block reads its cursor.
+        const block = sel.anchor.block;
+        block.setCursor(
+            Math.min(sel.anchor.offset, sel.focus.offset),
+            Math.max(sel.anchor.offset, sel.focus.offset),
+            true,
+        );
+        block.formatColor(type, value);
     }
 
     format(type: string) {

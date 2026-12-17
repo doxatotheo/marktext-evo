@@ -8,7 +8,7 @@ import view from './view'
 import window from './window'
 import paragraph from './paragraph'
 import format from './format'
-import theme from './theme'
+import insert from './insert'
 import type Keybindings from '../../keyboard/shortcutHandler'
 import type Preference from '../../preferences'
 
@@ -31,11 +31,11 @@ export default function(
     ...(process.platform === 'darwin' ? [marktext(keybindings)] : []),
     file(keybindings, preferences, recentlyUsedFiles),
     edit(keybindings),
-    paragraph(keybindings, preferences),
+    insert(keybindings, preferences),
     format(keybindings),
+    paragraph(keybindings, preferences),
+    view(keybindings, preferences),
     window(keybindings),
-    theme(preferences),
-    view(keybindings),
     help()
   ]
 }

@@ -116,7 +116,8 @@ import {
   type IReplaceOption,
   type ISearchOption,
   type ISerializedHistory,
-  type IHeadingFoldState
+  type IHeadingFoldState,
+  type ITableEdit
 } from '@muyajs/core'
 import { getMuyaLocale } from '@/util/muyaLocale'
 import { createMuyaShortcutResolvers } from '@/util/muyaShortcuts'
@@ -1470,6 +1471,21 @@ const handleInlineFormat = (type: unknown) => {
   editor.value && editor.value.format(type as string)
 }
 
+const handleFormatColor = (payload: unknown) => {
+  if (sourceCode.value || !editor.value) {
+    return
+  }
+  const { type, value } = payload as { type: 'color' | 'bg_color', value: string | null }
+  editor.value.formatColor(type, value)
+}
+
+const handleTableEdit = (payload: unknown) => {
+  if (sourceCode.value || !editor.value) {
+    return
+  }
+  editor.value.editTable(payload as ITableEdit)
+}
+
 const handleDialogTableConfirm = () => {
   dialogTableVisible.value = false
   editor.value && editor.value.createTable(tableChecker)
@@ -1920,6 +1936,8 @@ onMounted(() => {
   bus.on('print-service-clearup', handlePrintServiceClearup)
   bus.on('paragraph', handleEditParagraph)
   bus.on('format', handleInlineFormat)
+  bus.on('formatColor', handleFormatColor)
+  bus.on('tableEdit', handleTableEdit)
   bus.on('searchValue', handleSearch)
   bus.on('search-visibility', handleSearchVisibility)
   bus.on('search-focus-editor', focusSearchEditor)
@@ -2093,6 +2111,8 @@ onBeforeUnmount(() => {
   bus.off('print-service-clearup', handlePrintServiceClearup)
   bus.off('paragraph', handleEditParagraph)
   bus.off('format', handleInlineFormat)
+  bus.off('formatColor', handleFormatColor)
+  bus.off('tableEdit', handleTableEdit)
   bus.off('searchValue', handleSearch)
   bus.off('search-visibility', handleSearchVisibility)
   bus.off('search-focus-editor', focusSearchEditor)

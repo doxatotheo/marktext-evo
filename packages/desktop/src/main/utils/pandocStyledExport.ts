@@ -6,8 +6,9 @@ import { isFile } from 'common/filesystem'
 import { listSystemFonts } from '../ipc/fonts'
 import pandoc from './pandoc'
 import {
+  COLOR_SPANS_LUA,
   TABLE_WIDTHS_LUA,
-  finishOdtExport,
+  finishStyledExport,
   parsePandocVersion,
   pickFontFamily,
   styleReferenceDocument,
@@ -59,12 +60,15 @@ export const prepareStyledExport = async(
 
   try {
     if (supportsTableWidthFilter(parsePandocVersion(await pandoc.versionBanner()))) {
-      const filterPath = path.join(workDir, 'table-widths.lua')
-      await writeFile(filterPath, TABLE_WIDTHS_LUA, 'utf8')
-      extraArgs.push(`--lua-filter=${filterPath}`)
+      const filters = { 'table-widths.lua': TABLE_WIDTHS_LUA, 'colors.lua': COLOR_SPANS_LUA }
+      for (const [name, source] of Object.entries(filters)) {
+        const filterPath = path.join(workDir, name)
+        await writeFile(filterPath, source, 'utf8')
+        extraArgs.push(`--lua-filter=${filterPath}`)
+      }
     }
   } catch (err) {
-    log.warn('pandoc table width filter unavailable:', err)
+    log.warn('pandoc Lua filters unavailable:', err)
   }
 
   const reference = userReference.trim()
@@ -87,12 +91,14 @@ export const prepareStyledExport = async(
   return {
     extraArgs,
     finish: async(outputPath: string): Promise<void> => {
-      // A user reference keeps pandoc's own table cells: its author chose that look.
-      if (target !== 'odt' || !generatedReference) return
       try {
-        await writeFile(outputPath, finishOdtExport(await readFile(outputPath)))
+        // A user reference keeps pandoc's own table cells: its author chose that look.
+        const finished = finishStyledExport(target, await readFile(outputPath), {
+          tableBorders: generatedReference
+        })
+        await writeFile(outputPath, finished)
       } catch (err) {
-        log.warn('could not add table borders to the ODT export:', err)
+        log.warn(`could not finish the ${target} export (colours, table borders):`, err)
       }
     },
     cleanup: async(): Promise<void> => {

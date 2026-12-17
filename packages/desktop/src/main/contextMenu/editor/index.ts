@@ -12,6 +12,12 @@ import {
   getInsertAfter
 } from './menuItems'
 import spellcheckMenuBuilder from './spellcheck'
+import {
+  getFormatItems,
+  getInsertItem,
+  getTableItem,
+  type EditorMenuState
+} from './editingItems'
 import { t } from '../../i18n'
 import { isOsx } from '../../config'
 
@@ -39,13 +45,21 @@ type ContextMenuEvent = {
   readonly defaultPrevented?: boolean
 }
 
-const getContextItems = (): MenuItemConstructorOptions[] => [
-  getInsertBefore(),
-  getInsertAfter(),
-  SEPARATOR,
+const NO_EDITING: EditorMenuState = { canFormat: false, canInsert: false, inTable: false, hasMathBlock: false }
+
+// Clipboard first, then what applies to the selection (formatting), then what
+// adds content (insert, table rows and columns, paragraphs), then the
+// clipboard variants.
+const getContextItems = (state: EditorMenuState, hasText: boolean): MenuItemConstructorOptions[] => [
   getCUT(),
   getCOPY(),
   getPASTE(),
+  SEPARATOR,
+  ...(hasText ? [...getFormatItems(state), SEPARATOR] : []),
+  getInsertItem(state),
+  ...(state.inTable ? [getTableItem()] : []),
+  getInsertBefore(),
+  getInsertAfter(),
   SEPARATOR,
   getCopyAsRich(),
   getCopyAsHtml(),
@@ -62,7 +76,8 @@ export const showEditorContextMenu = (
   win: BrowserWindow,
   event: ContextMenuEvent,
   params: ContextMenuParams,
-  isSpellcheckerEnabled: boolean
+  isSpellcheckerEnabled: boolean,
+  editorState: EditorMenuState = NO_EDITING
 ): void => {
   const {
     isEditable,
@@ -102,7 +117,7 @@ export const showEditorContextMenu = (
       menu.append(new MenuItem(SEPARATOR))
     }
 
-    const contextItems = getContextItems()
+    const contextItems = getContextItems(editorState, hasText)
     const copyItemIds = new Set([
       'cutMenuItem',
       'copyMenuItem',

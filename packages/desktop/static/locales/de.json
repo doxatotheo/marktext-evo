@@ -46,7 +46,6 @@
       "pasteAsPlainText": "Als reinen Text einfügen",
       "selectAll": "Alles auswählen",
       "duplicate": "Duplizieren",
-      "createParagraph": "Absatz erstellen",
       "deleteParagraph": "Absatz löschen",
       "find": "Suchen",
       "replace": "Ersetzen",
@@ -142,7 +141,20 @@
       "inlineCode": "Inline-Code",
       "inlineMath": "Inline-Mathematik",
       "hyperlink": "Hyperlink",
-      "clearFormat": "Format löschen"
+      "clearFormat": "Format löschen",
+      "textColor": "Textfarbe",
+      "backgroundColor": "Hintergrundfarbe",
+      "colors": {
+        "default": "Standard",
+        "noBackground": "Kein Hintergrund",
+        "gray": "Grau",
+        "red": "Rot",
+        "orange": "Orange",
+        "yellow": "Gelb",
+        "green": "Grün",
+        "blue": "Blau",
+        "purple": "Lila"
+      }
     },
     "theme": {
       "theme": "Design (&T)",
@@ -183,6 +195,14 @@
       "tokyoNightLight": "Tokyo Night Hell",
       "tokyoNightStorm": "Tokyo Night Storm",
       "ulyssesLight": "Ulysses Hell"
+    },
+    "insert": {
+      "title": "Einfügen",
+      "diagram": "Diagramm",
+      "flowchart": "Flussdiagramm (flowchart.js)",
+      "sequence": "Sequenzdiagramm",
+      "paragraphBefore": "Absatz davor",
+      "paragraphAfter": "Absatz danach"
     }
   },
   "contextMenu": {
@@ -219,7 +239,14 @@
       "copyPath": "Pfad kopieren",
       "showInFolder": "Im Ordner anzeigen",
       "showInSideBar": "In Seitenleiste anzeigen"
-    }
+    },
+    "insert": "Einfügen",
+    "insertRowAbove": "Zeile oberhalb einfügen",
+    "insertRowBelow": "Zeile unterhalb einfügen",
+    "removeRow": "Zeile entfernen",
+    "insertColumnLeft": "Spalte links einfügen",
+    "insertColumnRight": "Spalte rechts einfügen",
+    "removeColumn": "Spalte entfernen"
   },
   "search": {
     "searchPlaceholder": "Suchen",

@@ -36,7 +36,7 @@ import pandoc, {
   shouldMirrorMedia
 } from '../../utils/pandoc'
 import { t, getCurrentLanguage } from '../../i18n'
-import { isStyledPandocTarget } from '../../utils/pandocStyling'
+import { isStyledPandocTarget, repairWrappedHeadings } from '../../utils/pandocStyling'
 import { prepareStyledExport } from '../../utils/pandocStyledExport'
 import type { PandocExportPayload, TabOptions } from '@shared/types/files'
 
@@ -192,7 +192,7 @@ const handlePandocExport = async(e: IpcMainEvent, payload: PandocExportPayload):
   }
 
   const {
-    markdown,
+    markdown: documentMarkdown,
     title,
     pathname,
     superSubScript,
@@ -206,6 +206,7 @@ const handlePandocExport = async(e: IpcMainEvent, payload: PandocExportPayload):
     fonts,
     referenceDoc
   } = payload
+  const markdown = repairWrappedHeadings(documentMarkdown)
   // The save dialog and pandoc's link resolution both need the document's folder.
   const sourceDir = pathname ? path.dirname(pathname) : undefined
   const stem = sanitizeFilename(pathname ? path.basename(pathname, path.extname(pathname)) : title)

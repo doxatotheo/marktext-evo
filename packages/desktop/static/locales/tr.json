@@ -46,7 +46,6 @@
       "pasteAsPlainText": "Düz Metin Olarak Yapıştır",
       "selectAll": "Tümünü Seç",
       "duplicate": "Çoğalt",
-      "createParagraph": "Paragraf Oluştur",
       "deleteParagraph": "Paragrafı Sil",
       "find": "Bul",
       "replace": "Değiştir",
@@ -142,7 +141,20 @@
       "inlineCode": "Satır İçi Kod",
       "inlineMath": "Satır İçi Matematik",
       "hyperlink": "Köprü",
-      "clearFormat": "Biçimlendirmeyi Temizle"
+      "clearFormat": "Biçimlendirmeyi Temizle",
+      "textColor": "Metin rengi",
+      "backgroundColor": "Arka plan rengi",
+      "colors": {
+        "default": "Varsayılan",
+        "noBackground": "Arka plan yok",
+        "gray": "Gri",
+        "red": "Kırmızı",
+        "orange": "Turuncu",
+        "yellow": "Sarı",
+        "green": "Yeşil",
+        "blue": "Mavi",
+        "purple": "Mor"
+      }
     },
     "theme": {
       "theme": "&Tema",
@@ -183,6 +195,14 @@
       "tokyoNightLight": "Tokyo Night Light",
       "tokyoNightStorm": "Tokyo Night Storm",
       "ulyssesLight": "Ulysses Light"
+    },
+    "insert": {
+      "title": "Ekle",
+      "diagram": "Diyagram",
+      "flowchart": "Akış şeması (flowchart.js)",
+      "sequence": "Sıralama diyagramı",
+      "paragraphBefore": "Önce paragraf",
+      "paragraphAfter": "Sonra paragraf"
     }
   },
   "contextMenu": {
@@ -219,7 +239,14 @@
       "copyPath": "Yolu kopyala",
       "showInFolder": "Klasörde göster",
       "showInSideBar": "Kenar çubuğunda göster"
-    }
+    },
+    "insert": "Ekle",
+    "insertRowAbove": "Üste satır ekle",
+    "insertRowBelow": "Alta satır ekle",
+    "removeRow": "Satırı kaldır",
+    "insertColumnLeft": "Sola sütun ekle",
+    "insertColumnRight": "Sağa sütun ekle",
+    "removeColumn": "Sütunu kaldır"
   },
   "search": {
     "searchPlaceholder": "Ara",

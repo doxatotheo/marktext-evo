@@ -79,9 +79,9 @@ const keybindings: Map<string, string> = new Map([
 
   ['window.minimize', 'Ctrl+M'],
   ['window.toggle-always-on-top', ''],
-  ['window.zoomIn', ''],
-  ['window.resetZoom', ''],
-  ['window.zoomOut', ''],
+  ['window.zoomIn', 'Alt+Plus'],
+  ['window.resetZoom', 'Alt+0'],
+  ['window.zoomOut', 'Alt+-'],
   ['window.toggle-full-screen', 'F11'],
 
   ['view.read-only-mode', 'Ctrl+Alt+R'],

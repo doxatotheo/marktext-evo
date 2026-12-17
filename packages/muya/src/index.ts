@@ -1,4 +1,5 @@
 export type { IHeadingFoldState } from './block/folding';
+export type { ITableEdit } from './block/gfm/table/editAtCell';
 export type { IClipboardImageCopy } from './clipboard/image';
 export type { ISerializedHistory } from './history';
 export type { ILocale } from './i18n/types';
@@ -49,6 +50,7 @@ export { TableColumnToolbar } from './ui/tableColumnToolbar';
 export { TableDragBar } from './ui/tableDragBar';
 export { TableRowColumMenu } from './ui/tableRowColumMenu';
 export type { IKeyboardShortcutOptions, IShortcutHintOptions } from './ui/types';
+export type { ColorFormatType } from './utils/colorSpan';
 export { renderDiagramForExport } from './utils/diagram/render';
 export type { IExportRenderOptions } from './utils/diagram/render';
 export type { IImageInfo } from './utils/image';

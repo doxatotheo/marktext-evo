@@ -5,11 +5,17 @@ import path from 'path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import {
+  COLOR_SPANS_LUA,
   TABLE_WIDTHS_LUA,
+  addDocxColorStyles,
+  addOdtColorStyles,
   addOdtTableBorders,
   finishOdtExport,
+  finishStyledExport,
+  parseColorStyleName,
   parsePandocVersion,
   pickFontFamily,
+  repairWrappedHeadings,
   rewriteZipEntries,
   setDocxA4,
   splitFontStack,
@@ -272,5 +278,86 @@ describe.skipIf(!hasPandoc)('export through the installed pandoc', () => {
     const styles = strFromU8(finished['styles.xml'])
     expect(styles).toContain('fo:page-width="21cm"')
     expect(styles).toMatch(/<style:style style:name="Heading"[^>]*>\s*<style:paragraph-properties[^>]*\/>\s*<style:text-properties style:font-name="Open Sans"/)
+  })
+})
+
+describe('text colours', () => {
+  it('moves a colour span that wraps a heading marker inside the heading', () => {
+    expect(repairWrappedHeadings('<span style="color:#3370ff"># Jésus est Dieu</span>\n\ntexte'))
+      .toBe('# <span style="color:#3370ff">Jésus est Dieu</span>\n\ntexte')
+    expect(repairWrappedHeadings('<span style="color:#e64340">## Test **gras**</span>  '))
+      .toBe('## <span style="color:#e64340">Test **gras**</span>')
+  })
+
+  it('leaves correct headings, plain spans and code fences alone', () => {
+    const untouched = [
+      '# <span style="color:#3370ff">Titre</span>',
+      '<span style="color:#3370ff">#hashtag</span>',
+      '```md\n<span style="color:#3370ff"># Titre</span>\n```'
+    ].join('\n\n')
+    expect(repairWrappedHeadings(untouched)).toBe(untouched)
+  })
+
+  it('reads the colours back from a style name and ignores other styles', () => {
+    expect(parseColorStyleName('MT Color 3370FF')).toEqual({ color: '3370FF', background: undefined })
+    expect(parseColorStyleName('MT Color E64340 Background FFF3C4')).toEqual({ color: 'E64340', background: 'FFF3C4' })
+    expect(parseColorStyleName('MT Background FFF3C4')).toEqual({ color: undefined, background: 'FFF3C4' })
+    expect(parseColorStyleName('MT')).toBeNull()
+    expect(parseColorStyleName('Heading 1')).toBeNull()
+  })
+
+  it('colours the DOCX character styles pandoc created', () => {
+    const styles = '<w:styles><w:style w:type="character" w:customStyle="1" w:styleId="MTColorE64340BackgroundFFF3C4">' +
+      '<w:name w:val="MT Color E64340 Background FFF3C4" /><w:basedOn w:val="BodyTextChar" /></w:style>' +
+      '<w:style w:type="character" w:styleId="VerbatimChar"><w:name w:val="Verbatim Char" /><w:rPr><w:sz w:val="22" /></w:rPr></w:style></w:styles>'
+    const result = addDocxColorStyles(styles)
+    expect(result).toContain('<w:rPr><w:color w:val="E64340" /><w:shd w:val="clear" w:color="auto" w:fill="FFF3C4" /></w:rPr></w:style>')
+    expect(result).toContain('<w:rPr><w:sz w:val="22" /></w:rPr>')
+  })
+
+  it('defines the ODT colour styles content.xml refers to', () => {
+    const content = '<text:span text:style-name="MT_20_Color_20_3370FF">a</text:span>' +
+      '<text:span text:style-name="MT_20_Background_20_FFF3C4">b</text:span>'
+    const result = addOdtColorStyles('<office:document-styles><office:styles></office:styles></office:document-styles>', content)
+    expect(result).toContain('<style:style style:name="MT_20_Color_20_3370FF" style:display-name="MT Color 3370FF" ' +
+      'style:family="text"><style:text-properties fo:color="#3370ff" /></style:style>')
+    expect(result).toContain('fo:background-color="#fff3c4"')
+    expect(addOdtColorStyles(result, content)).toBe(result)
+  })
+})
+
+describe.skipIf(!hasPandoc)('colours through the installed pandoc', () => {
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-pandoc-colors-'))
+  afterAll(() => fs.rmSync(workDir, { recursive: true, force: true }))
+
+  const markdown = repairWrappedHeadings('<span style="color:#3370ff"># Titre bleu</span>\n\n' +
+    'Texte <span style="color:#e64340;background-color:#fff3c4">rouge **gras**</span> fin.\n')
+
+  const convert = (reader: 'gfm' | 'markdown', target: 'docx' | 'odt'): Record<string, Uint8Array> => {
+    const filterPath = path.join(workDir, 'colors.lua')
+    const outputPath = path.join(workDir, `out-${reader}.${target}`)
+    fs.writeFileSync(filterPath, COLOR_SPANS_LUA)
+    execFileSync('pandoc', ['-f', reader, '-t', target, `--lua-filter=${filterPath}`, '-o', outputPath], { input: markdown })
+    return unzipSync(finishStyledExport(target, fs.readFileSync(outputPath), { tableBorders: false }))
+  }
+
+  it.each(['gfm', 'markdown'] as const)('keeps heading and text colours in a DOCX (%s reader)', (reader) => {
+    const entries = convert(reader, 'docx')
+    const document = strFromU8(entries['word/document.xml'])
+    const styles = strFromU8(entries['word/styles.xml'])
+    expect(document).toMatch(/<w:pStyle w:val="Heading1" \/>[^]*?<w:rStyle w:val="MTColor3370FF" \/>[^]*?Titre bleu/)
+    // The bold run inside the coloured span keeps both.
+    expect(document).toMatch(/<w:rStyle w:val="MTColorE64340BackgroundFFF3C4" \/>\s*<w:b \/>[^]*?gras/)
+    expect(styles).toContain('<w:color w:val="3370FF" />')
+    expect(styles).toContain('w:fill="FFF3C4"')
+  })
+
+  it.each(['gfm', 'markdown'] as const)('keeps heading and text colours in an ODT (%s reader)', (reader) => {
+    const entries = convert(reader, 'odt')
+    const content = strFromU8(entries['content.xml'])
+    const styles = strFromU8(entries['styles.xml'])
+    expect(content).toMatch(/<text:h [^>]*>[^]*?text:style-name="MT_20_Color_20_3370FF"/)
+    expect(styles).toContain('style:name="MT_20_Color_20_3370FF"')
+    expect(styles).toMatch(/style:name="MT_20_Color_20_E64340_20_Background_20_FFF3C4"[^]*?fo:color="#e64340" fo:background-color="#fff3c4"/)
   })
 })

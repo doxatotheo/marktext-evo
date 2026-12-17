@@ -7,8 +7,13 @@ branche de l'autre système, et être notée ici.
 
 ## Adaptations propres à un système
 
-Aucune pour l'instant : les modifications ci-dessous sont communes aux deux
-systèmes.
+- **Raccourcis du zoom** (tables `src/main/keyboard/keybindings*.ts`, une par
+  système) : Alt+Plus / Alt+- / Alt+0 sous Linux **et** Windows,
+  Ctrl+Cmd+= / - / 0 sous macOS. Ctrl+Alt est évité sous Windows : c'est AltGr,
+  et Ctrl+Alt+0 taperait « @ » sur un clavier AZERTY. Ctrl+= et Ctrl+- restent
+  à « Monter/Descendre d'un niveau de titre » ; Ctrl+molette zoome aussi.
+
+Le reste des modifications est commun aux deux systèmes.
 
 ## Points à vérifier sous Windows, par modification
 
@@ -39,6 +44,25 @@ systèmes.
 - Tests : `test/unit/specs/pandoc-styling.spec.ts` (la partie qui lance
   Pandoc est ignorée si `pandoc` est absent du PATH) et
   `test/e2e/export-docx-odt.spec.ts` (ignoré sans Pandoc).
+
+### Couleurs et nouvelle organisation des menus
+
+- Couleur du texte : posée sur un titre entier, elle n'englobe plus le `#`
+  (Muya, `formatColor`). À l'export Pandoc, les titres déjà abîmés
+  (`<span …># Titre</span>`) sont réparés, et les couleurs de texte et de fond
+  sont conservées en DOCX et en ODT (styles de caractère « MT Color … »).
+- Menus : nouveau menu Insertion ; Format (couleurs) ; Paragraphe (type de
+  bloc, dupliquer, supprimer) ; Affichage (zoom, plein écran, Thème) ;
+  « Fin de ligne » dans Fichier. Clic droit : mise en forme sur une
+  sélection, sous-menu Insérer, sous-menu Tableau (lignes et colonnes).
+- À vérifier sous Windows : menus (barre de menus native), clic droit dans un
+  paragraphe et dans un tableau, Format → Couleur du texte sur un titre
+  entier, Alt+Plus / Alt+- / Alt+0, et qu'AltGr+0 tape bien « @ » sur un
+  clavier AZERTY.
+- Tests : `test/e2e/insert-menu-colors.spec.ts`,
+  `test/unit/specs/selection-menus.spec.ts`,
+  `test/unit/specs/editor-context-menu-items.spec.ts`,
+  `test/unit/specs/pandoc-styling.spec.ts`.
 
 ### Tests préexistants dépendant de l'environnement
 

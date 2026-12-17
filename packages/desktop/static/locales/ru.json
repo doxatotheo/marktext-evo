@@ -46,7 +46,6 @@
       "pasteAsPlainText": "Вставить как обычный текст",
       "selectAll": "Выделить всё",
       "duplicate": "Дублировать",
-      "createParagraph": "Создать абзац",
       "deleteParagraph": "Удалить абзац",
       "find": "Найти",
       "replace": "Заменить",
@@ -142,7 +141,20 @@
       "inlineCode": "Встроенный код",
       "inlineMath": "Встроенная формула",
       "hyperlink": "Гиперссылка",
-      "clearFormat": "Очистить форматирование"
+      "clearFormat": "Очистить форматирование",
+      "textColor": "Цвет текста",
+      "backgroundColor": "Цвет фона",
+      "colors": {
+        "default": "По умолчанию",
+        "noBackground": "Без фона",
+        "gray": "Серый",
+        "red": "Красный",
+        "orange": "Оранжевый",
+        "yellow": "Жёлтый",
+        "green": "Зелёный",
+        "blue": "Синий",
+        "purple": "Фиолетовый"
+      }
     },
     "theme": {
       "theme": "&Тема",
@@ -183,6 +195,14 @@
       "tokyoNightLight": "Tokyo Night Light",
       "tokyoNightStorm": "Tokyo Night Storm",
       "ulyssesLight": "Ulysses Light"
+    },
+    "insert": {
+      "title": "Вставка",
+      "diagram": "Диаграмма",
+      "flowchart": "Блок-схема (flowchart.js)",
+      "sequence": "Диаграмма последовательности",
+      "paragraphBefore": "Абзац перед",
+      "paragraphAfter": "Абзац после"
     }
   },
   "contextMenu": {
@@ -219,7 +239,14 @@
       "copyPath": "Копировать путь",
       "showInFolder": "Показать в папке",
       "showInSideBar": "Показать на боковой панели"
-    }
+    },
+    "insert": "Вставить",
+    "insertRowAbove": "Вставить строку выше",
+    "insertRowBelow": "Вставить строку ниже",
+    "removeRow": "Удалить строку",
+    "insertColumnLeft": "Вставить столбец слева",
+    "insertColumnRight": "Вставить столбец справа",
+    "removeColumn": "Удалить столбец"
   },
   "search": {
     "searchPlaceholder": "Поиск",

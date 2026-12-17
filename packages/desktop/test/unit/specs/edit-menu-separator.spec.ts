@@ -26,19 +26,19 @@ const hasAdjacentNativeSeparators = (items: MenuItemConstructorOptions[]): boole
   )
 }
 
+// The screenshot entry closes the menu, after "Find in folder" (line endings moved to File).
 const screenshotSection = (items: MenuItemConstructorOptions[]): MenuItemConstructorOptions[] => {
   const findInFolder = items.findIndex(i => i.label === 'menu.edit.findInFolder')
-  const lineEnding = items.findIndex(i => i.label === 'menu.edit.lineEnding')
   expect(findInFolder).toBeGreaterThanOrEqual(0)
-  expect(lineEnding).toBeGreaterThan(findInFolder)
-  return items.slice(findInFolder + 1, lineEnding)
+  return items.slice(findInFolder + 1)
 }
 
 describe('Edit menu separators (#2997, #5884)', () => {
   it.each(['win32', 'linux'] as const)('has no doubled native separator on %s', async(platform) => {
     const submenu = await buildEditSubmenu(platform)
     expect(hasAdjacentNativeSeparators(submenu)).toBe(false)
-    expect(screenshotSection(submenu)).toEqual([{ type: 'separator' }])
+    expect(screenshotSection(submenu)).toEqual([])
+    expect(submenu.at(-1)?.type).not.toBe('separator')
     expect(submenu.find(i => i.id === 'screenshot')).toBeUndefined()
   })
 
@@ -46,8 +46,7 @@ describe('Edit menu separators (#2997, #5884)', () => {
     const submenu = await buildEditSubmenu('darwin')
     expect(screenshotSection(submenu)).toEqual([
       { type: 'separator' },
-      expect.objectContaining({ id: 'screenshot', label: 'menu.edit.screenshot' }),
-      expect.objectContaining({ type: 'separator' })
+      expect.objectContaining({ id: 'screenshot', label: 'menu.edit.screenshot' })
     ])
     expect(submenu.find(i => i.id === 'screenshot')?.visible).not.toBe(false)
     expect(hasAdjacentNativeSeparators(submenu)).toBe(false)

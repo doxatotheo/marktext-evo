@@ -46,7 +46,6 @@
       "pasteAsPlainText": "粘贴为纯文本",
       "selectAll": "全选",
       "duplicate": "创建副本",
-      "createParagraph": "创建段落",
       "deleteParagraph": "删除段落",
       "find": "查找",
       "replace": "替换",
@@ -142,7 +141,20 @@
       "inlineCode": "行内代码",
       "inlineMath": "行内数学",
       "hyperlink": "超链接",
-      "clearFormat": "清除格式"
+      "clearFormat": "清除格式",
+      "textColor": "文字颜色",
+      "backgroundColor": "背景颜色",
+      "colors": {
+        "default": "默认",
+        "noBackground": "无背景",
+        "gray": "灰色",
+        "red": "红色",
+        "orange": "橙色",
+        "yellow": "黄色",
+        "green": "绿色",
+        "blue": "蓝色",
+        "purple": "紫色"
+      }
     },
     "theme": {
       "theme": "主题(&T)",
@@ -183,6 +195,14 @@
       "tokyoNightLight": "Tokyo Night 浅色",
       "tokyoNightStorm": "Tokyo Night Storm",
       "ulyssesLight": "Ulysses 浅色"
+    },
+    "insert": {
+      "title": "插入",
+      "diagram": "图表",
+      "flowchart": "流程图 (flowchart.js)",
+      "sequence": "时序图",
+      "paragraphBefore": "在前插入段落",
+      "paragraphAfter": "在后插入段落"
     }
   },
   "contextMenu": {
@@ -219,7 +239,14 @@
       "copyPath": "复制路径",
       "showInFolder": "在文件夹中显示",
       "showInSideBar": "在侧边栏中显示"
-    }
+    },
+    "insert": "插入",
+    "insertRowAbove": "在上方插入行",
+    "insertRowBelow": "在下方插入行",
+    "removeRow": "删除行",
+    "insertColumnLeft": "在左侧插入列",
+    "insertColumnRight": "在右侧插入列",
+    "removeColumn": "删除列"
   },
   "search": {
     "searchPlaceholder": "搜索",

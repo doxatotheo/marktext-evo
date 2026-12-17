@@ -46,7 +46,6 @@
       "pasteAsPlainText": "プレーンテキストとして貼り付け",
       "selectAll": "すべて選択",
       "duplicate": "複製",
-      "createParagraph": "段落を作成",
       "deleteParagraph": "段落を削除",
       "find": "検索",
       "replace": "置換",
@@ -142,7 +141,20 @@
       "inlineCode": "インラインコード",
       "inlineMath": "インライン数式",
       "hyperlink": "ハイパーリンク",
-      "clearFormat": "書式をクリア"
+      "clearFormat": "書式をクリア",
+      "textColor": "文字色",
+      "backgroundColor": "背景色",
+      "colors": {
+        "default": "既定",
+        "noBackground": "背景なし",
+        "gray": "グレー",
+        "red": "赤",
+        "orange": "オレンジ",
+        "yellow": "黄",
+        "green": "緑",
+        "blue": "青",
+        "purple": "紫"
+      }
     },
     "theme": {
       "theme": "テーマ (&T)",
@@ -183,6 +195,14 @@
       "tokyoNightLight": "Tokyo Night ライト",
       "tokyoNightStorm": "Tokyo Night Storm",
       "ulyssesLight": "Ulysses ライト"
+    },
+    "insert": {
+      "title": "挿入",
+      "diagram": "ダイアグラム",
+      "flowchart": "フローチャート (flowchart.js)",
+      "sequence": "シーケンス図",
+      "paragraphBefore": "前に段落",
+      "paragraphAfter": "後に段落"
     }
   },
   "contextMenu": {
@@ -219,7 +239,14 @@
       "copyPath": "パスのコピー",
       "showInFolder": "フォルダーの表示",
       "showInSideBar": "サイドバーに表示"
-    }
+    },
+    "insert": "挿入",
+    "insertRowAbove": "上に行を挿入",
+    "insertRowBelow": "下に行を挿入",
+    "removeRow": "行を削除",
+    "insertColumnLeft": "左に列を挿入",
+    "insertColumnRight": "右に列を挿入",
+    "removeColumn": "列を削除"
   },
   "search": {
     "searchPlaceholder": "検索",

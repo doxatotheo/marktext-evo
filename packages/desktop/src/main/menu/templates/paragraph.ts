@@ -1,5 +1,7 @@
 import { type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
 import * as actions from '../actions/paragraph'
+import { editorDeleteParagraph, editorDuplicate } from '../actions/blocks'
+import { COMMANDS } from '../../commands'
 import { t } from '../../i18n'
 import type Keybindings from '../../keyboard/shortcutHandler'
 import type Preference from '../../preferences'
@@ -8,15 +10,22 @@ export default function(
   keybindings: Keybindings,
   userPreference: Preference
 ): MenuItemConstructorOptions {
-  // A math block writes `$$…$$`, which the editor no longer reads back once
-  // pandoc's tex_math_dollars is off — so the entry goes away with it (#5446).
-  const texMathDollars = userPreference.getItem<boolean>('texMathDollars') !== false
   const githubAlerts = userPreference.getItem<boolean>('githubAlerts') === true
 
+  // The current block's kind and level. What adds something new is in the Insert menu.
   return {
     id: 'paragraphMenuEntry',
     label: t('menu.paragraph.title'),
     submenu: [
+      {
+        id: 'paragraphMenuItem',
+        label: t('menu.paragraph.paragraph'),
+        type: 'checkbox',
+        accelerator: keybindings.getAccelerator('paragraph.paragraph') ?? undefined,
+        click(_menuItem, focusedWindow) {
+          actions.paragraph(focusedWindow as BrowserWindow | undefined)
+        }
+      },
       {
         id: 'heading1MenuItem',
         label: t('menu.paragraph.heading1'),
@@ -94,74 +103,6 @@ export default function(
         type: 'separator'
       },
       {
-        id: 'tableMenuItem',
-        label: t('menu.paragraph.table'),
-        type: 'checkbox',
-        accelerator: keybindings.getAccelerator('paragraph.table') ?? undefined,
-        click(_menuItem, focusedWindow) {
-          actions.table(focusedWindow as BrowserWindow | undefined)
-        }
-      },
-      {
-        id: 'codeFencesMenuItem',
-        label: t('menu.paragraph.codeFences'),
-        type: 'checkbox',
-        accelerator: keybindings.getAccelerator('paragraph.code-fence') ?? undefined,
-        click(_menuItem, focusedWindow) {
-          actions.codeFence(focusedWindow as BrowserWindow | undefined)
-        }
-      },
-      {
-        id: 'quoteBlockMenuItem',
-        label: t('menu.paragraph.quoteBlock'),
-        type: 'checkbox',
-        accelerator: keybindings.getAccelerator('paragraph.quote-block') ?? undefined,
-        click(_menuItem, focusedWindow) {
-          actions.quoteBlock(focusedWindow as BrowserWindow | undefined)
-        }
-      },
-      ...(githubAlerts
-        ? [
-          {
-            id: 'githubAlertsMenuItem',
-            label: t('menu.paragraph.githubAlerts'),
-            submenu: ['NOTE', 'TIP', 'IMPORTANT', 'WARNING', 'CAUTION'].map((type) => ({
-              id: `githubAlert${type}MenuItem`,
-              label: type,
-              type: 'checkbox' as const,
-              click(_menuItem: unknown, focusedWindow: unknown) {
-                actions.githubAlert(focusedWindow as BrowserWindow | undefined, type)
-              }
-            }))
-          }
-        ]
-        : []),
-      ...(texMathDollars
-        ? [
-          {
-            id: 'mathBlockMenuItem',
-            label: t('menu.paragraph.mathBlock'),
-            type: 'checkbox' as const,
-            accelerator: keybindings.getAccelerator('paragraph.math-formula') ?? undefined,
-            click(_menuItem: unknown, focusedWindow: unknown) {
-              actions.mathFormula(focusedWindow as BrowserWindow | undefined)
-            }
-          }
-        ]
-        : []),
-      {
-        id: 'htmlBlockMenuItem',
-        label: t('menu.paragraph.htmlBlock'),
-        type: 'checkbox',
-        accelerator: keybindings.getAccelerator('paragraph.html-block') ?? undefined,
-        click(_menuItem, focusedWindow) {
-          actions.htmlBlock(focusedWindow as BrowserWindow | undefined)
-        }
-      },
-      {
-        type: 'separator'
-      },
-      {
         id: 'orderListMenuItem',
         label: t('menu.paragraph.orderedList'),
         type: 'checkbox',
@@ -189,9 +130,6 @@ export default function(
         }
       },
       {
-        type: 'separator'
-      },
-      {
         id: 'looseListItemMenuItem',
         label: t('menu.paragraph.looseListItem'),
         type: 'checkbox',
@@ -204,30 +142,47 @@ export default function(
         type: 'separator'
       },
       {
-        id: 'paragraphMenuItem',
-        label: t('menu.paragraph.paragraph'),
+        id: 'quoteBlockMenuItem',
+        label: t('menu.paragraph.quoteBlock'),
         type: 'checkbox',
-        accelerator: keybindings.getAccelerator('paragraph.paragraph') ?? undefined,
+        accelerator: keybindings.getAccelerator('paragraph.quote-block') ?? undefined,
         click(_menuItem, focusedWindow) {
-          actions.paragraph(focusedWindow as BrowserWindow | undefined)
+          actions.quoteBlock(focusedWindow as BrowserWindow | undefined)
+        }
+      },
+      ...(githubAlerts
+        ? [
+          {
+            id: 'githubAlertsMenuItem',
+            label: t('menu.paragraph.githubAlerts'),
+            submenu: ['NOTE', 'TIP', 'IMPORTANT', 'WARNING', 'CAUTION'].map((type) => ({
+              id: `githubAlert${type}MenuItem`,
+              label: type,
+              type: 'checkbox' as const,
+              click(_menuItem: unknown, focusedWindow: unknown) {
+                actions.githubAlert(focusedWindow as BrowserWindow | undefined, type)
+              }
+            }))
+          }
+        ]
+        : []),
+      {
+        type: 'separator'
+      },
+      {
+        id: 'duplicateMenuItem',
+        label: t('menu.edit.duplicate'),
+        accelerator: keybindings.getAccelerator(COMMANDS.EDIT_DUPLICATE) ?? undefined,
+        click(_menuItem, focusedWindow) {
+          editorDuplicate(focusedWindow as BrowserWindow | undefined)
         }
       },
       {
-        id: 'horizontalLineMenuItem',
-        label: t('menu.paragraph.horizontalRule'),
-        type: 'checkbox',
-        accelerator: keybindings.getAccelerator('paragraph.horizontal-line') ?? undefined,
+        id: 'deleteParagraphMenuItem',
+        label: t('menu.edit.deleteParagraph'),
+        accelerator: keybindings.getAccelerator(COMMANDS.EDIT_DELETE_PARAGRAPH) ?? undefined,
         click(_menuItem, focusedWindow) {
-          actions.horizontalLine(focusedWindow as BrowserWindow | undefined)
-        }
-      },
-      {
-        id: 'frontMatterMenuItem',
-        label: t('menu.paragraph.frontMatter'),
-        type: 'checkbox',
-        accelerator: keybindings.getAccelerator('paragraph.front-matter') ?? undefined,
-        click(_menuItem, focusedWindow) {
-          actions.frontMatter(focusedWindow as BrowserWindow | undefined)
+          editorDeleteParagraph(focusedWindow as BrowserWindow | undefined)
         }
       }
     ]

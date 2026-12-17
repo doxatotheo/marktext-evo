@@ -224,11 +224,19 @@ export interface IpcMainEventChannels extends StateIpcMainEvents {
   'mt::editor-ask-file-save': []
   'mt::editor-ask-file-save-as': []
   'mt::editor-close-tab': [tabId?: string]
+  'mt::editor-color-action': [payload: { type: 'color' | 'bg_color'; value: string | null }]
   'mt::editor-edit-action': [action: string]
   'mt::editor-format-action': [payload: { type: string }]
   'mt::editor-move-file': []
   'mt::editor-paragraph-action': [payload: { type: string }]
   'mt::editor-rename-file': []
+  'mt::editor-table-action': [
+    payload: {
+      action: 'insert' | 'remove'
+      target: 'row' | 'column'
+      location: 'previous' | 'next' | 'left' | 'right' | 'current'
+    }
+  ]
   'mt::execute-command-by-id': [commandId: string]
   'mt::export-success': [payload: { type: string; filePath: string; linksMedia?: boolean }]
   'mt::export-with-pandoc': [target: string]

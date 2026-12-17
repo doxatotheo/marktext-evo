@@ -33,6 +33,7 @@ import Selection, { getCursorReference } from '../../selection';
 import { getTextContent } from '../../selection/dom';
 import { contentPath } from '../../selection/state';
 import { SelectionType } from '../../selection/types';
+import { atxHeadingPrefixLength } from '../../state/headings';
 import { isListItemState } from '../../state/types';
 import { conflict, escapeHTML, firstGraphemeLength, isHTMLElement, isKeyboardEvent, isMouseEvent, lastGraphemeLength } from '../../utils';
 import { COLOR_SPAN_CLOSE_TAG, colorPropertyOf, colorSpanOpenTag, isColorStyleEmpty, parseColorStyle } from '../../utils/colorSpan';
@@ -1832,10 +1833,18 @@ class Format extends Content {
         if (cursor == null)
             return;
 
-        const start = cursor.start.offset;
-        const end = cursor.end.offset;
+        let start = cursor.start.offset;
+        let end = cursor.end.offset;
         if (start == null || end == null)
             return;
+
+        // A span around the `#` marker turns the heading into a paragraph for
+        // every other Markdown reader (pandoc, GitHub): colour the title only.
+        if (this.blockName === 'atxheading.content') {
+            const prefixLength = atxHeadingPrefixLength(this.text);
+            start = Math.max(start, prefixLength);
+            end = Math.max(end, prefixLength);
+        }
         if (start === end)
             return;
 
