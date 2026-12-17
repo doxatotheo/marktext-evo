@@ -43,13 +43,22 @@ systèmes.
 ### Tests préexistants dépendant de l'environnement
 
 - `packages/muya/src/state/__tests__/fancyLists.spec.ts` › « a nested list has
-  to start at one » échoue avec Pandoc 3.1.3 (Linux Mint) : le résultat
-  attendu correspond à une version plus récente de Pandoc. Sans rapport avec
-  nos modifications.
+  to start at one » échouait avec Pandoc 3.1.3 (dépôts Linux Mint) ; il passe
+  avec Pandoc 3.14 (paquet officiel du projet Pandoc). Utiliser une version
+  récente de Pandoc sur les deux systèmes.
 - `test/unit/specs/pandoc-discovery.spec.ts` : corrigé pour ne plus dépendre
   d'un Pandoc installé dans `/usr/bin` (ignoré sous Windows de toute façon).
-- e2e sous Linux (X11, Cinnamon) : 742 réussis, 5 échecs **identiques sur le
-  code d'origine** (commit a8731fd), donc préexistants et liés à l'écran ou au
-  gestionnaire de fenêtres : `find-session-5960.spec.ts:218`,
-  `host-keybindings.spec.ts:191` et `:309`, `window-position.spec.ts:39`
-  (×2, hauteur utile de l'écran). À comparer avec le résultat sous Windows.
+- e2e sous Linux : 5 échecs **identiques sur le code d'origine** (commit
+  a8731fd), dus au poste et non au code. Les tests supposent un système en
+  anglais, un clavier américain (QWERTY US) et un écran virtuel sans
+  barre des tâches, comme sur les machines d'intégration continue :
+  - `find-session-5960.spec.ts:218` attend le libellé « Close » ; l'application
+    suit la langue du système et affiche « Fermer » (passe avec `LANG=en_US.UTF-8`) ;
+  - `host-keybindings.spec.ts:191` et `:309` simulent Ctrl+Maj+7 et
+    Ctrl+Maj+= ; ces touches donnent d'autres caractères sur un clavier suisse
+    romand ou français ;
+  - `window-position.spec.ts:39` (×2) attend une fenêtre de la hauteur de
+    l'écran ; le gestionnaire de fenêtres la limite à la zone utile, sans la
+    barre des tâches (1040 au lieu de 1080 points).
+    Sous Windows avec un système en français et un clavier AZERTY, attendre les
+    mêmes échecs.
