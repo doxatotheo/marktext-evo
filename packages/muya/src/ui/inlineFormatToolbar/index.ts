@@ -60,6 +60,19 @@ const NON_EDITING_KEYS = new Set([
  * Provides quick access to text formatting options like bold, italic, etc.
  * Appears when text is selected
  */
+/** The range's rect, or `null` when it is detached from the page or measures nothing. */
+function visibleRect(range: Range | null): DOMRect | null {
+    if (!range || !range.startContainer.isConnected || !range.endContainer.isConnected)
+        return null;
+    const rect = range.getBoundingClientRect();
+    return rect.width > 0 || rect.height > 0 ? rect : null;
+}
+
+function liveRange(): Range | null {
+    const selection = document.getSelection();
+    return selection?.rangeCount ? selection.getRangeAt(0) : null;
+}
+
 export class InlineFormatToolbar extends BaseFloat {
     static pluginName = 'formatPicker';
     // Passive float: must not capture nav keys, or Enter over a selection is
@@ -184,8 +197,12 @@ export class InlineFormatToolbar extends BaseFloat {
         const native = document.getSelection();
         const range = native?.rangeCount ? native.getRangeAt(0).cloneRange() : null;
         this._render();
+        // Selecting inside a heading reveals its `#` marker, which re-renders
+        // the line: the cloned range then points at detached text and measures
+        // an empty rect at the window's corner. Measure the live selection
+        // instead, and the coordinates captured with it as a last resort.
         this.show({
-            getBoundingClientRect: () => range?.getBoundingClientRect() ?? selectionCoords,
+            getBoundingClientRect: () => visibleRect(range) ?? visibleRect(liveRange()) ?? selectionCoords,
         });
     }
 

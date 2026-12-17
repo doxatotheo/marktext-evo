@@ -140,6 +140,26 @@ test.describe('Insert menu, colours and table editing', () => {
     await expect.poll(async() => (await looks())[0]).not.toContain('51, 112, 255')
   })
 
+  // Selecting heading text reveals the `###` marker and re-renders the line; the
+  // format toolbar used to measure the detached range and jump to the window's
+  // top-left corner, over the title bar's menu button.
+  test('the format toolbar stays above a heading selected with the mouse', async() => {
+    await setSourceMarkdown(page, app, 'Un paragraphe.\n\n### Critères de choix :\n\nTexte.\n')
+    const heading = page.locator('.editor-component h3 .mu-atxheading-content')
+    const box = await heading.boundingBox()
+    if (!box) throw new Error('heading not rendered')
+    await page.mouse.move(box.x + 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 8 })
+    await page.mouse.up()
+    const toolbar = page.locator('.mu-format-picker')
+    await expect(toolbar).toBeVisible()
+    await expect.poll(async() => {
+      const rect = await toolbar.boundingBox()
+      return !!rect && rect.x > box.x - 150 && rect.y + rect.height <= box.y + 2 && rect.y > box.y - 120
+    }).toBe(true)
+  })
+
   // Alt+- and Alt+0 are typed without Shift on the usual layouts; Alt+Plus is
   // not (Shift+= or Shift+1), so the injected chord checks the two others.
   test('Alt+- zooms out and Alt+0 resets the zoom (Linux and Windows)', async() => {

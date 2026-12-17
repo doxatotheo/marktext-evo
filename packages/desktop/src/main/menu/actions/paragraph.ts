@@ -235,6 +235,7 @@ export interface SelectionState {
   isTaskList?: boolean
   isDisabled?: boolean
   isMultiline?: boolean
+  isCollapsed?: boolean
   isCodeFences?: boolean
   isCodeContent?: boolean
   hasFrontMatter?: boolean
@@ -298,10 +299,15 @@ export const updateSelectionMenus = (
   setCheckedMenuItem(paragraphItems, state)
   // "Every heading of this level" only means something with the caret in a heading.
   const headingLevel = checkedHeadingLevel(applicationMenu)
-  // Ids from `headingLevelColorMenuId` (menu/textColors.ts).
-  for (const id of ['textColor-headingLevelMenuItem', 'backgroundColor-headingLevelMenuItem']) {
-    const item = applicationMenu.getMenuItemById(id)
-    if (item) item.enabled = headingLevel !== null
+  // Ids from `colorMenuItems` (menu/textColors.ts). The swatches colour the
+  // selected text, so a bare caret greys them out rather than ignoring a click;
+  // the heading-level entry then remains the one that applies.
+  for (const prefix of ['textColor', 'backgroundColor']) {
+    const colors = applicationMenu.getMenuItemById(`${prefix}MenuItem`)
+    colors?.submenu?.items.forEach((item) => {
+      if (item.id === `${prefix}-headingLevelMenuItem`) item.enabled = headingLevel !== null
+      else if (item.type !== 'separator') item.enabled = state.isCollapsed !== true
+    })
   }
   const alerts = applicationMenu.getMenuItemById('githubAlertsMenuItem')
   const syncAlerts = (): void => {

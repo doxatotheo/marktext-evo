@@ -1496,6 +1496,8 @@ interface ApplicationMenuState {
   canGithubAlerts?: boolean
   isDisabled: boolean
   isMultiline: boolean
+  /** Nothing selected: a bare caret. */
+  isCollapsed: boolean
   isLooseListItem: boolean
   isTaskList: boolean
   isCodeFences: boolean
@@ -1514,6 +1516,7 @@ const createApplicationMenuState = ({
   const state: ApplicationMenuState = {
     isDisabled: false,
     isMultiline: start.key !== end.key,
+    isCollapsed: start.key === end.key && start.offset === end.offset,
     isLooseListItem: false,
     isTaskList: false,
     isCodeFences: false,

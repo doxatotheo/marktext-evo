@@ -78,8 +78,12 @@ Le reste des modifications est commun aux deux systèmes.
 - À vérifier sous Windows : la fenêtre Préférences (listes déroulantes, case
   « Même réglage »), l'impression avec fond coloré, et l'ouverture d'un DOCX
   exporté dans Word (styles Titre 2 colorés, bande de fond).
+- Sans sélection (simple curseur), les couleurs du menu Format sont grisées :
+  seul « Tous les titres de ce niveau » reste actif dans un titre.
+- Correctif : la barre de mise en forme ne saute plus en haut à gauche (sur
+  le bouton ☰) quand on sélectionne le texte d'un titre.
 - Tests : `test/e2e/insert-menu-colors.spec.ts` (« every heading of this
-  level »), `test/unit/specs/pandoc-styling.spec.ts` (« heading colours »).
+  level », « format toolbar stays above a heading »), `test/unit/specs/pandoc-styling.spec.ts` (« heading colours »).
 
 ### Tests préexistants dépendant de l'environnement
 

@@ -272,4 +272,37 @@ describe('updateSelectionMenus with the Insert menu', () => {
       expect(`${id}=${menu.byId(id).enabled}`).toBe(`${id}=false`)
     }
   })
+
+  it('greys out the colour swatches for a bare caret, keeping "every heading of this level" in a heading', () => {
+    const menu = makeLayout()
+    const swatches = (prefix: string) => [
+      { id: `${prefix}-noneMenuItem`, enabled: true },
+      { type: 'separator', enabled: true },
+      { id: `${prefix}-blueMenuItem`, enabled: true },
+      { type: 'separator', enabled: true },
+      { id: `${prefix}-headingLevelMenuItem`, enabled: false }
+    ]
+    const text = Object.assign(menu.byId('textColorMenuItem'), { submenu: { items: swatches('textColor') } })
+    const fill = Object.assign(menu.byId('backgroundColorMenuItem'), { submenu: { items: swatches('backgroundColor') } })
+    const states = () => [...text.submenu.items, ...fill.submenu.items].filter((i) => i.id).map((i) => `${i.id}=${i.enabled}`)
+    const caretIn = (heading: boolean, isCollapsed: boolean) => {
+      const heading1 = menu.byId('heading1MenuItem')
+      updateSelectionMenus(menu as unknown as Menu, { affiliation: heading ? { h1: true } : {}, isCollapsed })
+      return { checked: heading1.checked, states: states() }
+    }
+
+    expect(caretIn(true, true)).toEqual({
+      checked: true,
+      states: [
+        'textColor-noneMenuItem=false', 'textColor-blueMenuItem=false', 'textColor-headingLevelMenuItem=true',
+        'backgroundColor-noneMenuItem=false', 'backgroundColor-blueMenuItem=false',
+        'backgroundColor-headingLevelMenuItem=true'
+      ]
+    })
+    expect(caretIn(false, false).states).toEqual([
+      'textColor-noneMenuItem=true', 'textColor-blueMenuItem=true', 'textColor-headingLevelMenuItem=false',
+      'backgroundColor-noneMenuItem=true', 'backgroundColor-blueMenuItem=true',
+      'backgroundColor-headingLevelMenuItem=false'
+    ])
+  })
 })
