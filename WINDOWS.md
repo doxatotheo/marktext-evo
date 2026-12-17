@@ -85,6 +85,16 @@ Le reste des modifications est commun aux deux systèmes.
 - Tests : `test/e2e/insert-menu-colors.spec.ts` (« every heading of this
   level », « format toolbar stays above a heading »), `test/unit/specs/pandoc-styling.spec.ts` (« heading colours »).
 
+### Fenêtre « Options d'exportation » : libellés rognés
+
+- Les listes déroulantes avaient une largeur forcée (240 px) plus grande que
+  leur case ; le contenu des onglets débordait et se décalait vers la gauche
+  (« hème », « ype d'en-tête »). Elles remplissent maintenant leur case, et la
+  fenêtre passe de 500 à 620 px (jamais plus large que l'écran).
+- Vérifier, en français, que les cinq onglets tiennent sur une ligne et que
+  les libellés de chaque onglet sont entiers.
+- Test : `test/e2e/export-dialog-layout.spec.ts`.
+
 ### Tests préexistants dépendant de l'environnement
 
 - `packages/muya/src/state/__tests__/fancyLists.spec.ts` › « a nested list has
