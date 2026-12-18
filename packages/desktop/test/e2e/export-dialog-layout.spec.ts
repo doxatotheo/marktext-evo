@@ -27,6 +27,8 @@ test.describe('export settings dialog layout', () => {
   test('no tab overflows sideways, so labels are never clipped', async() => {
     await sendIpcToRenderer(app, 'mt::show-export-dialog', 'pdf')
     await expect(page.locator('.print-settings-dialog .button-primary')).toHaveText(/Exporter/)
+    // All five tab titles fit on one line: no scroll arrows around them.
+    await expect(page.locator('.print-settings-dialog .el-tabs__nav-wrap')).not.toHaveClass(/is-scrollable/)
     const tabs = page.locator('.print-settings-dialog .el-tabs__item')
     const count = await tabs.count()
     expect(count).toBeGreaterThan(2)

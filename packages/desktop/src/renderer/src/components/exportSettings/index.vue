@@ -5,7 +5,7 @@
       :show-close="false"
       :modal="true"
       custom-class="ag-dialog-table"
-      width="620px"
+      width="660px"
     >
       <h3>{{ t('exportSettings.title') }}</h3>
       <el-tabs v-model="activeName">

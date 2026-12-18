@@ -5,6 +5,21 @@ Toute adaptation propre à un système doit rester derrière un test de
 plateforme (`process.platform === 'win32'`, `isWindows`…), sans retirer la
 branche de l'autre système, et être notée ici.
 
+## Prérequis Windows
+
+Validés sous Windows 11 :
+
+- **pnpm 10.33.4** (version fixée par `packageManager` dans `package.json`) :
+  `winget install --id pnpm.pnpm --version 10.33.4`.
+- **node-gyp** : outil qui compile les modules natifs de Node.js.
+- **Visual Studio 2022 Build Tools** avec la charge de travail
+  « Développement Desktop en C++ » **et** le composant individuel
+  « Bibliothèques MSVC avec atténuations Spectre » (x64/x86). Sans ce
+  composant, la compilation de `native-keymap` (module natif qui lit la
+  disposition du clavier) échoue avec l'erreur **MSB8040**. En ligne de
+  commande :
+  `winget install --id Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --add Microsoft.VisualStudio.Component.VC.Runtimes.x86.x64.Spectre"`.
+
 ## Adaptations propres à un système
 
 - **Raccourcis du zoom** (tables `src/main/keyboard/keybindings*.ts`, une par
@@ -90,9 +105,11 @@ Le reste des modifications est commun aux deux systèmes.
 - Les listes déroulantes avaient une largeur forcée (240 px) plus grande que
   leur case ; le contenu des onglets débordait et se décalait vers la gauche
   (« hème », « ype d'en-tête »). Elles remplissent maintenant leur case, et la
-  fenêtre passe de 500 à 620 px (jamais plus large que l'écran).
+  fenêtre passe de 500 à 660 px (environ 40 px de marge pour la rangée d'onglets en français ; à 620 px il ne restait que 4 px sous Windows) (jamais plus large que l'écran).
 - Vérifier, en français, que les cinq onglets tiennent sur une ligne et que
   les libellés de chaque onglet sont entiers.
+- Le test vérifie aussi l'absence de flèches de défilement sur la rangée
+  d'onglets (pas de classe `is-scrollable` sur `.el-tabs__nav-wrap`).
 - Test : `test/e2e/export-dialog-layout.spec.ts`.
 
 ### Tests préexistants dépendant de l'environnement
