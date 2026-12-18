@@ -10,15 +10,33 @@ branche de l'autre système, et être notée ici.
 Validés sous Windows 11 :
 
 - **pnpm 10.33.4** (version fixée par `packageManager` dans `package.json`) :
-  `winget install --id pnpm.pnpm --version 10.33.4`.
-- **node-gyp** : outil qui compile les modules natifs de Node.js.
+  `winget install --id pnpm.pnpm --exact --version 10.33.4`.
+  Puis ouvrir un nouveau terminal (winget modifie le PATH).
+- **node-gyp** : outil qui compile les modules natifs de Node.js. Installé
+  avec `pnpm setup` (crée `PNPM_HOME` et l'ajoute au PATH ; rouvrir le
+  terminal) puis `pnpm add -g node-gyp`.
 - **Visual Studio 2022 Build Tools** avec la charge de travail
   « Développement Desktop en C++ » **et** le composant individuel
   « Bibliothèques MSVC avec atténuations Spectre » (x64/x86). Sans ce
   composant, la compilation de `native-keymap` (module natif qui lit la
-  disposition du clavier) échoue avec l'erreur **MSB8040**. En ligne de
-  commande :
-  `winget install --id Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended --add Microsoft.VisualStudio.Component.VC.Runtimes.x86.x64.Spectre"`.
+  disposition du clavier) échoue avec l'erreur **MSB8040**. Commandes
+  validées le 18/12/2026, en deux temps (PowerShell ; une fenêtre UAC
+  demande les droits administrateur ; `--norestart` empêche l'installateur
+  de redémarrer Windows de lui-même) :
+  1. Build Tools et charge C++ :
+     `winget install --id Microsoft.VisualStudio.2022.BuildTools --exact --accept-source-agreements --accept-package-agreements --override "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"`
+  2. Composant Spectre, ajouté à l'installation existante (winget ne sait
+     pas modifier une installation déjà présente) :
+     ```powershell
+     $vs = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer"
+     $inst = & "$vs\vswhere.exe" -products * -property installationPath
+     Start-Process "$vs\setup.exe" -WorkingDirectory $vs -Verb RunAs -Wait -ArgumentList @('modify','--installPath',"`"$inst`"",'--add','Microsoft.VisualStudio.Component.VC.Runtimes.x86.x64.Spectre','--passive','--norestart')
+     ```
+  Si `pnpm install` a déjà échoué sur MSB8040, relancer simplement
+  `pnpm install` après l'étape 2.
+- **Dépôt copié depuis Linux** : si `git status` affiche des fichiers
+  « modifiés » sans aucune ligne changée (seul le droit d'exécution diffère),
+  lancer `git config core.filemode false` dans le dépôt.
 
 ## Adaptations propres à un système
 
@@ -105,7 +123,10 @@ Le reste des modifications est commun aux deux systèmes.
 - Les listes déroulantes avaient une largeur forcée (240 px) plus grande que
   leur case ; le contenu des onglets débordait et se décalait vers la gauche
   (« hème », « ype d'en-tête »). Elles remplissent maintenant leur case, et la
-  fenêtre passe de 500 à 660 px (environ 40 px de marge pour la rangée d'onglets en français ; à 620 px il ne restait que 4 px sous Windows) (jamais plus large que l'écran).
+  fenêtre passe de 500 à 660 px, jamais plus large que l'écran. Mesuré sous
+  Windows 11 en français (18/12/2026) : rangée d'onglets de 542 px pour
+  586 px disponibles, soit 44 px de marge et aucune flèche de défilement
+  (à 620 px il ne restait que 4 px).
 - Vérifier, en français, que les cinq onglets tiennent sur une ligne et que
   les libellés de chaque onglet sont entiers.
 - Le test vérifie aussi l'absence de flèches de défilement sur la rangée
