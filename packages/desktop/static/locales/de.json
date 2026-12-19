@@ -576,6 +576,40 @@
         "codeFontFamily": "Code-Schriftart",
         "codeFontFamilyNotes": "Gilt für Inline-Code und Codeblöcke."
       },
+      "lines": {
+        "title": "Linien, Rahmen und Tabellen",
+        "headingRule": "Linie unter Überschriften",
+        "headingRuleNotes": "Gilt für den Editor und alle Exporte (PDF, HTML, Drucken, Word, ODT). „Wie im Design“ behält das Aussehen des gewählten Designs.",
+        "frame": "Rahmenstil",
+        "frameNotes": "Die Linie von Zitaten, Hinweisen und Codeblöcken. Ohne gewählte Farbe behält jedes Element seine eigene.",
+        "tableAlign": "Tabellenposition",
+        "tableAlignNotes": "Im Editor und in allen Exporten.",
+        "style": "Linienart",
+        "width": "Stärke",
+        "color": "Farbe",
+        "colorAuto": "Automatisch (grau)",
+        "colorOwn": "Eigene Farbe des Elements",
+        "levels": "Ebenen",
+        "appliesTo": "Gilt für",
+        "styles": {
+          "theme": "Wie im Design",
+          "none": "Keine",
+          "solid": "Durchgezogen",
+          "dashed": "Gestrichelt",
+          "dotted": "Gepunktet",
+          "double": "Doppelt"
+        },
+        "targets": {
+          "blockquote": "Zitate",
+          "alert": "Hinweise",
+          "code": "Codeblöcke"
+        },
+        "align": {
+          "left": "Links",
+          "center": "Zentriert",
+          "right": "Rechts"
+        }
+      },
       "codeBlock": {
         "title": "Code-Block",
         "fontSize": "Schriftgröße für Codeblöcke",

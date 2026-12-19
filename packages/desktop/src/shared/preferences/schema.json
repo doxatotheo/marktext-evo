@@ -121,6 +121,70 @@
     "maxItems": 6,
     "default": ["", "", "", "", "", ""]
   },
+  "headingRuleStyle": {
+    "description": "Editor--Line under headings: 'theme' keeps the theme's own, 'none' removes it, otherwise the line style drawn under the chosen levels.",
+    "type": "string",
+    "enum": ["theme", "none", "solid", "dashed", "dotted", "double"],
+    "default": "theme"
+  },
+  "headingRuleWidth": {
+    "description": "Editor--Thickness of the line under headings, in pixels (1 to 4).",
+    "type": "number",
+    "minimum": 1,
+    "maximum": 4,
+    "default": 1
+  },
+  "headingRuleColor": {
+    "description": "Editor--Colour of the line under headings: a palette colour #rrggbb, or empty for a neutral grey.",
+    "type": "string",
+    "pattern": "^(#[0-9a-fA-F]{6})?$",
+    "default": ""
+  },
+  "headingRuleLevels": {
+    "description": "Editor--Heading levels (1 to 6) that get the line.",
+    "type": "array",
+    "items": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 6
+    },
+    "maxItems": 6,
+    "default": [1, 2]
+  },
+  "frameStyle": {
+    "description": "Editor--Line of the frames of quotes, alerts and code blocks: 'theme' keeps the theme's own, 'none' removes it, otherwise the line style.",
+    "type": "string",
+    "enum": ["theme", "none", "solid", "dashed", "dotted", "double"],
+    "default": "theme"
+  },
+  "frameWidth": {
+    "description": "Editor--Thickness of the frame line, in pixels (1 to 4).",
+    "type": "number",
+    "minimum": 1,
+    "maximum": 4,
+    "default": 2
+  },
+  "frameColor": {
+    "description": "Editor--Colour of the frame line: a palette colour #rrggbb, or empty to keep each element's own colour.",
+    "type": "string",
+    "pattern": "^(#[0-9a-fA-F]{6})?$",
+    "default": ""
+  },
+  "frameTargets": {
+    "description": "Editor--Elements the frame style applies to.",
+    "type": "array",
+    "items": {
+      "enum": ["blockquote", "alert", "code"]
+    },
+    "maxItems": 3,
+    "default": ["blockquote", "alert", "code"]
+  },
+  "tableAlign": {
+    "description": "Editor--Position of tables on the page.",
+    "type": "string",
+    "enum": ["left", "center", "right"],
+    "default": "left"
+  },
   "fontSize": {
     "description": "Editor--Font size in pixels",
     "type": "number",

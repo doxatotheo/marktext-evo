@@ -1267,6 +1267,17 @@ export const useEditorStore = defineStore('editor', {
           colors: [...preferencesStore.headingColors],
           backgrounds: [...preferencesStore.headingBackgrounds]
         },
+        blockStyles: {
+          headingRuleStyle: preferencesStore.headingRuleStyle,
+          headingRuleWidth: preferencesStore.headingRuleWidth,
+          headingRuleColor: preferencesStore.headingRuleColor,
+          headingRuleLevels: [...preferencesStore.headingRuleLevels],
+          frameStyle: preferencesStore.frameStyle,
+          frameWidth: preferencesStore.frameWidth,
+          frameColor: preferencesStore.frameColor,
+          frameTargets: [...preferencesStore.frameTargets],
+          tableAlign: preferencesStore.tableAlign
+        },
         referenceDoc:
           target === 'docx'
             ? preferencesStore.pandocReferenceDocx

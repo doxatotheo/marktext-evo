@@ -576,6 +576,40 @@
         "codeFontFamily": "Lettertype voor code",
         "codeFontFamilyNotes": "Van toepassing op inlinecode en codeblokken."
       },
+      "lines": {
+        "title": "Lijnen, kaders en tabellen",
+        "headingRule": "Lijn onder koppen",
+        "headingRuleNotes": "Geldt voor de editor en alle exports (PDF, HTML, afdrukken, Word, ODT). ‘Volgens thema’ behoudt het uiterlijk van het gekozen thema.",
+        "frame": "Kaderstijl",
+        "frameNotes": "De lijn van citaten, meldingen en codeblokken. Zonder gekozen kleur houdt elk element zijn eigen kleur.",
+        "tableAlign": "Positie van tabellen",
+        "tableAlignNotes": "In de editor en in alle exports.",
+        "style": "Lijnstijl",
+        "width": "Dikte",
+        "color": "Kleur",
+        "colorAuto": "Automatisch (grijs)",
+        "colorOwn": "Eigen kleur van het element",
+        "levels": "Niveaus",
+        "appliesTo": "Geldt voor",
+        "styles": {
+          "theme": "Volgens thema",
+          "none": "Geen",
+          "solid": "Doorgetrokken",
+          "dashed": "Gestreept",
+          "dotted": "Gestippeld",
+          "double": "Dubbel"
+        },
+        "targets": {
+          "blockquote": "Citaten",
+          "alert": "Meldingen",
+          "code": "Codeblokken"
+        },
+        "align": {
+          "left": "Links",
+          "center": "Gecentreerd",
+          "right": "Rechts"
+        }
+      },
       "codeBlock": {
         "title": "Codeblok",
         "fontSize": "Lettergrootte van codeblokken",

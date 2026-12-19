@@ -576,6 +576,40 @@
         "codeFontFamily": "Code font family",
         "codeFontFamilyNotes": "Applies to inline code and code blocks."
       },
+      "lines": {
+        "title": "Lines, frames and tables",
+        "headingRule": "Line under headings",
+        "headingRuleNotes": "Applies to the editor and every export (PDF, HTML, printing, Word, ODT). “Theme default” keeps the look of the chosen theme.",
+        "frame": "Frame style",
+        "frameNotes": "The line of quotes, alerts and code blocks. Without a chosen colour each element keeps its own.",
+        "tableAlign": "Table position",
+        "tableAlignNotes": "In the editor and in every export.",
+        "style": "Line style",
+        "width": "Thickness",
+        "color": "Colour",
+        "colorAuto": "Automatic (grey)",
+        "colorOwn": "Element's own",
+        "levels": "Levels",
+        "appliesTo": "Applies to",
+        "styles": {
+          "theme": "Theme default",
+          "none": "None",
+          "solid": "Solid",
+          "dashed": "Dashed",
+          "dotted": "Dotted",
+          "double": "Double"
+        },
+        "targets": {
+          "blockquote": "Quotes",
+          "alert": "Alerts",
+          "code": "Code blocks"
+        },
+        "align": {
+          "left": "Left",
+          "center": "Centred",
+          "right": "Right"
+        }
+      },
       "codeBlock": {
         "title": "Code Block",
         "fontSize": "Code block font size",

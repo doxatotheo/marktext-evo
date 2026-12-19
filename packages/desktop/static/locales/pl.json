@@ -576,6 +576,40 @@
         "codeFontFamily": "Czcionka kodu",
         "codeFontFamilyNotes": "Dotyczy kodu w linii i bloków kodu."
       },
+      "lines": {
+        "title": "Linie, ramki i tabele",
+        "headingRule": "Linia pod nagłówkami",
+        "headingRuleNotes": "Dotyczy edytora i wszystkich eksportów (PDF, HTML, drukowanie, Word, ODT). „Według motywu” zachowuje wygląd wybranego motywu.",
+        "frame": "Styl ramek",
+        "frameNotes": "Linia cytatów, alertów i bloków kodu. Bez wybranego koloru każdy element zachowuje własny.",
+        "tableAlign": "Położenie tabel",
+        "tableAlignNotes": "W edytorze i we wszystkich eksportach.",
+        "style": "Rodzaj linii",
+        "width": "Grubość",
+        "color": "Kolor",
+        "colorAuto": "Automatyczny (szary)",
+        "colorOwn": "Własny kolor elementu",
+        "levels": "Poziomy",
+        "appliesTo": "Dotyczy",
+        "styles": {
+          "theme": "Według motywu",
+          "none": "Brak",
+          "solid": "Ciągła",
+          "dashed": "Kreskowana",
+          "dotted": "Kropkowana",
+          "double": "Podwójna"
+        },
+        "targets": {
+          "blockquote": "Cytaty",
+          "alert": "Alerty",
+          "code": "Bloki kodu"
+        },
+        "align": {
+          "left": "Do lewej",
+          "center": "Wyśrodkowane",
+          "right": "Do prawej"
+        }
+      },
       "codeBlock": {
         "title": "Blok kodu",
         "fontSize": "Rozmiar czcionki bloku kodu",

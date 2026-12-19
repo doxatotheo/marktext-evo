@@ -82,6 +82,36 @@
       </template>
     </compound>
 
+    <compound v-if="show('lines')">
+      <template #head>
+        <h6 class="title">
+          {{ t('preferences.editor.lines.title') }}
+        </h6>
+      </template>
+      <template #children>
+        <line-settings
+          id="setting-headingRuleStyle"
+          kind="headingRule"
+          :description="preferenceLabel('headingRuleStyle')"
+          :notes="preferenceNotes('headingRuleStyle')"
+        />
+        <line-settings
+          id="setting-frameStyle"
+          kind="frame"
+          :description="preferenceLabel('frameStyle')"
+          :notes="preferenceNotes('frameStyle')"
+        />
+        <cur-select
+          id="setting-tableAlign"
+          :description="preferenceLabel('tableAlign')"
+          :notes="preferenceNotes('tableAlign')"
+          :value="tableAlign"
+          :options="tableAlignOptions"
+          :on-change="(value) => onSelectChange('tableAlign', value)"
+        />
+      </template>
+    </compound>
+
     <compound v-if="show('code')">
       <template #head>
         <h6 class="title">
@@ -240,7 +270,10 @@
 <script setup lang="ts">
 import { preferenceLabel, preferenceNotes } from '@/prefComponents/registry'
 import HeadingColors from './headingColors.vue'
+import LineSettings from './lineSettings.vue'
+import { TABLE_ALIGNS } from 'common/blockStyles'
 
+import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { usePreferencesStore } from '@/store/preferences'
@@ -294,8 +327,13 @@ const {
   editorLineWidth,
   defaultEncoding,
   autoGuessEncoding,
-  trimTrailingNewline
+  trimTrailingNewline,
+  tableAlign
 } = storeToRefs(preferenceStore)
+
+const tableAlignOptions = computed(() =>
+  TABLE_ALIGNS.map((value) => ({ value, label: t(`preferences.editor.lines.align.${value}`) }))
+)
 
 const onSelectChange = (type: keyof PreferencesState, value: unknown): void => {
   preferenceStore.SET_SINGLE_PREFERENCE({ type, value })

@@ -127,6 +127,24 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "notes": "preferences.editor.textEditor.headingColorsNotes",
     "aliases": ["headingBackgrounds", "Heading color", "Heading background color"]
   },
+  "headingRuleStyle": {
+    "category": "appearance",
+    "label": "preferences.editor.lines.headingRule",
+    "notes": "preferences.editor.lines.headingRuleNotes",
+    "aliases": ["headingRuleWidth", "headingRuleColor", "headingRuleLevels", "Heading rule", "Heading underline", "Line under headings"]
+  },
+  "frameStyle": {
+    "category": "appearance",
+    "label": "preferences.editor.lines.frame",
+    "notes": "preferences.editor.lines.frameNotes",
+    "aliases": ["frameWidth", "frameColor", "frameTargets", "Frame", "Border", "Blockquote", "Code block border", "Alert"]
+  },
+  "tableAlign": {
+    "category": "appearance",
+    "label": "preferences.editor.lines.tableAlign",
+    "notes": "preferences.editor.lines.tableAlignNotes",
+    "aliases": ["Table position", "Center tables"]
+  },
   "codeFontFamily": {
     "category": "appearance",
     "label": "preferences.editor.textEditor.codeFontFamily",

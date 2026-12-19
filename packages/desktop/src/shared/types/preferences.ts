@@ -48,6 +48,22 @@ export interface UserPreferences extends RecoveryPreferences {
   headingColors: string[]
   /** Background colour per heading level, index 0 = h1: '#rrggbb' or '' (none). */
   headingBackgrounds: string[]
+  /** Line under headings: 'theme' leaves the theme's, 'none' removes it, else the style drawn. */
+  headingRuleStyle: 'theme' | 'none' | 'solid' | 'dashed' | 'dotted' | 'double'
+  /** Its thickness in pixels, 1–4. */
+  headingRuleWidth: number
+  /** A palette colour '#rrggbb', or '' for a neutral grey. */
+  headingRuleColor: string
+  /** The heading levels (1–6) that get the line. */
+  headingRuleLevels: number[]
+  /** Frame line of quotes, alerts and code blocks, same values as headingRuleStyle. */
+  frameStyle: 'theme' | 'none' | 'solid' | 'dashed' | 'dotted' | 'double'
+  frameWidth: number
+  /** A palette colour '#rrggbb', or '' to keep each element's own colour. */
+  frameColor: string
+  frameTargets: Array<'blockquote' | 'alert' | 'code'>
+  /** Position of tables on the page. */
+  tableAlign: 'left' | 'center' | 'right'
   fontSize: number
   lineHeight: number
   wrapCodeBlocks: boolean

@@ -147,6 +147,7 @@ import { findActiveHeadingSlug, type HeadingPosition } from '@/util/findActiveHe
 import { addCommonStyle, setEditorWidth } from '@/util/theme'
 import { isDarkThemeId, resolveMermaidTheme } from 'common/theme'
 import { editorHeadingColors, headingColorsCss, withHeadingColor } from 'common/colors'
+import { blockStylesCss, normalizeBlockStyles } from 'common/blockStyles'
 import { usePreferencesStore } from '@/store/preferences'
 import {
   registerDocumentView,
@@ -502,6 +503,20 @@ watch([headingColors, headingBackgrounds, theme], () => {
     editorHeadingColors(headingColors.value, headingBackgrounds.value, isDarkThemeId(theme.value))
   )
 }, { deep: true })
+
+// Heading rule, frames and table position (Preferences → Appearance): one
+// stylesheet for the whole window, rebuilt whenever a setting or the theme changes.
+const blockStyles = computed(() => normalizeBlockStyles(preferencesStore))
+const BLOCK_STYLES_ID = 'mt-block-styles'
+watch([blockStyles, theme], () => {
+  let element = document.getElementById(BLOCK_STYLES_ID)
+  if (!element) {
+    element = document.createElement('style')
+    element.id = BLOCK_STYLES_ID
+    document.head.appendChild(element)
+  }
+  element.textContent = blockStylesCss(blockStyles.value, ':root .mu-container', 'editor', isDarkThemeId(theme.value))
+}, { immediate: true, deep: true })
 
 watch([theme, mermaidLightTheme, mermaidDarkTheme], () => {
   if (!editor.value) return
@@ -1316,7 +1331,8 @@ const handleExport = async (options: unknown) => {
   // but not tied to that option: printed and exported as chosen.
   const extraCss =
     (await getCssForOptions(cssOptions)) +
-    headingColorsCss(headingColors.value, headingBackgrounds.value, '.markdown-body')
+    headingColorsCss(headingColors.value, headingBackgrounds.value, '.markdown-body') +
+    blockStylesCss(blockStyles.value, ':root .markdown-body', 'export')
   const tocOptions = {
     tocTitle: opts.tocTitle,
     tocIncludeTopHeading: opts.tocIncludeTopHeading

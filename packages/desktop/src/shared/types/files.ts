@@ -144,6 +144,11 @@ export interface PandocExportPayload {
   fonts?: { text: string; heading: string; code: string }
   /** Heading colours per level (index 0 = h1, '#rrggbb' or ''), like the fonts. */
   headingColors?: { colors: string[]; backgrounds: string[] }
+  /**
+   * Heading rule, frames and table position, as the preferences store them
+   * (headingRuleStyle, frameTargets, tableAlign…). Normalised again in main.
+   */
+  blockStyles?: Record<string, unknown>
   /** A user's reference document for this target, replacing the generated one. */
   referenceDoc?: string
 }

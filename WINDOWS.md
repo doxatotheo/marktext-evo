@@ -133,6 +133,30 @@ Le reste des modifications est commun aux deux systèmes.
   d'onglets (pas de classe `is-scrollable` sur `.el-tabs__nav-wrap`).
 - Test : `test/e2e/export-dialog-layout.spec.ts`.
 
+### Traits, cadres et tableaux
+
+- Préférences → Apparence → « Traits, cadres et tableaux » : trait sous les
+  titres (type, épaisseur, couleur de la palette, niveaux H1–H6), style des
+  cadres (citations, encadrés d'alerte, blocs de code) et position des
+  tableaux (gauche, centre, droite). Réglages globaux, jamais écrits dans le
+  fichier. « Selon le thème » (par défaut) ne change rien.
+- Appliqués à l'éditeur, à l'impression, aux exports PDF/HTML et aux exports
+  Word/ODT (modèle de référence généré ; un modèle personnel garde ses
+  propres styles et la position de ses tableaux).
+- Word/ODT : les alertes GitHub deviennent des styles de paragraphe
+  « Alert Note », « Alert Warning »… avec une barre à leur couleur (filtre Lua
+  `alerts.lua`). En ODT, Pandoc centrait tous les tableaux ; ils suivent
+  maintenant le réglage (à gauche par défaut, comme en Word).
+- Le filtre de largeur des colonnes estime 75 caractères par ligne et 4 de
+  marge par cellule (au lieu de 90 et 2) : les en-têtes courts (« Nom »,
+  « Valeur ») ne sont plus coupés en deux.
+- Aucun code propre à un système.
+- Vérifier sous Windows : thème clair et sombre (le cadre des blocs de code
+  doit apparaître malgré les thèmes qui le suppriment), export Word et ODT
+  ouverts dans Word ou LibreOffice.
+- Tests : `test/unit/specs/block-styles.spec.ts`,
+  `test/unit/specs/pandoc-styling.spec.ts`, `test/e2e/block-styles.spec.ts`.
+
 ### Tests préexistants dépendant de l'environnement
 
 - `packages/muya/src/state/__tests__/fancyLists.spec.ts` › « a nested list has

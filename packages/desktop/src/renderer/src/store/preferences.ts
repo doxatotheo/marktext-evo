@@ -44,6 +44,15 @@ export interface PreferencesState {
   headingFontFamily: string
   headingColors: string[]
   headingBackgrounds: string[]
+  headingRuleStyle: 'theme' | 'none' | 'solid' | 'dashed' | 'dotted' | 'double'
+  headingRuleWidth: number
+  headingRuleColor: string
+  headingRuleLevels: number[]
+  frameStyle: 'theme' | 'none' | 'solid' | 'dashed' | 'dotted' | 'double'
+  frameWidth: number
+  frameColor: string
+  frameTargets: Array<'blockquote' | 'alert' | 'code'>
+  tableAlign: 'left' | 'center' | 'right'
   fontSize: number
   lineHeight: number
   codeFontSize: number
@@ -175,6 +184,15 @@ export const usePreferencesStore = defineStore('preferences', {
     headingFontFamily: '',
     headingColors: ['', '', '', '', '', ''],
     headingBackgrounds: ['', '', '', '', '', ''],
+    headingRuleStyle: 'theme',
+    headingRuleWidth: 1,
+    headingRuleColor: '',
+    headingRuleLevels: [1, 2],
+    frameStyle: 'theme',
+    frameWidth: 2,
+    frameColor: '',
+    frameTargets: ['blockquote', 'alert', 'code'],
+    tableAlign: 'left',
     fontSize: 16,
     lineHeight: 1.6,
     codeFontSize: 14,

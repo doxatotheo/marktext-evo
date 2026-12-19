@@ -576,6 +576,40 @@
         "codeFontFamily": "程式碼字型",
         "codeFontFamilyNotes": "適用於行內程式碼和程式碼區塊。"
       },
+      "lines": {
+        "title": "線條、邊框和表格",
+        "headingRule": "標題下方線條",
+        "headingRuleNotes": "套用於編輯器和所有匯出（PDF、HTML、列印、Word、ODT）。「跟隨主題」保留所選主題的外觀。",
+        "frame": "邊框樣式",
+        "frameNotes": "引用、提示區塊和程式碼區塊的線條。未選擇顏色時，每個元素保留自己的顏色。",
+        "tableAlign": "表格位置",
+        "tableAlignNotes": "在編輯器和所有匯出中。",
+        "style": "線條類型",
+        "width": "粗細",
+        "color": "顏色",
+        "colorAuto": "自動（灰色）",
+        "colorOwn": "元素本身的顏色",
+        "levels": "層級",
+        "appliesTo": "套用於",
+        "styles": {
+          "theme": "跟隨主題",
+          "none": "無",
+          "solid": "實線",
+          "dashed": "虛線",
+          "dotted": "點線",
+          "double": "雙線"
+        },
+        "targets": {
+          "blockquote": "引用",
+          "alert": "提示區塊",
+          "code": "程式碼區塊"
+        },
+        "align": {
+          "left": "靠左",
+          "center": "置中",
+          "right": "靠右"
+        }
+      },
       "codeBlock": {
         "title": "程式碼區塊",
         "fontSize": "程式碼區塊字型大小",

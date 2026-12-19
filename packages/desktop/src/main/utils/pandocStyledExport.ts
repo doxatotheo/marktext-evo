@@ -5,7 +5,9 @@ import log from 'electron-log'
 import { isFile } from 'common/filesystem'
 import { listSystemFonts } from '../ipc/fonts'
 import pandoc from './pandoc'
+import type { BlockStyles } from 'common/blockStyles'
 import {
+  ALERTS_LUA,
   COLOR_SPANS_LUA,
   TABLE_WIDTHS_LUA,
   finishStyledExport,
@@ -54,7 +56,8 @@ export const prepareStyledExport = async(
   target: StyledPandocTarget,
   stacks: PandocFontStacks,
   userReference = '',
-  headingColors?: PandocHeadingColors
+  headingColors?: PandocHeadingColors,
+  blockStyles?: BlockStyles
 ): Promise<StyledExportPlan> => {
   const workDir = await mkdtemp(path.join(os.tmpdir(), 'marktext-pandoc-'))
   const extraArgs: string[] = []
@@ -62,7 +65,7 @@ export const prepareStyledExport = async(
 
   try {
     if (supportsTableWidthFilter(parsePandocVersion(await pandoc.versionBanner()))) {
-      const filters = { 'table-widths.lua': TABLE_WIDTHS_LUA, 'colors.lua': COLOR_SPANS_LUA }
+      const filters = { 'table-widths.lua': TABLE_WIDTHS_LUA, 'colors.lua': COLOR_SPANS_LUA, 'alerts.lua': ALERTS_LUA }
       for (const [name, source] of Object.entries(filters)) {
         const filterPath = path.join(workDir, name)
         await writeFile(filterPath, source, 'utf8')
@@ -84,7 +87,8 @@ export const prepareStyledExport = async(
         target,
         await pandoc.readDataFile(`reference.${target}`),
         fonts,
-        headingColors
+        headingColors,
+        blockStyles
       )
       const referencePath = path.join(workDir, `reference.${target}`)
       await writeFile(referencePath, styled)
@@ -101,7 +105,8 @@ export const prepareStyledExport = async(
       try {
         // A user reference keeps pandoc's own table cells: its author chose that look.
         const finished = finishStyledExport(target, await readFile(outputPath), {
-          tableBorders: generatedReference
+          tableBorders: generatedReference,
+          tableAlign: generatedReference ? blockStyles?.tableAlign : undefined
         })
         await writeFile(outputPath, finished)
       } catch (err) {

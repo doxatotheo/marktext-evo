@@ -20,7 +20,7 @@ export const generalGroups: Partial<Record<PreferenceCategoryId, readonly string
   images: ['pandoc']
 }
 export const editorGroups: Partial<Record<PreferenceCategoryId, readonly string[]>> = {
-  appearance: ['typography'],
+  appearance: ['typography', 'lines'],
   editor: ['writing', 'code'],
   files: ['files']
 }

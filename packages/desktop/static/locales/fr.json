@@ -576,6 +576,40 @@
         "codeFontFamily": "Police du code",
         "codeFontFamilyNotes": "S’applique au code en ligne et aux blocs de code."
       },
+      "lines": {
+        "title": "Traits, cadres et tableaux",
+        "headingRule": "Trait sous les titres",
+        "headingRuleNotes": "S'applique à l'éditeur et à tous les exports (PDF, HTML, impression, Word, ODT). « Selon le thème » garde l'apparence du thème choisi.",
+        "frame": "Style des cadres",
+        "frameNotes": "Le trait des citations, des encadrés d'alerte et des blocs de code. Sans couleur choisie, chaque élément garde la sienne.",
+        "tableAlign": "Position des tableaux",
+        "tableAlignNotes": "Dans l'éditeur et dans tous les exports.",
+        "style": "Type de trait",
+        "width": "Épaisseur",
+        "color": "Couleur",
+        "colorAuto": "Automatique (gris)",
+        "colorOwn": "Selon l'élément",
+        "levels": "Niveaux",
+        "appliesTo": "S'applique à",
+        "styles": {
+          "theme": "Selon le thème",
+          "none": "Aucun",
+          "solid": "Plein",
+          "dashed": "Tirets",
+          "dotted": "Pointillés",
+          "double": "Double"
+        },
+        "targets": {
+          "blockquote": "Citations",
+          "alert": "Encadrés d'alerte",
+          "code": "Blocs de code"
+        },
+        "align": {
+          "left": "À gauche",
+          "center": "Centrés",
+          "right": "À droite"
+        }
+      },
       "codeBlock": {
         "title": "Bloc de code",
         "fontSize": "Taille de police des blocs de code",

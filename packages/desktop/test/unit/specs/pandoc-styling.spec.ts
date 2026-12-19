@@ -4,7 +4,9 @@ import os from 'os'
 import path from 'path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { DEFAULT_BLOCK_STYLES, type BlockStyles } from 'common/blockStyles'
 import {
+  ALERTS_LUA,
   COLOR_SPANS_LUA,
   TABLE_WIDTHS_LUA,
   addDocxColorStyles,
@@ -20,6 +22,10 @@ import {
   setDocxHeadingColors,
   setOdtHeadingColors,
   setDocxA4,
+  setDocxBlockStyles,
+  setDocxTableAlign,
+  setOdtBlockStyles,
+  setOdtTableAlign,
   splitFontStack,
   styleDocxStyles,
   styleOdtStyles,
@@ -449,6 +455,119 @@ describe.skipIf(!hasPandoc)('heading colours through the installed pandoc', () =
       const heading2 = /<style:style style:name="Heading_20_2"[^]*?<\/style:style>/.exec(styles)?.[0] ?? ''
       expect(heading2).toContain('fo:color="#e64340"')
       expect(heading2).toContain('fo:background-color="#fde2e2"')
+    }
+  })
+})
+
+const blockStyles = (patch: Partial<{ headingRule: Partial<BlockStyles['headingRule']>, frame: Partial<BlockStyles['frame']>, tableAlign: BlockStyles['tableAlign'] }>): BlockStyles => ({
+  headingRule: { ...DEFAULT_BLOCK_STYLES.headingRule, ...patch.headingRule },
+  frame: { ...DEFAULT_BLOCK_STYLES.frame, ...patch.frame },
+  tableAlign: patch.tableAlign ?? DEFAULT_BLOCK_STYLES.tableAlign
+})
+
+describe('heading rule, frames, alerts and table position', () => {
+  const docxParagraph = (id: string, body = '') =>
+    `<w:styles><w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${id}" />${body}</w:style></w:styles>`
+
+  it('draws a DOCX rule under the chosen heading levels, before the shading as the schema orders it', () => {
+    const rule = blockStyles({ headingRule: { style: 'dashed', width: 2, color: '#3370ff', levels: [2] } })
+    const heading2 = docxStyle(setDocxBlockStyles(docxParagraph('Heading2', '<w:pPr><w:keepNext /><w:shd w:val="clear" w:fill="E1EAFF" /><w:outlineLvl w:val="1" /></w:pPr>'), rule), 'Heading2')
+    expect(heading2).toContain('<w:pPr><w:keepNext /><w:pBdr><w:bottom w:val="dashed" w:sz="12" w:space="1" w:color="3370FF" /></w:pBdr><w:shd ')
+    expect(docxStyle(setDocxBlockStyles(docxParagraph('Heading1'), rule), 'Heading1')).not.toContain('pBdr')
+  })
+
+  it('leaves DOCX headings alone while the rule follows the theme', () => {
+    const styles = docxParagraph('Heading1', '<w:pPr><w:keepNext /></w:pPr>')
+    expect(docxStyle(setDocxBlockStyles(styles, DEFAULT_BLOCK_STYLES), 'Heading1')).toBe(docxStyle(styles, 'Heading1'))
+  })
+
+  it('frames DOCX quotes and code, creating the code style pandoc would otherwise add bare', () => {
+    const frame = blockStyles({ frame: { style: 'dotted', width: 1, color: '', targets: ['blockquote', 'code'] } })
+    const next = setDocxBlockStyles(docxParagraph('BlockText', '<w:pPr><w:ind w:left="480" /></w:pPr>'), frame)
+    expect(docxStyle(next, 'BlockText')).toContain('<w:pBdr><w:left w:val="dotted" w:sz="6" w:space="8" w:color="D0D7DE" /></w:pBdr><w:ind ')
+    const code = docxStyle(next, 'SourceCode')
+    expect(code).toContain('<w:name w:val="Source Code" />')
+    for (const edge of ['top', 'left', 'bottom', 'right']) expect(code).toContain(`<w:${edge} w:val="dotted"`)
+  })
+
+  it('defines one DOCX style per alert kind, barred in its own colour by default', () => {
+    const next = setDocxBlockStyles('<w:styles></w:styles>', DEFAULT_BLOCK_STYLES)
+    expect(docxStyle(next, 'AlertNote')).toContain('<w:left w:val="single" w:sz="18" w:space="8" w:color="0969DA" />')
+    expect(docxStyle(next, 'AlertCaution')).toContain('w:color="D1242F"')
+    // A frame that targets alerts restyles them; "none" removes the bar.
+    const dashed = setDocxBlockStyles('<w:styles></w:styles>', blockStyles({ frame: { style: 'dashed', width: 2, color: '#7b61ff' } }))
+    expect(docxStyle(dashed, 'AlertTip')).toContain('<w:left w:val="dashed" w:sz="12" w:space="8" w:color="7B61FF" />')
+    const none = setDocxBlockStyles('<w:styles></w:styles>', blockStyles({ frame: { style: 'none' } }))
+    expect(docxStyle(none, 'AlertTip')).not.toContain('pBdr')
+  })
+
+  it('draws the ODT heading rule, quote bar and code frame', () => {
+    const styles = blockStyles({
+      headingRule: { style: 'solid', width: 1, color: '', levels: [1] },
+      frame: { style: 'double', width: 1, color: '#e64340', targets: ['blockquote', 'code'] }
+    })
+    const odt = ODT_STYLES.replace('</office:styles>',
+      '<style:style style:name="Quotations" style:family="paragraph"><style:paragraph-properties fo:margin-left="0.4in" /></style:style></office:styles>')
+    const next = setOdtBlockStyles(odt, styles)
+    expect(next).toMatch(/style:name="Heading_20_1"[^]*?fo:border-bottom="0.75pt solid #d0d7de" fo:padding-bottom="0.1cm"/)
+    expect(next).not.toMatch(/style:name="Heading_20_2"[^]*?fo:border-bottom[^]*?<\/style:style>/)
+    expect(next).toContain('<style:paragraph-properties fo:margin-left="0.4in" fo:border-left="2.25pt double #e64340" fo:padding-left="0.3cm" />')
+    expect(next).toMatch(/style:name="Preformatted_20_Text"[^]*?fo:border="2.25pt double #e64340" fo:padding="0.15cm"/)
+    expect(next).toMatch(/style:name="Alert_20_Warning"[^]*?fo:border-left="2.25pt solid #9a6700"/)
+  })
+
+  it('places DOCX tables through their properties, and ODT tables through their automatic style', () => {
+    const table = '<w:tblPr><w:tblStyle w:val="Table" /><w:tblW w:type="auto" w:w="0" /><w:tblLook w:val="0020" /></w:tblPr>'
+    expect(setDocxTableAlign(table, 'center')).toBe(
+      '<w:tblPr><w:tblStyle w:val="Table" /><w:tblW w:type="auto" w:w="0" /><w:jc w:val="center" /><w:tblLook w:val="0020" /></w:tblPr>'
+    )
+    expect(setDocxTableAlign(table, 'left')).toBe(table)
+    const content = '<style:style style:name="Table1" style:family="table">\n  <style:table-properties table:align="center" />\n</style:style>'
+    expect(setOdtTableAlign(content, 'right')).toContain('<style:table-properties table:align="right" />')
+  })
+})
+
+describe.skipIf(!hasPandoc)('heading rule, frames, alerts and table position through the installed pandoc', () => {
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mt-pandoc-blocks-'))
+  afterAll(() => fs.rmSync(workDir, { recursive: true, force: true }))
+  const styles = blockStyles({
+    headingRule: { style: 'dashed', width: 2, color: '#3370ff', levels: [1] },
+    frame: { style: 'dotted', width: 2, color: '', targets: ['blockquote', 'alert', 'code'] },
+    tableAlign: 'center'
+  })
+  const markdown = '# Titre\n\n> Citation\n\n> [!WARNING]\n> Attention\n\n```\nx = 1\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n'
+
+  it.each(['docx', 'odt'] as const)('styles a %s from end to end', (target) => {
+    const referencePath = path.join(workDir, `reference.${target}`)
+    const filterPath = path.join(workDir, 'alerts.lua')
+    const outputPath = path.join(workDir, `out.${target}`)
+    fs.writeFileSync(filterPath, ALERTS_LUA)
+    fs.writeFileSync(referencePath, styleReferenceDocument(
+      target,
+      execFileSync('pandoc', ['--print-default-data-file', `reference.${target}`]),
+      { text: '', heading: '', code: '' },
+      undefined,
+      styles
+    ))
+    execFileSync('pandoc', ['-f', 'gfm+alerts', '-t', target, `--reference-doc=${referencePath}`, `--lua-filter=${filterPath}`, '-o', outputPath], { input: markdown })
+    const entries = unzipSync(finishStyledExport(target, fs.readFileSync(outputPath), { tableBorders: true, tableAlign: 'center' }))
+    if (target === 'docx') {
+      const document = strFromU8(entries['word/document.xml'])
+      const xml = strFromU8(entries['word/styles.xml'])
+      expect(document).toContain('<w:pStyle w:val="AlertWarning" />')
+      expect(document).toContain('<w:jc w:val="center" />')
+      expect(docxStyle(xml, 'Heading1')).toContain('<w:bottom w:val="dashed" w:sz="12" w:space="1" w:color="3370FF" />')
+      expect(docxStyle(xml, 'BlockText')).toContain('<w:left w:val="dotted"')
+      expect(docxStyle(xml, 'SourceCode')).toContain('<w:top w:val="dotted"')
+      expect(docxStyle(xml, 'AlertWarning')).toContain('<w:left w:val="dotted" w:sz="12" w:space="8" w:color="9A6700" />')
+    } else {
+      const content = strFromU8(entries['content.xml'])
+      const xml = strFromU8(entries['styles.xml'])
+      expect(content).toContain('text:style-name="Alert_20_Warning"')
+      expect(content).toMatch(/style:family="table">\s*<style:table-properties table:align="center"/)
+      expect(xml).toMatch(/style:name="Heading_20_1"[^]*?fo:border-bottom="1.5pt dashed #3370ff"/)
+      expect(xml).toMatch(/style:name="Quotations"[^]*?fo:border-left="1.5pt dotted #d0d7de"/)
+      expect(xml).toMatch(/style:name="Alert_20_Warning"[^]*?fo:border-left="1.5pt dotted #9a6700"/)
     }
   })
 })

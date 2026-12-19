@@ -13,6 +13,7 @@ import {
 } from 'electron'
 import log from 'electron-log'
 import { isDirectory, isFile } from 'common/filesystem'
+import { normalizeBlockStyles } from 'common/blockStyles'
 import {
   MARKDOWN_EXTENSIONS,
   isDangerousExecutableFile,
@@ -205,6 +206,7 @@ const handlePandocExport = async(e: IpcMainEvent, payload: PandocExportPayload):
     fancyLists,
     fonts,
     headingColors,
+    blockStyles,
     referenceDoc
   } = payload
   const markdown = repairWrappedHeadings(documentMarkdown)
@@ -246,7 +248,8 @@ const handlePandocExport = async(e: IpcMainEvent, payload: PandocExportPayload):
         format.target,
         fonts ?? { text: '', heading: '', code: '' },
         referenceDoc ?? '',
-        headingColors
+        headingColors,
+        normalizeBlockStyles(blockStyles ?? {})
       )
       : null
     let warnings: string

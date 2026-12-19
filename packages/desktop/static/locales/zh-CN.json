@@ -576,6 +576,40 @@
         "codeFontFamily": "代码字体",
         "codeFontFamilyNotes": "适用于行内代码和代码块。"
       },
+      "lines": {
+        "title": "线条、边框和表格",
+        "headingRule": "标题下划线",
+        "headingRuleNotes": "应用于编辑器和所有导出（PDF、HTML、打印、Word、ODT）。“跟随主题”保留所选主题的外观。",
+        "frame": "边框样式",
+        "frameNotes": "引用、提示块和代码块的线条。未选择颜色时，每个元素保留自己的颜色。",
+        "tableAlign": "表格位置",
+        "tableAlignNotes": "在编辑器和所有导出中。",
+        "style": "线条类型",
+        "width": "粗细",
+        "color": "颜色",
+        "colorAuto": "自动（灰色）",
+        "colorOwn": "元素自身的颜色",
+        "levels": "级别",
+        "appliesTo": "应用于",
+        "styles": {
+          "theme": "跟随主题",
+          "none": "无",
+          "solid": "实线",
+          "dashed": "虚线",
+          "dotted": "点线",
+          "double": "双线"
+        },
+        "targets": {
+          "blockquote": "引用",
+          "alert": "提示块",
+          "code": "代码块"
+        },
+        "align": {
+          "left": "靠左",
+          "center": "居中",
+          "right": "靠右"
+        }
+      },
       "codeBlock": {
         "title": "代码块",
         "fontSize": "代码块字体大小",

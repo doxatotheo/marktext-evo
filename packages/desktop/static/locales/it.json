@@ -576,6 +576,40 @@
         "codeFontFamily": "Famiglia di caratteri per rappresentare codice",
         "codeFontFamilyNotes": "Si applica sia al codice in linea che a blocchi di codice."
       },
+      "lines": {
+        "title": "Linee, cornici e tabelle",
+        "headingRule": "Linea sotto i titoli",
+        "headingRuleNotes": "Si applica all'editor e a tutte le esportazioni (PDF, HTML, stampa, Word, ODT). «Come il tema» mantiene l'aspetto del tema scelto.",
+        "frame": "Stile delle cornici",
+        "frameNotes": "La linea di citazioni, avvisi e blocchi di codice. Senza un colore scelto, ogni elemento mantiene il proprio.",
+        "tableAlign": "Posizione delle tabelle",
+        "tableAlignNotes": "Nell'editor e in tutte le esportazioni.",
+        "style": "Tipo di linea",
+        "width": "Spessore",
+        "color": "Colore",
+        "colorAuto": "Automatico (grigio)",
+        "colorOwn": "Colore proprio dell'elemento",
+        "levels": "Livelli",
+        "appliesTo": "Si applica a",
+        "styles": {
+          "theme": "Come il tema",
+          "none": "Nessuna",
+          "solid": "Continua",
+          "dashed": "Tratteggiata",
+          "dotted": "Punteggiata",
+          "double": "Doppia"
+        },
+        "targets": {
+          "blockquote": "Citazioni",
+          "alert": "Avvisi",
+          "code": "Blocchi di codice"
+        },
+        "align": {
+          "left": "A sinistra",
+          "center": "Centrate",
+          "right": "A destra"
+        }
+      },
       "codeBlock": {
         "title": "Blocco di codice",
         "fontSize": "Dimensione caratteri dei blocchi di codice",

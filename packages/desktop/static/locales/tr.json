@@ -576,6 +576,40 @@
         "codeFontFamily": "Kod yazı tipi",
         "codeFontFamilyNotes": "Satır içi kod ve kod blokları için geçerlidir."
       },
+      "lines": {
+        "title": "Çizgiler, çerçeveler ve tablolar",
+        "headingRule": "Başlıkların altındaki çizgi",
+        "headingRuleNotes": "Düzenleyiciye ve tüm dışa aktarmalara (PDF, HTML, yazdırma, Word, ODT) uygulanır. “Temaya göre” seçilen temanın görünümünü korur.",
+        "frame": "Çerçeve stili",
+        "frameNotes": "Alıntıların, uyarıların ve kod bloklarının çizgisi. Renk seçilmezse her öğe kendi rengini korur.",
+        "tableAlign": "Tabloların konumu",
+        "tableAlignNotes": "Düzenleyicide ve tüm dışa aktarmalarda.",
+        "style": "Çizgi türü",
+        "width": "Kalınlık",
+        "color": "Renk",
+        "colorAuto": "Otomatik (gri)",
+        "colorOwn": "Öğenin kendi rengi",
+        "levels": "Düzeyler",
+        "appliesTo": "Uygulandığı öğeler",
+        "styles": {
+          "theme": "Temaya göre",
+          "none": "Yok",
+          "solid": "Düz",
+          "dashed": "Kesik",
+          "dotted": "Noktalı",
+          "double": "Çift"
+        },
+        "targets": {
+          "blockquote": "Alıntılar",
+          "alert": "Uyarılar",
+          "code": "Kod blokları"
+        },
+        "align": {
+          "left": "Solda",
+          "center": "Ortada",
+          "right": "Sağda"
+        }
+      },
       "codeBlock": {
         "title": "Kod Bloğu",
         "fontSize": "Kod bloğu yazı tipi boyutu",

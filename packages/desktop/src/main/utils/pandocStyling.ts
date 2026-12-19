@@ -1,5 +1,7 @@
 // Word and OpenDocument exports through pandoc look like the editor: the text,
-// heading and code fonts and the heading colours chosen in Preferences, A4 pages, bordered tables and
+// heading and code fonts, the heading colours, the rule under headings, the
+// frames of quotes, alerts and code and the table position chosen in
+// Preferences, A4 pages, bordered tables and
 // column widths that follow their content. Pandoc's own defaults give Letter
 // pages, theme fonts, borderless tables and evenly split columns.
 //
@@ -11,6 +13,16 @@
 // can reach them.
 
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
+import {
+  AUTO_LINE_COLOR,
+  DEFAULT_BLOCK_STYLES,
+  drawnWidth,
+  isDrawn,
+  type BlockStyles,
+  type FrameTarget,
+  type LineSettings,
+  type TableAlign
+} from 'common/blockStyles'
 
 export type StyledPandocTarget = 'docx' | 'odt'
 
@@ -369,11 +381,25 @@ const setOdtProperty = (
   return block.replace(/<\/style:style>$/, `${created}</style:style>`)
 }
 
+/** Adds the Heading_20_N styles a reference document lacks, empty and based on "Heading". */
+const ensureOdtHeadingStyles = (styles: string, levels: number[]): string =>
+  appendOdtStyles(
+    styles,
+    levels
+      .filter((level) => !styles.includes(`style:name="Heading_20_${level}"`))
+      .map((level) =>
+        `<style:style style:name="Heading_20_${level}" style:display-name="Heading ${level}" ` +
+        'style:family="paragraph" style:parent-style-name="Heading" style:next-style-name="Text_20_body" ' +
+        `style:default-outline-level="${level}" style:class="text"></style:style>`
+      )
+      .join('')
+  )
+
 /** Colours the paragraph styles Heading_20_1–6: the text, and a background band with a little padding. */
 export const setOdtHeadingColors = (styles: string, headings: PandocHeadingColors | undefined): string => {
   const levels = headingColorLevels(headings)
   if (levels.length === 0) return styles
-  let next = styles.replace(ODT_STYLE_BLOCK, (style) => {
+  return ensureOdtHeadingStyles(styles, levels.map(({ level }) => level)).replace(ODT_STYLE_BLOCK, (style) => {
     const id = /style:name="Heading_20_([1-6])"/.exec(style)?.[1]
     const entry = id ? levels.find(({ level }) => level === Number(id)) : undefined
     if (!entry) return style
@@ -385,40 +411,234 @@ export const setOdtHeadingColors = (styles: string, headings: PandocHeadingColor
     if (entry.color) block = setOdtProperty(block, 'style:text-properties', 'fo:color', `#${entry.color.toLowerCase()}`)
     return block
   })
-  // A reference document without a level's style gets one, based on "Heading".
-  const missing = levels.filter(({ level }) => !next.includes(`style:name="Heading_20_${level}"`))
-  if (missing.length > 0) {
-    const definitions = missing.map(({ level, color, background }) => {
-      const paragraph = background
-        ? `<style:paragraph-properties fo:background-color="#${background.toLowerCase()}" fo:padding="0.1cm" />`
-        : ''
-      const text = color ? `<style:text-properties fo:color="#${color.toLowerCase()}" />` : ''
-      return (
-        `<style:style style:name="Heading_20_${level}" style:display-name="Heading ${level}" ` +
-        'style:family="paragraph" style:parent-style-name="Heading" style:next-style-name="Text_20_body" ' +
-        `style:default-outline-level="${level}" style:class="text">${paragraph}${text}</style:style>`
-      )
-    }).join('')
-    next = next.includes('</office:styles>')
-      ? next.replace('</office:styles>', `${definitions}</office:styles>`)
-      : next.replace('</office:document-styles>', `<office:styles>${definitions}</office:styles></office:document-styles>`)
+}
+
+const appendOdtStyles = (styles: string, definitions: string): string => {
+  if (!definitions) return styles
+  return styles.includes('</office:styles>')
+    ? styles.replace('</office:styles>', `${definitions}</office:styles>`)
+    : styles.replace('</office:document-styles>', `<office:styles>${definitions}</office:styles></office:document-styles>`)
+}
+
+// ---------------------------------------------------------------------------
+// Heading rule, frames, alerts and table position
+// ---------------------------------------------------------------------------
+
+/** GitHub's alert colours, as the editor and the PDF export show them. */
+export const ALERT_KINDS = [
+  { kind: 'Note', color: '0969DA' },
+  { kind: 'Tip', color: '1A7F37' },
+  { kind: 'Important', color: '8250DF' },
+  { kind: 'Warning', color: '9A6700' },
+  { kind: 'Caution', color: 'D1242F' }
+] as const
+
+/** Hex digits of a rule: the chosen palette colour, else `fallback`. */
+const lineHex = (line: LineSettings, fallback: string): string => hexDigits(line.color) || fallback
+const AUTO_HEX = AUTO_LINE_COLOR.slice(1).toUpperCase()
+
+const DOCX_BORDER_VAL = { solid: 'single', dashed: 'dashed', dotted: 'dotted', double: 'double' } as const
+
+/** One `<w:pBdr>` edge; widths are CSS pixels, Word counts eighths of a point (1px = 0.75pt). */
+const docxEdge = (edge: string, line: LineSettings, hex: string, space: number): string => {
+  if (!isDrawn(line.style)) return ''
+  const size = Math.round(drawnWidth(line) * 6)
+  return `<w:${edge} w:val="${DOCX_BORDER_VAL[line.style]}" w:sz="${size}" w:space="${space}" w:color="${hex}" />`
+}
+
+const DOCX_EDGE_ORDER = ['top', 'left', 'bottom', 'right', 'between', 'bar']
+const DOCX_AFTER_PARAGRAPH_BORDERS = ['shd', ...DOCX_AFTER_PARAGRAPH_SHADING]
+
+/** Replaces the paragraph borders of a DOCX style (an empty `edges` removes them). */
+const setDocxStyleBorders = (style: string, edges: string): string => {
+  const ordered = edges
+    ? `<w:pBdr>${DOCX_EDGE_ORDER.map((edge) => new RegExp(`<w:${edge}\\b[^>]*/>`).exec(edges)?.[0] ?? '').join('')}</w:pBdr>`
+    : ''
+  if (/<w:pPr>[\s\S]*?<\/w:pPr>/.test(style)) {
+    return style.replace(/<w:pPr>([\s\S]*?)<\/w:pPr>/, (_match, body: string) => {
+      const rest = body.replace(/<w:pBdr>[\s\S]*?<\/w:pBdr>|<w:pBdr\s*\/>/g, '')
+      return `<w:pPr>${ordered ? insertOrdered(rest, ordered, DOCX_AFTER_PARAGRAPH_BORDERS) : rest}</w:pPr>`
+    })
   }
+  if (!ordered) return style
+  const anchor = style.search(/<w:rPr\b|<\/w:style>/)
+  return `${style.slice(0, anchor)}<w:pPr>${ordered}</w:pPr>${style.slice(anchor)}`
+}
+
+const docxParagraphStyle = (id: string, name: string, basedOn: string, body: string): string =>
+  `<w:style w:type="paragraph" w:customStyle="1" w:styleId="${id}"><w:name w:val="${name}" />` +
+  `<w:basedOn w:val="${basedOn}" /><w:qFormat />${body}</w:style>`
+
+const appendDocxStyles = (styles: string, definitions: string): string =>
+  definitions ? styles.replace('</w:styles>', `${definitions}</w:styles>`) : styles
+
+/** The border of an alert: the frame setting when it targets alerts, else a 3px bar in the alert's colour. */
+const alertLine = (blocks: BlockStyles): LineSettings | null => {
+  const { frame } = blocks
+  if (!frame.targets.includes('alert') || frame.style === 'theme') return { style: 'solid', width: 3, color: '' }
+  return isDrawn(frame.style) ? frame : null
+}
+
+/**
+ * The DOCX paragraph styles: a rule under the chosen heading levels, the frame
+ * of quotes ("Block Text") and code ("Source Code"), and one style per alert
+ * kind ("Alert Note"…), which `ALERTS_LUA` assigns.
+ */
+export const setDocxBlockStyles = (styles: string, blocks: BlockStyles): string => {
+  const { headingRule: rule, frame } = blocks
+  const framed = (target: FrameTarget): boolean => frame.style !== 'theme' && frame.targets.includes(target)
+  let next = styles.replace(DOCX_STYLE_BLOCK, (style) => {
+    if (!/w:type="paragraph"/.test(style)) return style
+    const heading = /w:styleId="Heading([1-6])"/.exec(style)?.[1]
+    if (heading && rule.style !== 'theme') {
+      const drawn = rule.levels.includes(Number(heading))
+      return setDocxStyleBorders(style, drawn ? docxEdge('bottom', rule, lineHex(rule, AUTO_HEX), 1) : '')
+    }
+    if (/w:styleId="BlockText"/.test(style) && framed('blockquote')) {
+      return setDocxStyleBorders(style, docxEdge('left', frame, lineHex(frame, AUTO_HEX), 8))
+    }
+    if (/w:styleId="SourceCode"/.test(style) && framed('code')) {
+      const hex = lineHex(frame, AUTO_HEX)
+      return setDocxStyleBorders(style, ['top', 'left', 'bottom', 'right'].map((edge) => docxEdge(edge, frame, hex, 4)).join(''))
+    }
+    return style
+  })
+  // pandoc only adds its own "Source Code" style when the reference has none.
+  const missing: string[] = []
+  if (framed('code') && !next.includes('w:styleId="SourceCode"')) {
+    const hex = lineHex(frame, AUTO_HEX)
+    const edges = ['top', 'left', 'bottom', 'right'].map((edge) => docxEdge(edge, frame, hex, 4)).join('')
+    missing.push(docxParagraphStyle('SourceCode', 'Source Code', 'Normal',
+      `<w:link w:val="VerbatimChar" /><w:pPr><w:wordWrap w:val="off" />${edges ? `<w:pBdr>${edges}</w:pBdr>` : ''}</w:pPr>`))
+  }
+  const alert = alertLine(blocks)
+  for (const { kind, color } of ALERT_KINDS) {
+    if (next.includes(`w:styleId="Alert${kind}"`)) continue
+    const bar = alert ? `<w:pBdr>${docxEdge('left', alert, lineHex(alert, color), 8)}</w:pBdr>` : ''
+    missing.push(docxParagraphStyle(`Alert${kind}`, `Alert ${kind}`, 'BodyText',
+      `<w:pPr>${bar}<w:ind w:left="240" /></w:pPr>`))
+  }
+  next = appendDocxStyles(next, missing.join(''))
   return next
 }
+
+const ODT_BORDER = (line: LineSettings, hex: string): string =>
+  `${(drawnWidth(line) * 0.75).toFixed(2).replace(/\.?0+$/, '')}pt ${line.style} #${hex.toLowerCase()}`
+
+
+/** Removes the border and padding attributes a paragraph style may carry. */
+const clearOdtBorders = (block: string): string =>
+  block.replace(/<style:paragraph-properties\b[^>]*?\/?>/, (tag) =>
+    tag.replace(/\s(?:fo:border(?:-(?:top|bottom|left|right))?|fo:padding(?:-(?:top|bottom|left|right))?)="[^"]*"/g, '')
+  )
+
+/** The ODT counterpart of `setDocxBlockStyles` ("Quotations", "Preformatted Text", "Alert Note"…). */
+export const setOdtBlockStyles = (styles: string, blocks: BlockStyles): string => {
+  const { headingRule: rule, frame } = blocks
+  const framed = (target: FrameTarget): boolean => frame.style !== 'theme' && frame.targets.includes(target)
+  let next = rule.style !== 'theme' ? ensureOdtHeadingStyles(styles, [1, 2, 3, 4, 5, 6]) : styles
+  next = next.replace(ODT_STYLE_BLOCK, (style) => {
+    const heading = /style:name="Heading_20_([1-6])"/.exec(style)?.[1]
+    if (heading && rule.style !== 'theme') {
+      let block = clearOdtBorders(style)
+      if (isDrawn(rule.style) && rule.levels.includes(Number(heading))) {
+        block = setOdtProperty(block, 'style:paragraph-properties', 'fo:border-bottom', ODT_BORDER(rule, lineHex(rule, AUTO_HEX)))
+        block = setOdtProperty(block, 'style:paragraph-properties', 'fo:padding-bottom', '0.1cm')
+      }
+      return block
+    }
+    if (/style:name="Quotations"/.test(style) && framed('blockquote')) {
+      let block = clearOdtBorders(style)
+      if (isDrawn(frame.style)) {
+        block = setOdtProperty(block, 'style:paragraph-properties', 'fo:border-left', ODT_BORDER(frame, lineHex(frame, AUTO_HEX)))
+        block = setOdtProperty(block, 'style:paragraph-properties', 'fo:padding-left', '0.3cm')
+      }
+      return block
+    }
+    if (/style:name="Preformatted_20_Text"/.test(style) && framed('code')) {
+      let block = clearOdtBorders(style)
+      if (isDrawn(frame.style)) {
+        block = setOdtProperty(block, 'style:paragraph-properties', 'fo:border', ODT_BORDER(frame, lineHex(frame, AUTO_HEX)))
+        block = setOdtProperty(block, 'style:paragraph-properties', 'fo:padding', '0.15cm')
+      }
+      return block
+    }
+    return style
+  })
+  const alert = alertLine(blocks)
+  const definitions = ALERT_KINDS
+    .filter(({ kind }) => !next.includes(`style:name="Alert_20_${kind}"`))
+    .map(({ kind, color }) => {
+      const bar = alert ? ` fo:border-left="${ODT_BORDER(alert, lineHex(alert, color))}" fo:padding-left="0.3cm"` : ''
+      return (
+        `<style:style style:name="Alert_20_${kind}" style:display-name="Alert ${kind}" style:family="paragraph" ` +
+        'style:parent-style-name="Text_20_body" style:class="text">' +
+        `<style:paragraph-properties fo:margin-left="0.4cm"${bar} /></style:style>`
+      )
+    })
+    .join('')
+  return appendOdtStyles(next, definitions)
+}
+
+/** Places every table of a written DOCX (its `<w:tblPr>`, where pandoc writes no `<w:jc>`). */
+export const setDocxTableAlign = (document: string, align: TableAlign): string =>
+  document.replace(/<w:tblPr>([\s\S]*?)<\/w:tblPr>/g, (_match, body: string) => {
+    const rest = body.replace(/<w:jc\b[^>]*\/>/g, '')
+    if (align === 'left') return `<w:tblPr>${rest}</w:tblPr>`
+    // The schema orders jc after tblW and before the spacing, indent, borders and look.
+    const jc = `<w:jc w:val="${align}" />`
+    return `<w:tblPr>${insertOrdered(rest, jc, ['tblCellSpacing', 'tblInd', 'tblBorders', 'shd', 'tblLayout', 'tblCellMar', 'tblLook', 'tblCaption', 'tblDescription'])}</w:tblPr>`
+  })
+
+/** Places every table of a written ODT; pandoc centres them all. */
+export const setOdtTableAlign = (content: string, align: TableAlign): string =>
+  content.replace(
+    /(<style:style\b[^>]*style:family="table"[^>]*>\s*<style:table-properties\b[^>]*?)\stable:align="[^"]*"/g,
+    `$1 table:align="${align}"`
+  )
+
+export const ALERTS_LUA = `-- Generated by MarkText: GitHub alerts become the paragraph styles "Alert Note"...
+local KINDS = { note = 'Note', tip = 'Tip', important = 'Important', warning = 'Warning', caution = 'Caution' }
+
+function Div(el)
+  if el.attributes['custom-style'] then return nil end
+  local kind
+  for _, class in ipairs(el.classes) do
+    if KINDS[class] then kind = KINDS[class] end
+  end
+  if not kind then return nil end
+  local blocks = pandoc.List()
+  for _, block in ipairs(el.content) do
+    if block.t == 'Div' and block.classes:includes('title') then
+      for _, inner in ipairs(block.content) do
+        if inner.t == 'Para' or inner.t == 'Plain' then
+          blocks:insert(pandoc.Para({ pandoc.Strong(inner.content) }))
+        else
+          blocks:insert(inner)
+        end
+      end
+    else
+      blocks:insert(block)
+    end
+  end
+  return pandoc.Div(blocks, pandoc.Attr('', {}, { { 'custom-style', 'Alert ' .. kind } }))
+end
+`
 
 export const styleReferenceDocument = (
   target: StyledPandocTarget,
   reference: Uint8Array,
   fonts: PandocFonts,
-  headings?: PandocHeadingColors
+  headings?: PandocHeadingColors,
+  blocks: BlockStyles = DEFAULT_BLOCK_STYLES
 ): Uint8Array =>
   target === 'docx'
     ? rewriteZipEntries(reference, {
-      'word/styles.xml': (xml) => setDocxHeadingColors(styleDocxStyles(xml, fonts), headings),
+      'word/styles.xml': (xml) => setDocxBlockStyles(setDocxHeadingColors(styleDocxStyles(xml, fonts), headings), blocks),
       'word/document.xml': setDocxA4
     })
     : rewriteZipEntries(reference, {
-      'styles.xml': (xml) => setOdtHeadingColors(styleOdtStyles(xml, fonts), headings)
+      'styles.xml': (xml) => setOdtBlockStyles(setOdtHeadingColors(styleOdtStyles(xml, fonts), headings), blocks)
     })
 
 export const finishOdtExport = (odt: Uint8Array): Uint8Array =>
@@ -454,8 +674,10 @@ export const supportsTableWidthFilter = (version: number[] | null): boolean =>
  * Pandoc otherwise splits GFM tables into equal columns.
  */
 export const TABLE_WIDTHS_LUA = `-- Generated by MarkText: table column widths from their content.
-local LINE = 90
-local PAD = 2
+-- About 75 average characters fill an A4 line of body text, and each cell adds
+-- its margins: with 90 and 2, short headers ("Nom", "Valeur") broke mid-word.
+local LINE = 75
+local PAD = 4
 local function len(s) return utf8.len(s) or #s end
 function Table(tbl)
   local n = #tbl.colspecs
@@ -666,18 +888,29 @@ export const addOdtColorStyles = (styles: string, content: string): string => {
 }
 
 /**
- * The pass over a written DOCX/ODT: colour styles always, and for an ODT built
- * on the generated reference document, framed table cells.
+ * The pass over a written DOCX/ODT: colour styles always and, for a document
+ * built on the generated reference, framed ODT table cells and the table
+ * position chosen in Preferences (`tableAlign`).
  */
 export const finishStyledExport = (
   target: StyledPandocTarget,
   archive: Uint8Array,
-  options: { tableBorders: boolean }
+  options: { tableBorders: boolean, tableAlign?: TableAlign }
 ): Uint8Array => {
-  if (target === 'docx') return rewriteZipEntries(archive, { 'word/styles.xml': addDocxColorStyles })
+  const { tableAlign } = options
+  if (target === 'docx') {
+    return rewriteZipEntries(archive, {
+      'word/styles.xml': addDocxColorStyles,
+      ...(tableAlign ? { 'word/document.xml': (xml: string) => setDocxTableAlign(xml, tableAlign) } : {})
+    })
+  }
   const content = strFromU8(unzipSync(archive, { filter: (file) => file.name === 'content.xml' })['content.xml'] ?? new Uint8Array())
+  const finishContent = (xml: string): string => {
+    const framed = options.tableBorders ? addOdtTableBorders(xml) : xml
+    return tableAlign ? setOdtTableAlign(framed, tableAlign) : framed
+  }
   return rewriteZipEntries(archive, {
     'styles.xml': (xml) => addOdtColorStyles(xml, content),
-    ...(options.tableBorders ? { 'content.xml': addOdtTableBorders } : {})
+    ...(options.tableBorders || tableAlign ? { 'content.xml': finishContent } : {})
   })
 }
