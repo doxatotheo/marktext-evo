@@ -12,6 +12,11 @@ Validés sous Windows 11 :
 - **pnpm 10.33.4** (version fixée par `packageManager` dans `package.json`) :
   `winget install --id pnpm.pnpm --exact --version 10.33.4`.
   Puis ouvrir un nouveau terminal (winget modifie le PATH).
+- **Pandoc 3.14** (même version que sous Linux) :
+  `winget install --id JohnMacFarlane.Pandoc --exact --version 3.14`
+  (installation par utilisateur, sans droits administrateur ; rouvrir le
+  terminal). Sans Pandoc, les tests Word/ODT ne sont pas en échec mais
+  **ignorés** (« skipped ») : vérifier qu'aucun test n'est ignoré.
 - **node-gyp** : outil qui compile les modules natifs de Node.js. Installé
   avec `pnpm setup` (crée `PNPM_HOME` et l'ajoute au PATH ; rouvrir le
   terminal) puis `pnpm add -g node-gyp`.
@@ -154,6 +159,19 @@ Le reste des modifications est commun aux deux systèmes.
 - Vérifier sous Windows : thème clair et sombre (le cadre des blocs de code
   doit apparaître malgré les thèmes qui le suppriment), export Word et ODT
   ouverts dans Word ou LibreOffice.
+- Les encadrés d'alerte ne sont reconnus que si Préférences → Markdown →
+  « Activer les alertes GitHub » est coché (désactivé par défaut) ; sinon
+  « [!NOTE] » reste du texte, dans l'éditeur comme à l'export.
+- Vérifié sous Windows 11 en français (19/12/2026, Pandoc 3.14) avec tirets
+  bleus sous H1 et H2, cadres en pointillés et tableaux centrés : éditeur
+  (thèmes light, dark et one-dark), export PDF, exports Word et ODT ouverts
+  dans LibreOffice 26.2 — tout est conforme. Réserve : dans les thèmes
+  sombres, le cadre des blocs de code est présent (pointillés de 2 px) mais
+  peu contrasté, car « Selon l'élément » reprend la bordure du thème,
+  presque transparente (`rgba(255,255,255,0.1)` en dark) : contraste
+  d'environ 1,2 à 1,4 avec le fond du bloc, à peine visible en one-dark.
+  Word lui-même n'a pas pu être piloté automatiquement (il demande d'abord
+  s'il doit devenir le programme par défaut).
 - Tests : `test/unit/specs/block-styles.spec.ts`,
   `test/unit/specs/pandoc-styling.spec.ts`, `test/e2e/block-styles.spec.ts`.
 
