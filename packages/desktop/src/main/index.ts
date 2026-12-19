@@ -91,7 +91,9 @@ registerSandboxIpcHandlers({
   }
 })
 
-electronApp.setAppUserModelId('com.electron.marktext')
+// The appId of electron-builder.yml: Windows groups the taskbar buttons and the
+// installer's shortcuts by it, apart from MarkText's.
+electronApp.setAppUserModelId('com.marktext-evo.app')
 
 app.on('browser-window-created', (_, window) => {
   optimizer.watchWindowShortcuts(window)

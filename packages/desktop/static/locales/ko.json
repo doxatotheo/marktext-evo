@@ -1122,5 +1122,13 @@
     "viewImage": "이미지 보기",
     "copyLink": "링크 주소 복사",
     "resumed": "편집 모드가 켜졌습니다. 자동 저장이 재개되었습니다."
+  },
+  "dataImport": {
+    "title": "MarkText 설정 가져오기",
+    "message": "MarkText 설정을 가져올까요?",
+    "detail": "이제 Marktext_Evo는 자체 폴더에 데이터를 저장합니다:\n{to}\n\nMarkText 폴더에서 환경설정, 단축키, 최근 문서, 이미지 설정, 사용자 사전을 복사할 수 있습니다:\n{from}\n\nMarkText 폴더는 변경되지 않습니다. 가져온 후 Marktext_Evo가 다시 시작됩니다.",
+    "import": "가져오고 다시 시작",
+    "skip": "새로 시작",
+    "failed": "설정을 가져오지 못했습니다: {error}"
   }
 }

@@ -215,9 +215,12 @@ Le reste des modifications est commun aux deux systèmes.
   test `test/unit/specs/windows-file-association.spec.ts` adapté. À vérifier
   avec `pnpm run build:win` : installation, raccourcis « Marktext_Evo »,
   double-clic sur un `.md` dans l'Explorateur, « Ouvrir avec ».
-- Données utilisateur de l'application installée : `%APPDATA%\Marktext_Evo`
-  (Linux : `~/.config/Marktext_Evo`), distinctes de celles des lancements
-  depuis les sources.
+- Données utilisateur : `%APPDATA%\Marktext_Evo` (Linux :
+  `~/.config/Marktext_Evo`, macOS : `~/Library/Application Support/Marktext_Evo`),
+  pour l'application installée comme pour les lancements depuis les sources
+  (`pnpm dev`), sauf `--user-data-dir`. Choisi dans `src/main/app/paths.ts`
+  (constante `USER_DATA_DIR_NAME` de `src/main/app/userDataDir.ts`) avant le
+  verrou d'instance unique : voir « Dossier de données propre » plus bas.
 - Logo : disque passé de #1A1A1A à #305CDE et « M » passé du dégradé
   cyan au blanc (#FFFFFF) dans tous les PNG ;
   `icon.ico` régénérés en 16 à 256 px, `icon.icns` régénérés. Icône des
@@ -289,18 +292,50 @@ Le reste des modifications est commun aux deux systèmes.
   « Exécuter quand même ».
 - Pandoc n'est pas inclus : l'installer à part (voir les prérequis) pour les
   exports Word et ODT.
-- **À corriger (constaté le 19/12/2026, commun aux deux systèmes)** : les
-  données utilisateur ne sont pas dans `%APPDATA%\Marktext_Evo` comme indiqué
-  plus haut, mais dans `%APPDATA%\marktext` (Linux : `~/.config/marktext`),
-  celui de MarkText officiel. Electron nomme ce dossier d'après `productName`
-  ou, à défaut, `name` du `package.json` de l'application, et
-  `packages/desktop/package.json` n'a que `"name": "marktext"`
-  (`productName` d'`electron-builder.yml` n'y est pas reporté). Conséquences :
-  préférences partagées avec MarkText officiel, et Marktext_Evo se ferme
-  aussitôt (« Another instance of Marktext_Evo is already running ») si
-  MarkText officiel est ouvert, le verrou d'instance unique étant lié à ce
-  dossier. Avec `--user-data-dir` vers un autre dossier, il démarre
-  normalement.
+- **Corrigé (19/12/2026), commun aux deux systèmes** : les données
+  utilisateur allaient dans `%APPDATA%\marktext` (Linux : `~/.config/marktext`),
+  celui de MarkText officiel. Voir « Dossier de données propre » ci-dessous.
+
+### Dossier de données propre (19/12/2026)
+
+- Cause : Electron nomme le dossier de données d'après `productName` ou, à
+  défaut, `name` du `package.json` de l'application ; celui de
+  `packages/desktop` ne contient que `"name": "marktext"`, car `productName`
+  d'`electron-builder.yml` n'y est pas reporté. Evo partageait donc les
+  préférences de MarkText officiel et son verrou d'instance unique : il se
+  fermait aussitôt (« Another instance… ») si MarkText était ouvert.
+- Correctif : `AppPaths` (`src/main/app/paths.ts`) prend par défaut
+  `<appData>/Marktext_Evo` et le passe à `app.setPath('userData', …)` avant
+  `requestSingleInstanceLock()`. Le nom de l'application (`app.getName()`)
+  n'est pas modifié, ce qui évite de toucher au `WM_CLASS` de Linux et au
+  fichier .desktop. `--user-data-dir` garde la priorité.
+- Reprise : au premier lancement (`Marktext_Evo` absent et réglages présents
+  dans `marktext`), une fenêtre propose « Reprendre et redémarrer » ou
+  « Partir de zéro ». La reprise copie `preferences.json`, `keybindings.json`,
+  `dataCenter.json` (dossiers d'images et de captures redirigés vers le
+  nouveau dossier quand ils étaient dans l'ancien),
+  `recently-used-documents.json`, `Custom Dictionary.txt` et `themes/`, puis
+  relance l'application. Les sessions, la récupération, les caches et les
+  journaux ne sont pas copiés. Le dossier `marktext` n'est jamais modifié. La
+  question n'est posée qu'une fois.
+- Effets vérifiés :
+  - la référence Markdown est copiée dans `Marktext_Evo/help/` (elle suit
+    `app.getPath('userData')`) ;
+  - le nom de service du trousseau de clés (`dataCenter`) passe de `marktext`
+    à `Marktext_Evo`, sans effet aujourd'hui puisqu'aucune clé n'y est
+    chiffrée ;
+  - l'identifiant d'application Windows (`setAppUserModelId`) passe de
+    `com.electron.marktext` à `com.marktext-evo.app`, l'`appId`
+    d'`electron-builder.yml` : boutons de la barre des tâches et raccourcis de
+    l'installateur séparés de ceux de MarkText.
+- Test : `test/unit/specs/user-data-dir.spec.ts` (nom du dossier, `setPath`,
+  priorité de `--user-data-dir`, conditions de la proposition, contenu copié).
+  Essai Linux réel avec `XDG_CONFIG_HOME` vers un dossier de test : fenêtre
+  en français, reprise, redémarrage, préférences identiques, `SingletonLock`
+  dans `Marktext_Evo`, aucune question au lancement suivant.
+- À vérifier sous Windows : `%APPDATA%\Marktext_Evo` créé, proposition de
+  reprise si `%APPDATA%\marktext` existe, démarrage avec MarkText officiel
+  ouvert, icône de la barre des tâches distincte de celle de MarkText.
 
 ### Tests préexistants dépendant de l'environnement
 

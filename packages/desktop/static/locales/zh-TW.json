@@ -1122,5 +1122,13 @@
     "viewImage": "檢視圖片",
     "copyLink": "複製連結位址",
     "resumed": "已切換至編輯模式，自動儲存已恢復。"
+  },
+  "dataImport": {
+    "title": "匯入 MarkText 設定",
+    "message": "要匯入您的 MarkText 設定嗎？",
+    "detail": "Marktext_Evo 現在將資料儲存在自己的資料夾中：\n{to}\n\n它可以從 MarkText 的資料夾複製您的偏好設定、鍵盤快速鍵、最近文件、圖片設定和自訂字典：\n{from}\n\nMarkText 的資料夾不會被修改。匯入後 Marktext_Evo 將重新啟動。",
+    "import": "匯入並重新啟動",
+    "skip": "重新開始",
+    "failed": "無法匯入設定：{error}"
   }
 }

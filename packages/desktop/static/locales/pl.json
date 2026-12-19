@@ -1122,5 +1122,13 @@
     "viewImage": "Pokaż obraz",
     "copyLink": "Kopiuj adres linku",
     "resumed": "Tryb edycji jest włączony. Autozapis został wznowiony."
+  },
+  "dataImport": {
+    "title": "Import ustawień MarkText",
+    "message": "Zaimportować ustawienia z MarkText?",
+    "detail": "Marktext_Evo przechowuje teraz dane we własnym folderze:\n{to}\n\nMoże skopiować preferencje, skróty klawiaturowe, ostatnie dokumenty, ustawienia obrazów i słownik użytkownika z folderu MarkText:\n{from}\n\nFolder MarkText pozostaje bez zmian. Po imporcie Marktext_Evo uruchomi się ponownie.",
+    "import": "Importuj i uruchom ponownie",
+    "skip": "Zacznij od nowa",
+    "failed": "Nie udało się zaimportować ustawień: {error}"
   }
 }

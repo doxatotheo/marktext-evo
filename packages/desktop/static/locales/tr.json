@@ -1122,5 +1122,13 @@
     "viewImage": "Görseli Görüntüle",
     "copyLink": "Bağlantı Adresini Kopyala",
     "resumed": "Düzenleme Modu açık. Otomatik kaydetme devam ediyor."
+  },
+  "dataImport": {
+    "title": "MarkText ayarlarını içe aktar",
+    "message": "MarkText ayarlarınız içe aktarılsın mı?",
+    "detail": "Marktext_Evo artık verilerini kendi klasöründe tutuyor:\n{to}\n\nTercihlerinizi, klavye kısayollarınızı, son belgelerinizi, görsel ayarlarınızı ve kişisel sözlüğünüzü MarkText klasöründen kopyalayabilir:\n{from}\n\nMarkText klasörü değiştirilmez. İçe aktarmadan sonra Marktext_Evo yeniden başlar.",
+    "import": "İçe aktar ve yeniden başlat",
+    "skip": "Sıfırdan başla",
+    "failed": "Ayarlar içe aktarılamadı: {error}"
   }
 }

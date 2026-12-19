@@ -1122,5 +1122,13 @@
     "viewImage": "Ver imagem",
     "copyLink": "Copiar endereço do link",
     "resumed": "O modo de edição está ativado. O salvamento automático foi retomado."
+  },
+  "dataImport": {
+    "title": "Importar as definições do MarkText",
+    "message": "Importar as suas definições do MarkText?",
+    "detail": "O Marktext_Evo guarda agora os seus dados numa pasta própria:\n{to}\n\nPode copiar as suas preferências, atalhos de teclado, documentos recentes, definições de imagens e dicionário pessoal da pasta do MarkText:\n{from}\n\nA pasta do MarkText não é alterada. O Marktext_Evo reinicia após a importação.",
+    "import": "Importar e reiniciar",
+    "skip": "Começar do zero",
+    "failed": "Não foi possível importar as definições: {error}"
   }
 }

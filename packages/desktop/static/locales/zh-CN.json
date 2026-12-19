@@ -1122,5 +1122,13 @@
     "viewImage": "查看图片",
     "copyLink": "复制链接地址",
     "resumed": "已切换到编辑模式，自动保存已恢复。"
+  },
+  "dataImport": {
+    "title": "导入 MarkText 设置",
+    "message": "要导入您的 MarkText 设置吗？",
+    "detail": "Marktext_Evo 现在将数据保存在自己的文件夹中：\n{to}\n\n它可以从 MarkText 的文件夹复制您的偏好设置、键盘快捷键、最近文档、图片设置和自定义词典：\n{from}\n\nMarkText 的文件夹不会被修改。导入后 Marktext_Evo 将重新启动。",
+    "import": "导入并重新启动",
+    "skip": "重新开始",
+    "failed": "无法导入设置：{error}"
   }
 }

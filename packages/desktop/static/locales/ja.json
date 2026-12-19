@@ -1122,5 +1122,13 @@
     "viewImage": "画像を表示",
     "copyLink": "リンクのアドレスをコピー",
     "resumed": "編集モードになりました。自動保存を再開しました。"
+  },
+  "dataImport": {
+    "title": "MarkText の設定を引き継ぐ",
+    "message": "MarkText の設定を引き継ぎますか？",
+    "detail": "Marktext_Evo は専用のフォルダーにデータを保存するようになりました:\n{to}\n\nMarkText のフォルダーから、設定、キーボードショートカット、最近使ったドキュメント、画像の設定、ユーザー辞書をコピーできます:\n{from}\n\nMarkText のフォルダーは変更されません。引き継ぎ後に Marktext_Evo は再起動します。",
+    "import": "引き継いで再起動",
+    "skip": "新しく始める",
+    "failed": "設定を引き継げませんでした: {error}"
   }
 }

@@ -1122,5 +1122,13 @@
     "viewImage": "Afbeelding bekijken",
     "copyLink": "Linkadres kopiëren",
     "resumed": "De bewerkingsmodus is ingeschakeld. Automatisch opslaan is hervat."
+  },
+  "dataImport": {
+    "title": "MarkText-instellingen overnemen",
+    "message": "Uw MarkText-instellingen overnemen?",
+    "detail": "Marktext_Evo bewaart zijn gegevens nu in een eigen map:\n{to}\n\nHet kan uw voorkeuren, sneltoetsen, recente documenten, afbeeldingsinstellingen en persoonlijk woordenboek kopiëren uit de map van MarkText:\n{from}\n\nDe map van MarkText blijft ongewijzigd. Marktext_Evo start opnieuw na het overnemen.",
+    "import": "Overnemen en herstarten",
+    "skip": "Opnieuw beginnen",
+    "failed": "De instellingen konden niet worden overgenomen: {error}"
   }
 }

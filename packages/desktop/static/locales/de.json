@@ -1122,5 +1122,13 @@
     "viewImage": "Bild anzeigen",
     "copyLink": "Linkadresse kopieren",
     "resumed": "Der Bearbeitungsmodus ist aktiviert. Das automatische Speichern wurde fortgesetzt."
+  },
+  "dataImport": {
+    "title": "MarkText-Einstellungen übernehmen",
+    "message": "Ihre MarkText-Einstellungen übernehmen?",
+    "detail": "Marktext_Evo speichert seine Daten jetzt in einem eigenen Ordner:\n{to}\n\nEs kann Ihre Einstellungen, Tastenkürzel, zuletzt verwendeten Dokumente, Bildeinstellungen und Ihr Benutzerwörterbuch aus dem MarkText-Ordner kopieren:\n{from}\n\nDer MarkText-Ordner bleibt unverändert. Marktext_Evo startet nach der Übernahme neu.",
+    "import": "Übernehmen und neu starten",
+    "skip": "Neu beginnen",
+    "failed": "Die Einstellungen konnten nicht übernommen werden: {error}"
   }
 }

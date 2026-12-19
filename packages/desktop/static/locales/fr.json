@@ -1122,5 +1122,13 @@
     "viewImage": "Afficher l’image",
     "copyLink": "Copier l’adresse du lien",
     "resumed": "Le mode édition est activé. L’enregistrement automatique a repris."
+  },
+  "dataImport": {
+    "title": "Reprendre les réglages de MarkText",
+    "message": "Reprendre vos réglages de MarkText ?",
+    "detail": "Marktext_Evo range désormais ses données dans son propre dossier :\n{to}\n\nIl peut y copier vos préférences, raccourcis clavier, documents récents, réglages d'images et dictionnaire personnel depuis le dossier de MarkText :\n{from}\n\nLe dossier de MarkText n'est pas modifié. Marktext_Evo redémarre après la reprise.",
+    "import": "Reprendre et redémarrer",
+    "skip": "Partir de zéro",
+    "failed": "Les réglages n'ont pas pu être repris : {error}"
   }
 }

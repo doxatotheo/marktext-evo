@@ -3,7 +3,7 @@ import fsPromises from 'fs/promises'
 import { exec } from 'child_process'
 import dayjs from 'dayjs'
 import log from 'electron-log'
-import { app, BrowserWindow, clipboard, nativeTheme, ipcMain } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, nativeTheme, ipcMain } from 'electron'
 import type { BrowserWindowConstructorOptions } from 'electron'
 import { isChildOfDirectory } from 'common/filesystem/paths'
 import type { UserPreferencesPatch } from '@shared/types/preferences'
@@ -22,9 +22,10 @@ import { WindowType } from '../windows/base'
 import { resolveExistingPath } from '../windows/projectRoots'
 import EditorWindow, { type FileOpenOptions } from '../windows/editor'
 import SettingWindow from '../windows/setting'
-import { setLanguage } from '../i18n'
+import { setLanguage, t } from '../i18n'
 import { matchSupportedLanguage } from 'common/i18n'
 import { getNativeThemeSource, isDarkApplicationTheme } from './nativeTheme'
+import { importLegacyUserData } from './userDataDir'
 import type Accessor from './accessor'
 import type WindowManager from './windowManager'
 import type { PreparedSessionWindow } from '@shared/types/applicationState'
@@ -173,6 +174,40 @@ class App {
     }
   }
 
+  /**
+   * On the first start with its own data folder, offers to take over MarkText's
+   * settings. Returns true when the app restarts to load them.
+   */
+  private _offerLegacyDataImport(): boolean {
+    const { legacyUserDataPath, userDataPath } = this._accessor.paths
+    if (!legacyUserDataPath) return false
+
+    const response = dialog.showMessageBoxSync({
+      type: 'question',
+      title: t('dataImport.title'),
+      message: t('dataImport.message'),
+      detail: t('dataImport.detail', { from: legacyUserDataPath, to: userDataPath }),
+      buttons: [t('dataImport.import'), t('dataImport.skip')],
+      defaultId: 0,
+      cancelId: 1,
+      noLink: true
+    })
+    if (response !== 0) return false
+
+    try {
+      const copied = importLegacyUserData(legacyUserDataPath, userDataPath)
+      log.info(`Imported from ${legacyUserDataPath}: ${copied.join(', ')}`)
+    } catch (error) {
+      log.error('Failed to import MarkText settings:', error)
+      dialog.showErrorBox(t('dataImport.title'), t('dataImport.failed', { error: String(error) }))
+      return false
+    }
+    // The stores already loaded the defaults; exit before anything writes them back.
+    app.relaunch()
+    app.exit(0)
+    return true
+  }
+
   async getScreenshotFileName(): Promise<string> {
     const screenshotFolderPath = (await this._accessor.dataCenter.getItem(
       'screenshotFolderPath'
@@ -186,6 +221,7 @@ class App {
     const { preferences } = this._accessor
 
     this._initializeLanguage()
+    if (this._offerLegacyDataImport()) return
     const { theme } = preferences.getAll()
     const followSystemTheme = preferences.getItem<boolean>('followSystemTheme')
     const lightModeTheme = preferences.getItem<string>('lightModeTheme')

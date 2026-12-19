@@ -1122,5 +1122,13 @@
     "viewImage": "Ver imagen",
     "copyLink": "Copiar dirección del enlace",
     "resumed": "El modo de edición está activado. Se ha reanudado el guardado automático."
+  },
+  "dataImport": {
+    "title": "Importar la configuración de MarkText",
+    "message": "¿Importar su configuración de MarkText?",
+    "detail": "Marktext_Evo guarda ahora sus datos en su propia carpeta:\n{to}\n\nPuede copiar sus preferencias, atajos de teclado, documentos recientes, ajustes de imágenes y diccionario personal desde la carpeta de MarkText:\n{from}\n\nLa carpeta de MarkText no se modifica. Marktext_Evo se reinicia después de la importación.",
+    "import": "Importar y reiniciar",
+    "skip": "Empezar de cero",
+    "failed": "No se pudo importar la configuración: {error}"
   }
 }
