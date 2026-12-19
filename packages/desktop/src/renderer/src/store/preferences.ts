@@ -51,7 +51,7 @@ export interface PreferencesState {
   frameStyle: 'theme' | 'none' | 'solid' | 'dashed' | 'dotted' | 'double'
   frameWidth: number
   frameColor: string
-  frameTargets: Array<'blockquote' | 'alert' | 'code'>
+  frameTargets: Array<'blockquote' | 'alert' | 'code' | 'table'>
   tableAlign: 'left' | 'center' | 'right'
   fontSize: number
   lineHeight: number

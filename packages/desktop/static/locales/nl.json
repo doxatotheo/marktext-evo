@@ -581,7 +581,7 @@
         "headingRule": "Lijn onder koppen",
         "headingRuleNotes": "Geldt voor de editor en alle exports (PDF, HTML, afdrukken, Word, ODT). ‘Volgens thema’ behoudt het uiterlijk van het gekozen thema.",
         "frame": "Kaderstijl",
-        "frameNotes": "De lijn van citaten, meldingen en codeblokken. Zonder gekozen kleur houdt elk element zijn eigen kleur.",
+        "frameNotes": "De lijn van citaten, meldingen, codeblokken en tabelcellen. Zonder gekozen kleur houdt elk element zijn eigen kleur.",
         "tableAlign": "Positie van tabellen",
         "tableAlignNotes": "In de editor en in alle exports.",
         "style": "Lijnstijl",
@@ -589,6 +589,7 @@
         "color": "Kleur",
         "colorAuto": "Automatisch (grijs)",
         "colorOwn": "Eigen kleur van het element",
+        "black": "Zwart",
         "levels": "Niveaus",
         "appliesTo": "Geldt voor",
         "styles": {
@@ -602,7 +603,8 @@
         "targets": {
           "blockquote": "Citaten",
           "alert": "Meldingen",
-          "code": "Codeblokken"
+          "code": "Codeblokken",
+          "table": "Tabellen"
         },
         "align": {
           "left": "Links",

@@ -181,6 +181,20 @@ Le reste des modifications est commun aux deux systèmes.
   inchangés. Le test e2e « the automatic code frame stays visible on every
   dark theme » mesure ce contraste ; à vérifier aussi à l'œil sous Windows en
   dark et one-dark.
+- Noir et cadre des tableaux (code commun, aucune adaptation Windows) :
+  - « Noir » (`#000000`) est proposé pour les traits et les cadres seulement
+    (`LINE_COLORS` dans `blockStyles.ts`), pas dans Format → Couleur. En
+    thème sombre, l'éditeur l'affiche dans la couleur du texte du thème ; les
+    exports restent en noir.
+  - Nouvelle cible « Tableaux » : style, épaisseur et couleur des bordures de
+    cellules dans l'éditeur, le PDF/HTML, le Word (`w:tblBorders` du style
+    « Table », plus le trait sous l'en-tête) et l'ODT (cellules de
+    `content.xml`). Non cochée par défaut.
+  - Les libellés viennent des fichiers `static/locales/*.min.json`, ignorés par
+    git : `pnpm run build` ne les régénère pas. Lancer
+    `pnpm -C packages/desktop run minify-locales` avant le build, sinon
+    « Noir » et « Tableaux » s'affichent en anglais. Les scripts `build:win*`
+    le font déjà.
 - Tests : `test/unit/specs/block-styles.spec.ts`,
   `test/unit/specs/pandoc-styling.spec.ts`, `test/e2e/block-styles.spec.ts`.
 

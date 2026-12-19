@@ -11,6 +11,7 @@ import {
   COLOR_SPANS_LUA,
   TABLE_WIDTHS_LUA,
   finishStyledExport,
+  tableFrame,
   parsePandocVersion,
   pickFontFamily,
   styleReferenceDocument,
@@ -106,7 +107,8 @@ export const prepareStyledExport = async(
         // A user reference keeps pandoc's own table cells: its author chose that look.
         const finished = finishStyledExport(target, await readFile(outputPath), {
           tableBorders: generatedReference,
-          tableAlign: generatedReference ? blockStyles?.tableAlign : undefined
+          tableAlign: generatedReference ? blockStyles?.tableAlign : undefined,
+          tableFrame: generatedReference && blockStyles ? tableFrame(blockStyles) : null
         })
         await writeFile(outputPath, finished)
       } catch (err) {

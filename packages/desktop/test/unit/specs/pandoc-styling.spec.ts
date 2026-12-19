@@ -30,7 +30,8 @@ import {
   styleDocxStyles,
   styleOdtStyles,
   styleReferenceDocument,
-  supportsTableWidthFilter
+  supportsTableWidthFilter,
+  tableFrame
 } from 'main_renderer/utils/pandocStyling'
 
 // Excerpts of pandoc's default reference.docx / reference.odt, as pandoc 3 prints them.
@@ -65,9 +66,12 @@ const DOCX_STYLES = `<w:styles>
       </w:tblCellMar>
     </w:tblPr>
     <w:tblStylePr w:type="firstRow">
-      <w:tblPr>
-        <w:jc w:val="left"/>
-      </w:tblPr>
+      <w:tcPr>
+        <w:tcBorders>
+          <w:bottom w:val="single"/>
+        </w:tcBorders>
+        <w:vAlign w:val="bottom"/>
+      </w:tcPr>
     </w:tblStylePr>
   </w:style>
   <w:style w:type="character" w:customStyle="1" w:styleId="VerbatimChar">
@@ -516,6 +520,39 @@ describe('heading rule, frames, alerts and table position', () => {
     expect(next).toMatch(/style:name="Alert_20_Warning"[^]*?fo:border-left="2.25pt solid #9a6700"/)
   })
 
+  it('redraws the DOCX table borders with the frame line when tables are targeted', () => {
+    const framed = styleDocxStyles(DOCX_STYLES, FONTS)
+    const dashed = docxStyle(setDocxBlockStyles(framed, blockStyles({ frame: { style: 'dashed', width: 1, color: '#000000', targets: ['table'] } })), 'Table')
+    for (const edge of ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']) {
+      expect(dashed).toContain(`<w:${edge} w:val="dashed" w:sz="6" w:space="0" w:color="000000" />`)
+    }
+    expect(dashed.match(/<w:tblBorders>/g)).toHaveLength(1)
+    // The line under the header row, from pandoc's first-row format, follows too.
+    expect(dashed).toMatch(/<w:tblStylePr w:type="firstRow">[^]*<w:bottom w:val="dashed" w:sz="6" w:space="0" w:color="000000" \/>/)
+    // Without a colour, the cells keep their grey; "none" removes every line.
+    expect(docxStyle(setDocxBlockStyles(framed, blockStyles({ frame: { style: 'dotted', width: 2, color: '', targets: ['table'] } })), 'Table'))
+      .toContain('<w:insideH w:val="dotted" w:sz="12" w:space="0" w:color="A6A6A6" />')
+    const none = docxStyle(setDocxBlockStyles(framed, blockStyles({ frame: { style: 'none', targets: ['table'] } })), 'Table')
+    expect(none).toContain('<w:tblBorders><w:top w:val="nil" />')
+    expect(none).not.toContain('w:val="single"')
+    expect(none).toMatch(/<w:tblStylePr w:type="firstRow">[^]*<w:bottom w:val="nil" \/>/)
+    // Tables not targeted, or a frame left to the theme: the grey frame stays.
+    expect(docxStyle(setDocxBlockStyles(framed, blockStyles({ frame: { style: 'dashed', targets: ['code'] } })), 'Table')).toBe(docxStyle(framed, 'Table'))
+    expect(docxStyle(setDocxBlockStyles(framed, blockStyles({ frame: { style: 'theme', targets: ['table'] } })), 'Table')).toBe(docxStyle(framed, 'Table'))
+  })
+
+  it('draws the ODT table cells with the frame line', () => {
+    expect(tableFrame(blockStyles({ frame: { style: 'dashed', targets: ['code'] } }))).toBeNull()
+    expect(tableFrame(blockStyles({ frame: { style: 'theme', targets: ['table'] } }))).toBeNull()
+    const cells = '<style:style style:name="TableRowCell" style:family="table-cell">\n  <style:table-cell-properties fo:border="none" />\n</style:style>'
+    expect(addOdtTableBorders(cells, '1.5pt dotted #000000')).toContain('fo:border="1.5pt dotted #000000" fo:padding="0.1cm"')
+    const odt = zipSync({ mimetype: strToU8('application/vnd.oasis.opendocument.text'), 'content.xml': strToU8(cells), 'styles.xml': strToU8('<office:document-styles />') })
+    const frame = blockStyles({ frame: { style: 'double', width: 1, color: '#3370ff', targets: ['table'] } }).frame
+    const content = (finished: Uint8Array): string => strFromU8(unzipSync(finished)['content.xml'])
+    expect(content(finishStyledExport('odt', odt, { tableBorders: true, tableFrame: frame }))).toContain('fo:border="2.25pt double #3370ff"')
+    expect(content(finishStyledExport('odt', odt, { tableBorders: true, tableFrame: { ...frame, style: 'none' } }))).toContain('fo:border="none" fo:padding="0.1cm"')
+  })
+
   it('places DOCX tables through their properties, and ODT tables through their automatic style', () => {
     const table = '<w:tblPr><w:tblStyle w:val="Table" /><w:tblW w:type="auto" w:w="0" /><w:tblLook w:val="0020" /></w:tblPr>'
     expect(setDocxTableAlign(table, 'center')).toBe(
@@ -532,7 +569,7 @@ describe.skipIf(!hasPandoc)('heading rule, frames, alerts and table position thr
   afterAll(() => fs.rmSync(workDir, { recursive: true, force: true }))
   const styles = blockStyles({
     headingRule: { style: 'dashed', width: 2, color: '#3370ff', levels: [1] },
-    frame: { style: 'dotted', width: 2, color: '', targets: ['blockquote', 'alert', 'code'] },
+    frame: { style: 'dotted', width: 2, color: '', targets: ['blockquote', 'alert', 'code', 'table'] },
     tableAlign: 'center'
   })
   const markdown = '# Titre\n\n> Citation\n\n> [!WARNING]\n> Attention\n\n```\nx = 1\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n'
@@ -550,7 +587,7 @@ describe.skipIf(!hasPandoc)('heading rule, frames, alerts and table position thr
       styles
     ))
     execFileSync('pandoc', ['-f', 'gfm+alerts', '-t', target, `--reference-doc=${referencePath}`, `--lua-filter=${filterPath}`, '-o', outputPath], { input: markdown })
-    const entries = unzipSync(finishStyledExport(target, fs.readFileSync(outputPath), { tableBorders: true, tableAlign: 'center' }))
+    const entries = unzipSync(finishStyledExport(target, fs.readFileSync(outputPath), { tableBorders: true, tableAlign: 'center', tableFrame: tableFrame(styles) }))
     if (target === 'docx') {
       const document = strFromU8(entries['word/document.xml'])
       const xml = strFromU8(entries['word/styles.xml'])
@@ -560,6 +597,7 @@ describe.skipIf(!hasPandoc)('heading rule, frames, alerts and table position thr
       expect(docxStyle(xml, 'BlockText')).toContain('<w:left w:val="dotted"')
       expect(docxStyle(xml, 'SourceCode')).toContain('<w:top w:val="dotted"')
       expect(docxStyle(xml, 'AlertWarning')).toContain('<w:left w:val="dotted" w:sz="12" w:space="8" w:color="9A6700" />')
+      expect(docxStyle(xml, 'Table')).toContain('<w:insideV w:val="dotted" w:sz="12" w:space="0" w:color="A6A6A6" />')
     } else {
       const content = strFromU8(entries['content.xml'])
       const xml = strFromU8(entries['styles.xml'])
@@ -568,6 +606,7 @@ describe.skipIf(!hasPandoc)('heading rule, frames, alerts and table position thr
       expect(xml).toMatch(/style:name="Heading_20_1"[^]*?fo:border-bottom="1.5pt dashed #3370ff"/)
       expect(xml).toMatch(/style:name="Quotations"[^]*?fo:border-left="1.5pt dotted #d0d7de"/)
       expect(xml).toMatch(/style:name="Alert_20_Warning"[^]*?fo:border-left="1.5pt dotted #9a6700"/)
+      expect(content.match(/fo:border="1.5pt dotted #a6a6a6" fo:padding="0.1cm"/g)).toHaveLength(2)
     }
   })
 })

@@ -581,7 +581,7 @@
         "headingRule": "Linha sob os títulos",
         "headingRuleNotes": "Aplica-se ao editor e a todas as exportações (PDF, HTML, impressão, Word, ODT). «Conforme o tema» mantém a aparência do tema escolhido.",
         "frame": "Estilo das molduras",
-        "frameNotes": "A linha das citações, dos alertas e dos blocos de código. Sem uma cor escolhida, cada elemento mantém a sua.",
+        "frameNotes": "A linha das citações, dos alertas, dos blocos de código e das células de tabela. Sem uma cor escolhida, cada elemento mantém a sua.",
         "tableAlign": "Posição das tabelas",
         "tableAlignNotes": "No editor e em todas as exportações.",
         "style": "Tipo de linha",
@@ -589,6 +589,7 @@
         "color": "Cor",
         "colorAuto": "Automática (cinzento)",
         "colorOwn": "Cor própria do elemento",
+        "black": "Preto",
         "levels": "Níveis",
         "appliesTo": "Aplica-se a",
         "styles": {
@@ -602,7 +603,8 @@
         "targets": {
           "blockquote": "Citações",
           "alert": "Alertas",
-          "code": "Blocos de código"
+          "code": "Blocos de código",
+          "table": "Tabelas"
         },
         "align": {
           "left": "À esquerda",

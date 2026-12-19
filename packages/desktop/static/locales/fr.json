@@ -581,7 +581,7 @@
         "headingRule": "Trait sous les titres",
         "headingRuleNotes": "S'applique à l'éditeur et à tous les exports (PDF, HTML, impression, Word, ODT). « Selon le thème » garde l'apparence du thème choisi.",
         "frame": "Style des cadres",
-        "frameNotes": "Le trait des citations, des encadrés d'alerte et des blocs de code. Sans couleur choisie, chaque élément garde la sienne.",
+        "frameNotes": "Le trait des citations, des encadrés d'alerte, des blocs de code et des cellules de tableau. Sans couleur choisie, chaque élément garde la sienne.",
         "tableAlign": "Position des tableaux",
         "tableAlignNotes": "Dans l'éditeur et dans tous les exports.",
         "style": "Type de trait",
@@ -589,6 +589,7 @@
         "color": "Couleur",
         "colorAuto": "Automatique (gris)",
         "colorOwn": "Selon l'élément",
+        "black": "Noir",
         "levels": "Niveaux",
         "appliesTo": "S'applique à",
         "styles": {
@@ -602,7 +603,8 @@
         "targets": {
           "blockquote": "Citations",
           "alert": "Encadrés d'alerte",
-          "code": "Blocs de code"
+          "code": "Blocs de code",
+          "table": "Tableaux"
         },
         "align": {
           "left": "À gauche",

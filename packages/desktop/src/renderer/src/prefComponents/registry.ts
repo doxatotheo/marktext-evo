@@ -137,7 +137,7 @@ export const preferenceDefinitions: Record<string, PreferenceDefinition> = {
     "category": "appearance",
     "label": "preferences.editor.lines.frame",
     "notes": "preferences.editor.lines.frameNotes",
-    "aliases": ["frameWidth", "frameColor", "frameTargets", "Frame", "Border", "Blockquote", "Code block border", "Alert"]
+    "aliases": ["frameWidth", "frameColor", "frameTargets", "Frame", "Border", "Blockquote", "Code block border", "Alert", "Table border", "Cell border"]
   },
   "tableAlign": {
     "category": "appearance",

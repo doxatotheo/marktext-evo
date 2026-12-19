@@ -101,9 +101,10 @@ import { useI18n } from 'vue-i18n'
 import SettingRow from '../common/settingRow.vue'
 import { usePreferencesStore } from '@/store/preferences'
 import type { PreferencesState } from '@/store/preferences'
-import { HEADING_LEVELS, TEXT_COLORS } from 'common/colors'
+import { HEADING_LEVELS } from 'common/colors'
 import {
   FRAME_TARGETS,
+  LINE_COLORS,
   LINE_STYLES,
   LINE_WIDTHS,
   isDrawn,
@@ -134,7 +135,12 @@ const colorOptions = computed(() => [
     label: t(props.kind === 'headingRule' ? 'preferences.editor.lines.colorAuto' : 'preferences.editor.lines.colorOwn'),
     swatch: 'transparent'
   },
-  ...TEXT_COLORS.map(({ name, value }) => ({ value, label: t(`menu.format.colors.${name}`), swatch: value }))
+  // Black is offered for lines only, so its label lives with them, not in the Format menu.
+  ...LINE_COLORS.map(({ name, value }) => ({
+    value,
+    label: t(name === 'black' ? 'preferences.editor.lines.black' : `menu.format.colors.${name}`),
+    swatch: value
+  }))
 ])
 
 type Choice = number | string
@@ -159,7 +165,7 @@ const save = (part: 'Style' | 'Width' | 'Color' | 'Levels' | 'Targets', value: u
 
 const toggle = (value: Choice, on: boolean): void => {
   const next = on ? [...selected.value, value] : selected.value.filter((entry) => entry !== value)
-  // Keep the canonical order (H1…H6, quotes / alerts / code).
+  // Keep the canonical order (H1…H6, quotes / alerts / code / tables).
   const order = choices.value.map((choice) => choice.value)
   save(props.kind === 'headingRule' ? 'Levels' : 'Targets', order.filter((entry) => next.includes(entry)))
 }

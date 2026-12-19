@@ -255,11 +255,16 @@ export const styleOdtStyles = (styles: string, fonts: PandocFonts): string => {
   return setOdtA4(next)
 }
 
-/** Pandoc writes its two table-cell styles borderless into content.xml; give them a frame. */
-export const addOdtTableBorders = (content: string): string =>
+const ODT_TABLE_BORDER = `0.5pt solid #${TABLE_BORDER_COLOR.toLowerCase()}`
+
+/**
+ * Pandoc writes its two table-cell styles borderless into content.xml; give
+ * them a frame: `border` (an ODF `fo:border` value, 'none' included) or a thin grey line.
+ */
+export const addOdtTableBorders = (content: string, border = ODT_TABLE_BORDER): string =>
   content.replace(
     /(<style:style style:name="Table(?:Header)?RowCell" style:family="table-cell">\s*<style:table-cell-properties\b[^>]*?)\s*fo:border="none"/g,
-    `$1 fo:border="0.5pt solid #${TABLE_BORDER_COLOR.toLowerCase()}" fo:padding="0.1cm"`
+    `$1 fo:border="${border}" fo:padding="0.1cm"`
   )
 
 // ---------------------------------------------------------------------------
@@ -519,8 +524,33 @@ export const setDocxBlockStyles = (styles: string, blocks: BlockStyles): string 
       `<w:pPr>${bar}<w:ind w:left="240" /></w:pPr>`))
   }
   next = appendDocxStyles(next, missing.join(''))
-  return next
+  const cells = tableFrame(blocks)
+  return cells ? setDocxTableBorders(next, cells) : next
 }
+
+/** The frame line of table cells, when tables are among the frame's targets. */
+export const tableFrame = (blocks: BlockStyles): LineSettings | null =>
+  blocks.frame.style !== 'theme' && blocks.frame.targets.includes('table') ? blocks.frame : null
+
+const DOCX_TABLE_EDGES = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV']
+
+/**
+ * Redraws the borders `addDocxTableBorders` gave the "Table" style with the
+ * frame line: outer edges and the lines between cells, and the line pandoc's
+ * first-row format draws under the header. 'none' removes them.
+ */
+const setDocxTableBorders = (styles: string, line: LineSettings): string =>
+  styles.replace(/<w:style\b[^>]*w:styleId="Table"[^>]*>[\s\S]*?<\/w:style>/, (style) => {
+    const hex = lineHex(line, TABLE_BORDER_COLOR)
+    const edge = (name: string): string => (isDrawn(line.style) ? docxEdge(name, line, hex, 0) : `<w:${name} w:val="nil" />`)
+    return style
+      .replace(/<w:tblBorders>[\s\S]*?<\/w:tblBorders>/, `<w:tblBorders>${DOCX_TABLE_EDGES.map(edge).join('')}</w:tblBorders>`)
+      .replace(/(<w:tblStylePr w:type="firstRow">[\s\S]*?<w:tcBorders>[\s\S]*?)<w:bottom\b[^>]*\/>/, `$1${edge('bottom')}`)
+  })
+
+/** The `fo:border` of ODT table cells drawn with the frame line. */
+const odtTableBorder = (line: LineSettings): string =>
+  isDrawn(line.style) ? ODT_BORDER(line, lineHex(line, TABLE_BORDER_COLOR)) : 'none'
 
 const ODT_BORDER = (line: LineSettings, hex: string): string =>
   `${(drawnWidth(line) * 0.75).toFixed(2).replace(/\.?0+$/, '')}pt ${line.style} #${hex.toLowerCase()}`
@@ -889,15 +919,15 @@ export const addOdtColorStyles = (styles: string, content: string): string => {
 
 /**
  * The pass over a written DOCX/ODT: colour styles always and, for a document
- * built on the generated reference, framed ODT table cells and the table
- * position chosen in Preferences (`tableAlign`).
+ * built on the generated reference, framed ODT table cells (`tableFrame`
+ * when Preferences restyle them) and the table position (`tableAlign`).
  */
 export const finishStyledExport = (
   target: StyledPandocTarget,
   archive: Uint8Array,
-  options: { tableBorders: boolean, tableAlign?: TableAlign }
+  options: { tableBorders: boolean, tableAlign?: TableAlign, tableFrame?: LineSettings | null }
 ): Uint8Array => {
-  const { tableAlign } = options
+  const { tableAlign, tableFrame: cells } = options
   if (target === 'docx') {
     return rewriteZipEntries(archive, {
       'word/styles.xml': addDocxColorStyles,
@@ -906,7 +936,7 @@ export const finishStyledExport = (
   }
   const content = strFromU8(unzipSync(archive, { filter: (file) => file.name === 'content.xml' })['content.xml'] ?? new Uint8Array())
   const finishContent = (xml: string): string => {
-    const framed = options.tableBorders ? addOdtTableBorders(xml) : xml
+    const framed = options.tableBorders ? addOdtTableBorders(xml, cells ? odtTableBorder(cells) : undefined) : xml
     return tableAlign ? setOdtTableAlign(framed, tableAlign) : framed
   }
   return rewriteZipEntries(archive, {

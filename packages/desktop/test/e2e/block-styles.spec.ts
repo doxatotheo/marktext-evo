@@ -150,6 +150,20 @@ test.describe('lines, frames and tables', () => {
     await page.waitForTimeout(500)
   })
 
+  test('frames table cells in black, shown as the text colour on a dark theme', async() => {
+    await setPreferences(page, { frameStyle: 'dashed', frameWidth: 2, frameColor: '#000000', frameTargets: ['table'] })
+    const cell = '.mu-container table td'
+    await expect.poll(() => css(page, cell, 'border-top-style', '::before')).toBe('dashed')
+    expect(await css(page, cell, 'border-top-width', '::before')).toBe('2px')
+    expect(await css(page, cell, 'border-top-color', '::before')).toBe('rgb(0, 0, 0)')
+    // Only the cells: code blocks keep the theme's look.
+    expect(await css(page, '.mu-container .mu-code-block', 'border-top-style')).not.toBe('dashed')
+    await setPreferences(page, { theme: 'dark' })
+    await expect.poll(() => css(page, cell, 'border-top-color', '::before')).toBe('rgba(255, 255, 255, 0.7)')
+    await setPreferences(page, { theme: 'light', frameTargets: ['blockquote', 'alert', 'code'] })
+    await expect.poll(() => css(page, cell, 'border-top-style', '::before')).toBe('solid')
+  })
+
   test('"none" removes the frames, and the theme look comes back', async() => {
     await setPreferences(page, { frameStyle: 'none' })
     await expect.poll(() => css(page, '.mu-container blockquote', 'display', '::before')).toBe('none')
@@ -167,7 +181,9 @@ test.describe('lines, frames and tables', () => {
       headingRuleColor: '',
       headingRuleLevels: [1],
       frameStyle: 'dashed',
-      frameTargets: ['blockquote'],
+      frameWidth: 2,
+      frameColor: '#000000',
+      frameTargets: ['blockquote', 'table'],
       tableAlign: 'right'
     })
     await expect.poll(() => css(page, '.mu-container h1', 'border-bottom-style')).toBe('solid')
@@ -189,5 +205,23 @@ test.describe('lines, frames and tables', () => {
     expect(document).toContain('<w:pStyle w:val="AlertWarning" />')
     expect(style('AlertWarning')).toContain('w:color="9A6700"')
     expect(document).toContain('<w:jc w:val="right" />')
+    // Table cells drawn with the frame line, in black.
+    expect(style('Table')).toContain('<w:insideH w:val="dashed" w:sz="12" w:space="0" w:color="000000" />')
+    expect(style('Table')).toMatch(/<w:tblStylePr w:type="firstRow">[^]*<w:bottom w:val="dashed" w:sz="12"/)
+    expect(style('BlockText')).toContain('w:color="000000"')
+  })
+
+  test('styles the OpenDocument table cells the same way', async() => {
+    test.skip(!hasPandoc, 'pandoc is not installed')
+    const out = path.join(outDir, 'doc.odt')
+    await app.evaluate(({ dialog }, target) => {
+      ;(dialog as unknown as { showSaveDialog: unknown }).showSaveDialog = async() => ({ canceled: false, filePath: target })
+    }, out)
+    await sendIpcToRenderer(app, 'mt::export-with-pandoc', 'odt')
+    await expect.poll(() => fs.existsSync(out) && fs.statSync(out).size > 0, { timeout: 30000 }).toBe(true)
+    await page.waitForTimeout(500)
+    const content = strFromU8(unzipSync(fs.readFileSync(out))['content.xml'])
+    expect(content.match(/fo:border="1.5pt dashed #000000" fo:padding="0.1cm"/g)).toHaveLength(2)
+    expect(content).toMatch(/style:family="table">\s*<style:table-properties table:align="right"/)
   })
 })

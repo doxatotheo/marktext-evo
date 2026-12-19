@@ -581,7 +581,7 @@
         "headingRule": "Linia pod nagłówkami",
         "headingRuleNotes": "Dotyczy edytora i wszystkich eksportów (PDF, HTML, drukowanie, Word, ODT). „Według motywu” zachowuje wygląd wybranego motywu.",
         "frame": "Styl ramek",
-        "frameNotes": "Linia cytatów, alertów i bloków kodu. Bez wybranego koloru każdy element zachowuje własny.",
+        "frameNotes": "Linia cytatów, alertów, bloków kodu i komórek tabel. Bez wybranego koloru każdy element zachowuje własny.",
         "tableAlign": "Położenie tabel",
         "tableAlignNotes": "W edytorze i we wszystkich eksportach.",
         "style": "Rodzaj linii",
@@ -589,6 +589,7 @@
         "color": "Kolor",
         "colorAuto": "Automatyczny (szary)",
         "colorOwn": "Własny kolor elementu",
+        "black": "Czarny",
         "levels": "Poziomy",
         "appliesTo": "Dotyczy",
         "styles": {
@@ -602,7 +603,8 @@
         "targets": {
           "blockquote": "Cytaty",
           "alert": "Alerty",
-          "code": "Bloki kodu"
+          "code": "Bloki kodu",
+          "table": "Tabele"
         },
         "align": {
           "left": "Do lewej",

@@ -135,7 +135,7 @@
     "default": 1
   },
   "headingRuleColor": {
-    "description": "Editor--Colour of the line under headings: a palette colour #rrggbb, or empty for a neutral grey.",
+    "description": "Editor--Colour of the line under headings: a palette colour or black #rrggbb, or empty for a neutral grey.",
     "type": "string",
     "pattern": "^(#[0-9a-fA-F]{6})?$",
     "default": ""
@@ -152,7 +152,7 @@
     "default": [1, 2]
   },
   "frameStyle": {
-    "description": "Editor--Line of the frames of quotes, alerts and code blocks: 'theme' keeps the theme's own, 'none' removes it, otherwise the line style.",
+    "description": "Editor--Line of the frames of quotes, alerts, code blocks and table cells: 'theme' keeps the theme's own, 'none' removes it, otherwise the line style.",
     "type": "string",
     "enum": ["theme", "none", "solid", "dashed", "dotted", "double"],
     "default": "theme"
@@ -165,7 +165,7 @@
     "default": 2
   },
   "frameColor": {
-    "description": "Editor--Colour of the frame line: a palette colour #rrggbb, or empty to keep each element's own colour.",
+    "description": "Editor--Colour of the frame line: a palette colour or black #rrggbb, or empty to keep each element's own colour.",
     "type": "string",
     "pattern": "^(#[0-9a-fA-F]{6})?$",
     "default": ""
@@ -174,9 +174,9 @@
     "description": "Editor--Elements the frame style applies to.",
     "type": "array",
     "items": {
-      "enum": ["blockquote", "alert", "code"]
+      "enum": ["blockquote", "alert", "code", "table"]
     },
-    "maxItems": 3,
+    "maxItems": 4,
     "default": ["blockquote", "alert", "code"]
   },
   "tableAlign": {

@@ -1,26 +1,26 @@
 // Lines and frames the user styles once, for every document: the rule under
 // headings, the frame of quotes, alerts and code blocks, and where tables sit
-// on the page. Preferences only, never written into the Markdown file. One
+// on the page, and optionally the borders of table cells. Preferences only, never written into the Markdown file. One
 // normalised shape feeds the editor, printing / PDF / HTML export and the
 // Word / OpenDocument styles, so all of them agree.
 
-import { HEADING_LEVELS, TEXT_COLORS } from './colors'
+import { HEADING_LEVELS, TEXT_COLORS, type ColorName } from './colors'
 
 /** 'theme' keeps whatever the theme draws; 'none' removes it. */
 export type LineStyle = 'theme' | 'none' | 'solid' | 'dashed' | 'dotted' | 'double'
-export type FrameTarget = 'blockquote' | 'alert' | 'code'
+export type FrameTarget = 'blockquote' | 'alert' | 'code' | 'table'
 export type TableAlign = 'left' | 'center' | 'right'
 
 export const LINE_STYLES: readonly LineStyle[] = ['theme', 'none', 'solid', 'dashed', 'dotted', 'double']
 export const LINE_WIDTHS = [1, 2, 3, 4] as const
-export const FRAME_TARGETS: readonly FrameTarget[] = ['blockquote', 'alert', 'code']
+export const FRAME_TARGETS: readonly FrameTarget[] = ['blockquote', 'alert', 'code', 'table']
 export const TABLE_ALIGNS: readonly TableAlign[] = ['left', 'center', 'right']
 
 export interface LineSettings {
   style: LineStyle
   /** In CSS pixels, 1–4. */
   width: number
-  /** A palette colour `#rrggbb`, or '' for the automatic colour. */
+  /** A colour of `LINE_COLORS` (`#rrggbb`), or '' for the automatic colour. */
   color: string
 }
 
@@ -61,7 +61,20 @@ export const AUTO_LINE_COLOR = '#d0d7de'
  */
 export const DARK_CODE_FRAME_COLOR = 'color-mix(in srgb, var(--editor-color, #c8c8c8) 90%, transparent)'
 
-const PALETTE = new Set(TEXT_COLORS.map(({ value }) => value))
+export const LINE_BLACK = '#000000'
+
+/**
+ * The colours offered for lines: black, then the Format › Colour palette.
+ * Black is kept out of `TEXT_COLORS`, which also feeds the text colour menu.
+ */
+export interface LineColor {
+  name: ColorName | 'black'
+  value: string
+}
+
+export const LINE_COLORS: readonly LineColor[] = [{ name: 'black', value: LINE_BLACK }, ...TEXT_COLORS]
+
+const PALETTE = new Set(LINE_COLORS.map(({ value }) => value))
 
 const pick = <T>(value: unknown, allowed: readonly T[], fallback: T): T =>
   allowed.includes(value as T) ? (value as T) : fallback
@@ -69,7 +82,7 @@ const pick = <T>(value: unknown, allowed: readonly T[], fallback: T): T =>
 const lineWidth = (value: unknown, fallback: number): number =>
   typeof value === 'number' && LINE_WIDTHS.includes(value as 1) ? value : fallback
 
-/** Only the palette's colours are offered; anything else counts as automatic. */
+/** Only `LINE_COLORS` are offered; anything else counts as automatic. */
 const lineColor = (value: unknown): string => {
   const color = typeof value === 'string' ? value.toLowerCase() : ''
   return PALETTE.has(color) ? color : ''
@@ -108,9 +121,15 @@ export const drawnWidth = (line: LineSettings): number =>
 
 export type StyleMedium = 'editor' | 'export'
 
-/** The chosen colour as the medium shows it: lightened on a dark editor, like heading colours. */
-const shownColor = (color: string, dark: boolean): string =>
-  dark ? `color-mix(in srgb, ${color} 65%, white)` : color
+/**
+ * The chosen colour as the medium shows it: lightened on a dark editor, like
+ * heading colours. Black, lightened, would stay a dim grey there, so it takes
+ * the theme's text colour, which is what black stands for on a light page.
+ */
+const shownColor = (color: string, dark: boolean): string => {
+  if (!dark) return color
+  return color === LINE_BLACK ? 'var(--editor-color, #e6e6e6)' : `color-mix(in srgb, ${color} 65%, white)`
+}
 
 // Selectors of each medium. The editor is muya's DOM; exports use the
 // `.markdown-body` HTML (github-markdown-css, Liber, Academic).
@@ -120,14 +139,18 @@ const SELECTORS = {
     blockquoteBar: 'blockquote::before',
     alert: '.mu-github-alert',
     code: '.mu-code-block',
-    table: 'table.mu-table-inner'
+    table: 'table.mu-table-inner',
+    // muya draws each cell's border on a ::before box. `:where()` keeps the rule
+    // below the selection outline (`td.mu-table-cell-border-top::before`…).
+    cell: ':where(table.mu-table-inner tr :is(th,td))::before'
   },
   export: {
     heading: (level: number) => `h${level}`,
     blockquoteBar: 'blockquote',
     alert: '.markdown-alert',
     code: 'pre',
-    table: 'table'
+    table: 'table',
+    cell: 'table :is(th,td)'
   }
 } as const
 
@@ -186,6 +209,30 @@ const frameCss = (frame: BlockStyles['frame'], scope: string, medium: StyleMediu
         : `${scope} ${sel.code}{border:none}`)
     }
   }
+  if (frame.targets.includes('table')) {
+    if (medium === 'editor') {
+      if (drawn) {
+        // Every cell draws a whole box, so neighbours would double each line:
+        // draw right and bottom edges, top and left on the first row / column only.
+        const line = `${width} ${frame.style} ${chosen || 'var(--table-border-color, #e5e5e5)'}`
+        rules.push(
+          `${scope} ${sel.cell}{border:none;border-right:${line};border-bottom:${line}}`,
+          `${scope} :where(table.mu-table-inner tr:first-child :is(th,td))::before{border-top:${line}}`,
+          `${scope} :where(table.mu-table-inner tr :is(th,td):first-child)::before{border-left:${line}}`,
+          // The selection outline recolours edges a cell may no longer draw.
+          ...['top', 'right', 'bottom', 'left'].map((side) =>
+            `${scope} table.mu-table-inner td.mu-table-cell-border-${side}::before{border-${side}:${width} ${frame.style} var(--theme-color)}`)
+        )
+      } else {
+        // A transparent border rather than none: the selection outline only recolours it.
+        rules.push(`${scope} ${sel.cell}{border-color:transparent}`)
+      }
+    } else {
+      rules.push(drawn
+        ? `${scope} ${sel.cell}{border:${width} ${frame.style} ${chosen || AUTO_LINE_COLOR}}`
+        : `${scope} ${sel.cell}{border:none}`)
+    }
+  }
   return rules.join('')
 }
 
@@ -210,5 +257,5 @@ export const blockStylesCss = (
   frameCss(styles.frame, scope, medium, dark) +
   tableCss(styles.tableAlign, scope, medium) +
   (medium === 'export' && (isDrawn(styles.headingRule.style) || isDrawn(styles.frame.style))
-    ? `${scope} :is(h1,h2,h3,h4,h5,h6,blockquote,pre,.markdown-alert){print-color-adjust:exact;-webkit-print-color-adjust:exact}`
+    ? `${scope} :is(h1,h2,h3,h4,h5,h6,blockquote,pre,.markdown-alert,th,td){print-color-adjust:exact;-webkit-print-color-adjust:exact}`
     : '')

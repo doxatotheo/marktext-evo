@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import {
   DARK_CODE_FRAME_COLOR,
   DEFAULT_BLOCK_STYLES,
+  LINE_COLORS,
   blockStylesCss,
   drawnWidth,
   normalizeBlockStyles,
   type BlockStyles
 } from 'common/blockStyles'
+import { TEXT_COLORS } from 'common/colors'
 
 const styles = (patch: Partial<{ headingRule: Partial<BlockStyles['headingRule']>, frame: Partial<BlockStyles['frame']>, tableAlign: BlockStyles['tableAlign'] }>): BlockStyles => ({
   headingRule: { ...DEFAULT_BLOCK_STYLES.headingRule, ...patch.headingRule },
@@ -40,7 +42,7 @@ describe('normalizeBlockStyles', () => {
       headingRuleWidth: 9,
       headingRuleColor: '#123456',
       headingRuleLevels: 'all',
-      frameTargets: ['table', 'alert'],
+      frameTargets: ['image', 'alert'],
       tableAlign: 'justify'
     })).toEqual({
       ...DEFAULT_BLOCK_STYLES,
@@ -102,6 +104,44 @@ describe('blockStylesCss', () => {
     // A chosen colour is kept, only lightened.
     expect(blockStylesCss(styles({ frame: { ...frame, color: '#e64340' } }), '.s', 'editor', true))
       .toContain('border:2px dotted color-mix(in srgb, #e64340 65%, white) !important')
+  })
+
+  it('offers black for lines only, and accepts it as a colour', () => {
+    expect(LINE_COLORS[0]).toEqual({ name: 'black', value: '#000000' })
+    expect(LINE_COLORS.slice(1)).toEqual(TEXT_COLORS)
+    expect(TEXT_COLORS.some(({ value }) => value === '#000000')).toBe(false)
+    const styles = normalizeBlockStyles({ headingRuleColor: '#000000', frameColor: '#000000' })
+    expect(styles.headingRule.color).toBe('#000000')
+    expect(styles.frame.color).toBe('#000000')
+    expect(normalizeBlockStyles({ frameColor: '#000001' }).frame.color).toBe('')
+  })
+
+  it('shows black as the theme text colour on a dark editor, and as black elsewhere', () => {
+    const rule = { style: 'solid' as const, width: 1, color: '#000000', levels: [1] }
+    expect(blockStylesCss(styles({ headingRule: rule }), '.s', 'editor', true)).toContain('border-bottom:1px solid var(--editor-color, #e6e6e6)')
+    expect(blockStylesCss(styles({ headingRule: rule }), '.s', 'editor')).toContain('border-bottom:1px solid #000000')
+    // Exports are printed on white paper, whatever the editor theme.
+    expect(blockStylesCss(styles({ headingRule: rule }), '.s', 'export', true)).toContain('border-bottom:1px solid #000000')
+  })
+
+  it('draws the table cell borders when tables are targeted', () => {
+    const frame = { style: 'dashed' as const, width: 2, color: '', targets: ['table' as const] }
+    const editor = blockStylesCss(styles({ frame }), '.s', 'editor')
+    const line = '2px dashed var(--table-border-color, #e5e5e5)'
+    // Right and bottom edges per cell, top and left on the first row / column: no doubled lines.
+    expect(editor).toContain(`.s :where(table.mu-table-inner tr :is(th,td))::before{border:none;border-right:${line};border-bottom:${line}}`)
+    expect(editor).toContain(`.s :where(table.mu-table-inner tr:first-child :is(th,td))::before{border-top:${line}}`)
+    expect(editor).toContain(`.s :where(table.mu-table-inner tr :is(th,td):first-child)::before{border-left:${line}}`)
+    expect(editor).toContain('.s table.mu-table-inner td.mu-table-cell-border-top::before{border-top:2px dashed var(--theme-color)}')
+    expect(blockStylesCss(styles({ frame: { ...frame, color: '#e64340' } }), '.s', 'export'))
+      .toContain('.s table :is(th,td){border:2px dashed #e64340}')
+    expect(blockStylesCss(styles({ frame }), '.s', 'export')).toContain('.s table :is(th,td){border:2px dashed #d0d7de}')
+    // "none" hides the lines; in the editor the selection outline can still recolour them.
+    expect(blockStylesCss(styles({ frame: { ...frame, style: 'none' } }), '.s', 'editor')).toContain('::before{border-color:transparent}')
+    expect(blockStylesCss(styles({ frame: { ...frame, style: 'none' } }), '.s', 'export')).toContain('.s table :is(th,td){border:none}')
+    // Not targeted: the cells keep the theme's borders.
+    expect(blockStylesCss(styles({ frame: { ...frame, targets: ['code'] } }), '.s', 'editor')).not.toContain('table')
+    expect(normalizeBlockStyles({ frameTargets: ['table', 'code'] }).frame.targets).toEqual(['code', 'table'])
   })
 
   it('removes the frames with "none"', () => {

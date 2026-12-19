@@ -581,7 +581,7 @@
         "headingRule": "見出しの下線",
         "headingRuleNotes": "エディターとすべての書き出し（PDF、HTML、印刷、Word、ODT）に適用されます。「テーマに従う」は選択したテーマの見た目を保ちます。",
         "frame": "枠のスタイル",
-        "frameNotes": "引用、アラート、コードブロックの線です。色を選ばない場合、各要素は独自の色を保ちます。",
+        "frameNotes": "引用、アラート、コードブロック、表のセルの線です。色を選ばない場合、各要素は独自の色を保ちます。",
         "tableAlign": "表の位置",
         "tableAlignNotes": "エディターとすべての書き出しで。",
         "style": "線の種類",
@@ -589,6 +589,7 @@
         "color": "色",
         "colorAuto": "自動（グレー）",
         "colorOwn": "要素固有の色",
+        "black": "黒",
         "levels": "レベル",
         "appliesTo": "適用先",
         "styles": {
@@ -602,7 +603,8 @@
         "targets": {
           "blockquote": "引用",
           "alert": "アラート",
-          "code": "コードブロック"
+          "code": "コードブロック",
+          "table": "表"
         },
         "align": {
           "left": "左",

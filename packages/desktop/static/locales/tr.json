@@ -581,7 +581,7 @@
         "headingRule": "Başlıkların altındaki çizgi",
         "headingRuleNotes": "Düzenleyiciye ve tüm dışa aktarmalara (PDF, HTML, yazdırma, Word, ODT) uygulanır. “Temaya göre” seçilen temanın görünümünü korur.",
         "frame": "Çerçeve stili",
-        "frameNotes": "Alıntıların, uyarıların ve kod bloklarının çizgisi. Renk seçilmezse her öğe kendi rengini korur.",
+        "frameNotes": "Alıntıların, uyarıların, kod bloklarının ve tablo hücrelerinin çizgisi. Renk seçilmezse her öğe kendi rengini korur.",
         "tableAlign": "Tabloların konumu",
         "tableAlignNotes": "Düzenleyicide ve tüm dışa aktarmalarda.",
         "style": "Çizgi türü",
@@ -589,6 +589,7 @@
         "color": "Renk",
         "colorAuto": "Otomatik (gri)",
         "colorOwn": "Öğenin kendi rengi",
+        "black": "Siyah",
         "levels": "Düzeyler",
         "appliesTo": "Uygulandığı öğeler",
         "styles": {
@@ -602,7 +603,8 @@
         "targets": {
           "blockquote": "Alıntılar",
           "alert": "Uyarılar",
-          "code": "Kod blokları"
+          "code": "Kod blokları",
+          "table": "Tablolar"
         },
         "align": {
           "left": "Solda",

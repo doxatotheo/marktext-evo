@@ -581,7 +581,7 @@
         "headingRule": "Linie unter Überschriften",
         "headingRuleNotes": "Gilt für den Editor und alle Exporte (PDF, HTML, Drucken, Word, ODT). „Wie im Design“ behält das Aussehen des gewählten Designs.",
         "frame": "Rahmenstil",
-        "frameNotes": "Die Linie von Zitaten, Hinweisen und Codeblöcken. Ohne gewählte Farbe behält jedes Element seine eigene.",
+        "frameNotes": "Die Linie von Zitaten, Hinweisen, Codeblöcken und Tabellenzellen. Ohne gewählte Farbe behält jedes Element seine eigene.",
         "tableAlign": "Tabellenposition",
         "tableAlignNotes": "Im Editor und in allen Exporten.",
         "style": "Linienart",
@@ -589,6 +589,7 @@
         "color": "Farbe",
         "colorAuto": "Automatisch (grau)",
         "colorOwn": "Eigene Farbe des Elements",
+        "black": "Schwarz",
         "levels": "Ebenen",
         "appliesTo": "Gilt für",
         "styles": {
@@ -602,7 +603,8 @@
         "targets": {
           "blockquote": "Zitate",
           "alert": "Hinweise",
-          "code": "Codeblöcke"
+          "code": "Codeblöcke",
+          "table": "Tabellen"
         },
         "align": {
           "left": "Links",

@@ -581,7 +581,7 @@
         "headingRule": "Line under headings",
         "headingRuleNotes": "Applies to the editor and every export (PDF, HTML, printing, Word, ODT). “Theme default” keeps the look of the chosen theme.",
         "frame": "Frame style",
-        "frameNotes": "The line of quotes, alerts and code blocks. Without a chosen colour each element keeps its own.",
+        "frameNotes": "The line of quotes, alerts, code blocks and table cells. Without a chosen colour each element keeps its own.",
         "tableAlign": "Table position",
         "tableAlignNotes": "In the editor and in every export.",
         "style": "Line style",
@@ -589,6 +589,7 @@
         "color": "Colour",
         "colorAuto": "Automatic (grey)",
         "colorOwn": "Element's own",
+        "black": "Black",
         "levels": "Levels",
         "appliesTo": "Applies to",
         "styles": {
@@ -602,7 +603,8 @@
         "targets": {
           "blockquote": "Quotes",
           "alert": "Alerts",
-          "code": "Code blocks"
+          "code": "Code blocks",
+          "table": "Tables"
         },
         "align": {
           "left": "Left",

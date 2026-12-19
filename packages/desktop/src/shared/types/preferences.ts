@@ -61,7 +61,7 @@ export interface UserPreferences extends RecoveryPreferences {
   frameWidth: number
   /** A palette colour '#rrggbb', or '' to keep each element's own colour. */
   frameColor: string
-  frameTargets: Array<'blockquote' | 'alert' | 'code'>
+  frameTargets: Array<'blockquote' | 'alert' | 'code' | 'table'>
   /** Position of tables on the page. */
   tableAlign: 'left' | 'center' | 'right'
   fontSize: number

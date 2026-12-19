@@ -581,7 +581,7 @@
         "headingRule": "Linea sotto i titoli",
         "headingRuleNotes": "Si applica all'editor e a tutte le esportazioni (PDF, HTML, stampa, Word, ODT). «Come il tema» mantiene l'aspetto del tema scelto.",
         "frame": "Stile delle cornici",
-        "frameNotes": "La linea di citazioni, avvisi e blocchi di codice. Senza un colore scelto, ogni elemento mantiene il proprio.",
+        "frameNotes": "La linea di citazioni, avvisi, blocchi di codice e celle delle tabelle. Senza un colore scelto, ogni elemento mantiene il proprio.",
         "tableAlign": "Posizione delle tabelle",
         "tableAlignNotes": "Nell'editor e in tutte le esportazioni.",
         "style": "Tipo di linea",
@@ -589,6 +589,7 @@
         "color": "Colore",
         "colorAuto": "Automatico (grigio)",
         "colorOwn": "Colore proprio dell'elemento",
+        "black": "Nero",
         "levels": "Livelli",
         "appliesTo": "Si applica a",
         "styles": {
@@ -602,7 +603,8 @@
         "targets": {
           "blockquote": "Citazioni",
           "alert": "Avvisi",
-          "code": "Blocchi di codice"
+          "code": "Blocchi di codice",
+          "table": "Tabelle"
         },
         "align": {
           "left": "A sinistra",

@@ -581,7 +581,7 @@
         "headingRule": "제목 아래 선",
         "headingRuleNotes": "편집기와 모든 내보내기(PDF, HTML, 인쇄, Word, ODT)에 적용됩니다. ‘테마 기본값’은 선택한 테마의 모양을 유지합니다.",
         "frame": "테두리 스타일",
-        "frameNotes": "인용, 알림, 코드 블록의 선입니다. 색을 선택하지 않으면 각 요소는 고유한 색을 유지합니다.",
+        "frameNotes": "인용, 알림, 코드 블록, 표 셀의 선입니다. 색을 선택하지 않으면 각 요소는 고유한 색을 유지합니다.",
         "tableAlign": "표 위치",
         "tableAlignNotes": "편집기와 모든 내보내기에서.",
         "style": "선 종류",
@@ -589,6 +589,7 @@
         "color": "색",
         "colorAuto": "자동(회색)",
         "colorOwn": "요소 고유의 색",
+        "black": "검정",
         "levels": "수준",
         "appliesTo": "적용 대상",
         "styles": {
@@ -602,7 +603,8 @@
         "targets": {
           "blockquote": "인용",
           "alert": "알림",
-          "code": "코드 블록"
+          "code": "코드 블록",
+          "table": "표"
         },
         "align": {
           "left": "왼쪽",
