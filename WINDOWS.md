@@ -254,6 +254,23 @@ Le reste des modifications est commun aux deux systèmes.
   À vérifier sous Windows : Aide → Référence Markdown ouvre l'onglet
   `markdown-syntax.fr.md` avec le logo, À propos en français.
 
+### Dépôt GitHub (19/12/2026)
+
+- Dépôt public `https://github.com/doxatotheo/marktext-evo`, fork de
+  `marktext/marktext`. L'historique a été rejoué sur le commit MarkText
+  `b3541871` (dont l'import local était la copie exacte) : les identifiants des
+  commits ont changé, le code est identique. Commits signés avec l'adresse
+  GitHub anonyme `…+doxatotheo@users.noreply.github.com`.
+- Sources : `origin` = le fork (branche `main`), `upstream` = MarkText, en
+  lecture seule (envoi bloqué ; les propositions passent par des pull
+  requests vers `develop`).
+- Windows : cloner le dépôt (`git clone https://github.com/doxatotheo/marktext-evo.git`)
+  au lieu d'intégrer des bundles ; l'ancien historique ne peut pas se fondre
+  avec le nouveau. Ensuite : `git pull` pour recevoir, `git push` pour envoyer.
+- Préversion téléchargeable : `evo-0.25.0-dev.1` (.deb et AppImage Linux).
+  Les automatisations GitHub (Actions) héritées de MarkText restent
+  désactivées sur le fork.
+
 ### Tests préexistants dépendant de l'environnement
 
 - `packages/muya/src/state/__tests__/fancyLists.spec.ts` › « a nested list has
