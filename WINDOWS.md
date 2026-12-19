@@ -271,6 +271,37 @@ Le reste des modifications est commun aux deux systèmes.
   Les automatisations GitHub (Actions) héritées de MarkText restent
   désactivées sur le fork.
 
+### Installateur Windows (19/12/2026)
+
+- Commande : `pnpm run build:win` (à la racine ; équivaut à
+  `pnpm -C packages/desktop run build:win`, qui fait minify-locales,
+  electron-rebuild, electron-vite build puis electron-builder). Si `pnpm` est
+  introuvable dans un terminal ouvert avant son installation, ouvrir un
+  nouveau terminal.
+- Fichiers produits dans `dist\` (ignoré par git) :
+  - `marktext-evo-win-x64-<version>-setup.exe` (≈ 149 Mo) : installateur NSIS,
+    par utilisateur (sans droits administrateur), choix du dossier, raccourcis
+    Bureau et menu Démarrer ;
+  - `marktext-evo-win-x64-<version>.zip` (≈ 188 Mo) : version portable ;
+  - `win-unpacked\marktext-evo.exe` : la même, déjà décompressée.
+- Non signé (pas de certificat) : Windows SmartScreen affiche « Windows a
+  protégé votre ordinateur » → « Informations complémentaires » →
+  « Exécuter quand même ».
+- Pandoc n'est pas inclus : l'installer à part (voir les prérequis) pour les
+  exports Word et ODT.
+- **À corriger (constaté le 19/12/2026, commun aux deux systèmes)** : les
+  données utilisateur ne sont pas dans `%APPDATA%\Marktext_Evo` comme indiqué
+  plus haut, mais dans `%APPDATA%\marktext` (Linux : `~/.config/marktext`),
+  celui de MarkText officiel. Electron nomme ce dossier d'après `productName`
+  ou, à défaut, `name` du `package.json` de l'application, et
+  `packages/desktop/package.json` n'a que `"name": "marktext"`
+  (`productName` d'`electron-builder.yml` n'y est pas reporté). Conséquences :
+  préférences partagées avec MarkText officiel, et Marktext_Evo se ferme
+  aussitôt (« Another instance of Marktext_Evo is already running ») si
+  MarkText officiel est ouvert, le verrou d'instance unique étant lié à ce
+  dossier. Avec `--user-data-dir` vers un autre dossier, il démarre
+  normalement.
+
 ### Tests préexistants dépendant de l'environnement
 
 - `packages/muya/src/state/__tests__/fancyLists.spec.ts` › « a nested list has
