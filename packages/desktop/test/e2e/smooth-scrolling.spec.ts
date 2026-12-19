@@ -21,7 +21,7 @@ for (const initiallyEnabled of [true, false]) {
       await settings.locator('.pref-autocomplete li').first().click()
       const control = settings.locator('#setting-smoothScrolling')
       await expect(control).toBeFocused()
-      await expect(control.getByText(/Restart MarkText/)).toBeVisible()
+      await expect(control.getByText(/Restart Marktext_Evo/)).toBeVisible()
       const toggle = control.getByRole('switch')
       await expect(toggle).toBeChecked({ checked: initiallyEnabled })
       await toggle.locator('..').click()

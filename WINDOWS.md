@@ -198,6 +198,33 @@ Le reste des modifications est commun aux deux systèmes.
 - Tests : `test/unit/specs/block-styles.spec.ts`,
   `test/unit/specs/pandoc-styling.spec.ts`, `test/e2e/block-styles.spec.ts`.
 
+### Nom « Marktext_Evo » et logo bleu roi
+
+- Code commun, aucun test de plateforme. Nom affiché : `productName`
+  « Marktext_Evo » (`electron-builder.yml`), titre des fenêtres, fenêtre
+  « À propos », 14 langues (sauf « Soutenir MarkText », qui ouvre la page de
+  dons du projet d'origine). La mention de copyright de MarkText reste
+  (licence MIT).
+- Identité propre, pour cohabiter avec MarkText officiel : `appId`
+  `com.marktext-evo.app`, exécutables `marktext-evo` (Linux) et
+  `marktext-evo.exe` (Windows), installateurs `marktext-evo-*`, paquet .deb
+  `marktext-evo`, `desktopName` `marktext-evo.desktop` (WM_CLASS Linux).
+- **Windows** : `build/windows/installer.nsh` lance `marktext-evo.exe` et
+  enregistre le ProgId `MarktextEvo.Document` (au lieu de `MarkText.Document`) ;
+  test `test/unit/specs/windows-file-association.spec.ts` adapté. À vérifier
+  avec `pnpm run build:win` : installation, raccourcis « Marktext_Evo »,
+  double-clic sur un `.md` dans l'Explorateur, « Ouvrir avec ».
+- Données utilisateur de l'application installée : `%APPDATA%\Marktext_Evo`
+  (Linux : `~/.config/Marktext_Evo`), distinctes de celles des lancements
+  depuis les sources.
+- Logo : disque passé de #1A1A1A à #305CDE dans tous les PNG ;
+  `icon.ico` régénérés en 16 à 256 px, `icon.icns` régénérés. Icône des
+  documents `.md` inchangée.
+- Vérifié sous Linux (19/12/2026) : `.deb` et AppImage fabriqués avec
+  `electron-builder --linux deb AppImage`, paquet `marktext-evo`, application
+  installée dans `/opt/Marktext_Evo`, WM_CLASS `marktext-evo` identique au
+  `StartupWMClass` du raccourci, démarrage en français.
+
 ### Tests préexistants dépendant de l'environnement
 
 - `packages/muya/src/state/__tests__/fancyLists.spec.ts` › « a nested list has

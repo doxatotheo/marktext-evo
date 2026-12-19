@@ -105,15 +105,15 @@
       "checkUpdates": "Проверить обновления"
     },
     "marktext": {
-      "title": "MarkText",
-      "about": "О MarkText",
+      "title": "Marktext_Evo",
+      "about": "О Marktext_Evo",
       "checkUpdates": "Проверить обновления...",
       "preferences": "Настройки",
       "services": "Службы",
-      "hide": "Скрыть MarkText",
+      "hide": "Скрыть Marktext_Evo",
       "hideOthers": "Скрыть остальные",
       "showAll": "Показать все",
-      "quit": "Выйти из MarkText"
+      "quit": "Выйти из Marktext_Evo"
     },
     "view": {
       "view": "Вид",
@@ -317,7 +317,7 @@
       "conflict": "В месте назначения уже есть элемент с таким именем. Переименуйте его и повторите попытку.",
       "missing": "Источник или место назначения больше не существует. Обновите папку и повторите попытку.",
       "permission": "Не удалось переместить элемент. Проверьте права доступа к папке и не используется ли он другим приложением.",
-      "openElsewhere": "Перед перемещением закройте этот файл и все документы из этой папки в других окнах MarkText.",
+      "openElsewhere": "Перед перемещением закройте этот файл и все документы из этой папки в других окнах Marktext_Evo.",
       "destinationOpen": "Документ по пути назначения уже открыт. Закройте его и повторите попытку."
     }
   },
@@ -436,7 +436,7 @@
   },
   "import": {
     "title": "Импорт или открытие",
-    "description": "Перетащите сюда, чтобы добавить файлы в MarkText"
+    "description": "Перетащите сюда, чтобы добавить файлы в Marktext_Evo"
   },
   "preferences": {
     "title": "Настройки",
@@ -470,7 +470,7 @@
         "requiresRestart": "Требуется перезапуск",
         "hideScrollbars": "Скрыть полосы прокрутки",
         "smoothScrolling": "Плавная прокрутка",
-        "smoothScrollingNote": "Анимация прокрутки колёсиком мыши. Отключите, чтобы уменьшить движение. Чтобы применить изменения, перезапустите MarkText.",
+        "smoothScrollingNote": "Анимация прокрутки колёсиком мыши. Отключите, чтобы уменьшить движение. Чтобы применить изменения, перезапустите Marktext_Evo.",
         "openFilesInNewWindow": "Открывать файлы в новом окне",
         "openFoldersInNewWindow": "Открывать папки в новом окне",
         "zoom": "Масштаб",
@@ -710,7 +710,7 @@
         "scriptPath": "Путь к скрипту",
         "invalidScript": "Укажите путь к существующему исполняемому скрипту."
       },
-      "defaultBehavior": "Поведение по умолчанию после вставки или перетаскивания изображения в MarkText"
+      "defaultBehavior": "Поведение по умолчанию после вставки или перетаскивания изображения в Marktext_Evo"
     },
     "markdown": {
       "title": "Markdown",
@@ -741,10 +741,10 @@
           "simple": "Простая"
         },
         "mermaidLightTheme": {
-          "title": "Тема Mermaid для светлых тем MarkText"
+          "title": "Тема Mermaid для светлых тем Marktext_Evo"
         },
         "mermaidDarkTheme": {
-          "title": "Тема Mermaid для тёмных тем MarkText"
+          "title": "Тема Mermaid для тёмных тем Marktext_Evo"
         },
         "plantumlServer": {
           "title": "URL сервера PlantUML"
@@ -858,7 +858,7 @@
   },
   "commands": {
     "mt": {
-      "hide": "Скрыть MarkText",
+      "hide": "Скрыть Marktext_Evo",
       "hideOthers": "Скрыть остальные"
     },
     "file": {
@@ -1013,7 +1013,7 @@
     "dontSave": "Не сохранять",
     "fileExists": "Файл существует {filename}",
     "importWarning": "Предупреждение импорта",
-    "installPandoc": "Pandoc не найден. Установите его или задайте переменную окружения MARKTEXT_PANDOC с путём к бинарнику pandoc и перезапустите MarkText.",
+    "installPandoc": "Pandoc не найден. Установите его или задайте переменную окружения MARKTEXT_PANDOC с путём к бинарнику pandoc и перезапустите Marktext_Evo.",
     "exportWarning": "Предупреждение экспорта",
     "exportWarningMore": "…и ещё {count}",
     "replace": "Заменить",
@@ -1028,7 +1028,7 @@
     "configSchemaViolation": "Нарушение схемы конфигурации",
     "copyError": "Ошибка копирования",
     "initializationFailed": "Ошибка инициализации {hint}",
-    "otherInstanceDetected": "Другой экземпляр MarkText уже запущен",
+    "otherInstanceDetected": "Другой экземпляр Marktext_Evo уже запущен",
     "startupError": "Ошибка запуска",
     "terminatedDueToError": "Завершено из-за ошибки",
     "unexpectedMainProcess": "Непредвиденная ошибка главного процесса",

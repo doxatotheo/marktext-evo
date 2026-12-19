@@ -49,7 +49,7 @@ initializeLogger(appEnvironment)
 
 crashReporter.start({
   companyName: '',
-  productName: 'MarkText',
+  productName: 'Marktext_Evo',
   uploadToServer: false, // collect locally
   compress: true
 })

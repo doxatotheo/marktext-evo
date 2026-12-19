@@ -1,5 +1,7 @@
-appId: com.github.marktext.marktext
-productName: MarkText
+# Marktext_Evo, a fork of MarkText: its own id, name and executables, so it
+# installs beside the original instead of replacing it.
+appId: com.marktext-evo.app
+productName: Marktext_Evo
 directories:
   buildResources: build
   output: ../../dist
@@ -118,14 +120,14 @@ fileAssociations:
     role: Editor
     icon: icons/md.ico
 win:
-  executableName: marktext
-  artifactName: 'marktext-win-${arch}-${version}.${ext}'
+  executableName: marktext-evo
+  artifactName: 'marktext-evo-win-${arch}-${version}.${ext}'
   target:
     - target: 'nsis'
     - target: 'zip'
   icon: static/icon.ico
 nsis:
-  artifactName: 'marktext-win-${arch}-${version}-setup.${ext}'
+  artifactName: 'marktext-evo-win-${arch}-${version}-setup.${ext}'
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
   createDesktopShortcut: true
@@ -135,7 +137,7 @@ nsis:
   perMachine: false
   include: windows/installer.nsh
 mac:
-  artifactName: 'marktext-mac-${arch}-${version}.${ext}'
+  artifactName: 'marktext-evo-mac-${arch}-${version}.${ext}'
   entitlementsInherit: build/mac/entitlements.mac.plist
   extendInfo:
     - NSCameraUsageDescription: Application requests access to the device's camera.
@@ -147,7 +149,7 @@ mac:
     - dmg
     - zip
 dmg:
-  artifactName: 'marktext-mac-${arch}-${version}.${ext}'
+  artifactName: 'marktext-evo-mac-${arch}-${version}.${ext}'
   contents:
     - x: 410
       y: 240
@@ -157,8 +159,11 @@ dmg:
       y: 240
       type: 'file'
 linux:
-  artifactName: 'marktext-linux-${version}.${ext}'
-  executableName: 'marktext'
+  artifactName: 'marktext-evo-linux-${version}.${ext}'
+  executableName: 'marktext-evo'
+  # Electron takes the window's WM_CLASS from package.json `desktopName`; the
+  # .desktop file and its StartupWMClass follow it so the panel links the two.
+  syncDesktopName: true
   description: 'A simple and elegant open-source markdown editor that focused on speed and usability.'
   maintainer: 'MarkText Contributors'
   category: 'Office;TextEditor;Utility'
@@ -167,8 +172,7 @@ linux:
   icon: 'static/icon.png'
   desktop:
     entry:
-      StartupWMClass: 'marktext'
-      Keywords: 'marktext;'
+      Keywords: 'marktext;markdown;'
   target:
     - AppImage
     - snap
@@ -199,6 +203,8 @@ linux:
 # and libgbm.so.1, and without them a minimal system installs the package but
 # the app cannot start. Newer GTK pulls in libgbm, Ubuntu 22.04's does not.
 deb:
+  # Not "marktext", the original's package name, which apt would replace.
+  packageName: 'marktext-evo'
   depends:
     - 'libgtk-3-0'
     - 'libnotify4'

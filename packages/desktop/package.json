@@ -2,6 +2,7 @@
   "name": "marktext",
   "version": "0.25.0-dev",
   "description": "MarkText",
+  "desktopName": "marktext-evo.desktop",
   "main": "./out/main/index.js",
   "author": {
     "name": "Jocs",
