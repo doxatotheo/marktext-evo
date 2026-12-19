@@ -52,6 +52,15 @@ export const DEFAULT_BLOCK_STYLES: BlockStyles = {
 /** The grey a rule takes when no colour is chosen, on paper and in Word / ODT. */
 export const AUTO_LINE_COLOR = '#d0d7de'
 
+/**
+ * The automatic code frame on a dark editor. The themes' own faint border
+ * (`--editor-color-10`, text at 10 %) almost vanishes on a dark code block, so
+ * use the text colour at 90 % instead: at least 3:1 against the block, the
+ * minimum for a visible line, in every bundled dark theme (3.1 in
+ * material-dark, 3.8 in one-dark, 5 in dark).
+ */
+export const DARK_CODE_FRAME_COLOR = 'color-mix(in srgb, var(--editor-color, #c8c8c8) 90%, transparent)'
+
 const PALETTE = new Set(TEXT_COLORS.map(({ value }) => value))
 
 const pick = <T>(value: unknown, allowed: readonly T[], fallback: T): T =>
@@ -166,7 +175,7 @@ const frameCss = (frame: BlockStyles['frame'], scope: string, medium: StyleMediu
     if (medium === 'editor') {
       // Most editor themes remove the code block border with `!important`;
       // a frame the user chose explicitly has to win over that.
-      const color = chosen || 'var(--editor-color-10, #e6e6e6)'
+      const color = chosen || (dark ? DARK_CODE_FRAME_COLOR : 'var(--editor-color-10, #e6e6e6)')
       rules.push(drawn
         ? `${scope} ${sel.code}{border:${width} ${frame.style} ${color} !important}`
         : `${scope} ${sel.code}{border:none !important}`)

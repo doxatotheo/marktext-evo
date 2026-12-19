@@ -172,6 +172,15 @@ Le reste des modifications est commun aux deux systèmes.
   d'environ 1,2 à 1,4 avec le fond du bloc, à peine visible en one-dark.
   Word lui-même n'a pas pu être piloté automatiquement (il demande d'abord
   s'il doit devenir le programme par défaut).
+- Réserve corrigée (code commun, sans test de plateforme) : en thème sombre,
+  sans couleur choisie, le cadre des blocs de code prend la couleur du texte
+  du thème à 90 % (`DARK_CODE_FRAME_COLOR` dans `src/common/blockStyles.ts`)
+  au lieu de la bordure presque transparente du thème. Contraste mesuré sous
+  Linux sur les 23 thèmes sombres : au moins 3:1 (3,1 en material-dark,
+  3,8 en one-dark, 5,1 en dark). Thèmes clairs et couleurs choisies
+  inchangés. Le test e2e « the automatic code frame stays visible on every
+  dark theme » mesure ce contraste ; à vérifier aussi à l'œil sous Windows en
+  dark et one-dark.
 - Tests : `test/unit/specs/block-styles.spec.ts`,
   `test/unit/specs/pandoc-styling.spec.ts`, `test/e2e/block-styles.spec.ts`.
 

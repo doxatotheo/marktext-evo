@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  DARK_CODE_FRAME_COLOR,
   DEFAULT_BLOCK_STYLES,
   blockStylesCss,
   drawnWidth,
@@ -90,6 +91,17 @@ describe('blockStylesCss', () => {
   it('frames exported code blocks, which have no border of their own', () => {
     const css = blockStylesCss(styles({ frame: { style: 'dotted', width: 1, color: '#2ea121', targets: ['code'] } }), '.s', 'export')
     expect(css).toContain('.s pre{border:1px dotted #2ea121}')
+  })
+
+  it('gives code blocks a contrasted automatic frame on a dark editor', () => {
+    const frame = { style: 'dotted' as const, width: 2, color: '', targets: ['code' as const] }
+    expect(blockStylesCss(styles({ frame }), '.s', 'editor'))
+      .toContain('.s .mu-code-block{border:2px dotted var(--editor-color-10, #e6e6e6) !important}')
+    expect(blockStylesCss(styles({ frame }), '.s', 'editor', true))
+      .toContain(`.s .mu-code-block{border:2px dotted ${DARK_CODE_FRAME_COLOR} !important}`)
+    // A chosen colour is kept, only lightened.
+    expect(blockStylesCss(styles({ frame: { ...frame, color: '#e64340' } }), '.s', 'editor', true))
+      .toContain('border:2px dotted color-mix(in srgb, #e64340 65%, white) !important')
   })
 
   it('removes the frames with "none"', () => {

@@ -5,11 +5,14 @@ import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
+import { oneDarkThemes, railscastsThemes } from '../../src/common/theme'
 import { launchWithMarkdown, sendIpcToRenderer } from './helpers'
 
 // Preferences › Appearance › Lines, frames and tables: the rule under headings,
 // the frame of quotes / alerts / code and the table position, applied to the
 // editor and to the Word export. Stored as preferences, never in the file.
+
+const THEMES_DIR = path.join(__dirname, '../../src/renderer/src/assets/themes')
 
 const hasPandoc = spawnSync('pandoc', ['--version']).status === 0
 
@@ -31,6 +34,40 @@ const css = (page: Page, selector: string, property: string, pseudo: string | nu
     const element = document.querySelector(selector)
     return element ? getComputedStyle(element, pseudo).getPropertyValue(property) : 'missing'
   }, { selector, property, pseudo })
+
+// WCAG contrast ratio of the code block frame against the block. Both colours
+// are painted on a canvas over the page background, so translucent theme
+// colours and `color-mix()` are measured as they are shown.
+const codeFrameContrast = (page: Page): Promise<number> =>
+  page.evaluate(() => {
+    const block = document.querySelector('.mu-container .mu-code-block') as HTMLElement
+    const style = getComputedStyle(block)
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const ctx = canvas.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D
+    const paint = (...colors: string[]): number[] => {
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, 1, 1)
+      for (const color of colors) {
+        ctx.fillStyle = color
+        ctx.fillRect(0, 0, 1, 1)
+      }
+      return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+    }
+    const luminance = (rgb: number[]): number => {
+      const [r, g, b] = rgb.map((v) => {
+        const c = v / 255
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const body = getComputedStyle(document.body).backgroundColor
+    const editor = getComputedStyle(document.querySelector('.editor-wrapper') ?? document.body).backgroundColor
+    const back = paint(body, editor, style.backgroundColor)
+    const line = paint(body, editor, style.backgroundColor, style.borderTopColor)
+    const [light, dark] = [luminance(back), luminance(line)].sort((a, b) => b - a)
+    return (light + 0.05) / (dark + 0.05)
+  })
 
 test.describe('lines, frames and tables', () => {
   let app: ElectronApplication
@@ -87,6 +124,28 @@ test.describe('lines, frames and tables', () => {
     await setPreferences(page, { theme: 'one-dark' })
     await expect.poll(() => css(page, '.mu-container .mu-code-block', 'background-color')).not.toBe('rgb(247, 247, 247)')
     expect(await css(page, '.mu-container .mu-code-block', 'border-top-style')).toBe('dotted')
+    await setPreferences(page, { theme: 'light' })
+    await page.waitForTimeout(500)
+  })
+
+  test('the automatic code frame stays visible on every dark theme', async() => {
+    // A dotted frame with no colour chosen: on a dark theme its automatic
+    // colour must reach 3:1, the WCAG minimum for a visible line.
+    await setPreferences(page, { frameStyle: 'dotted', frameWidth: 2, frameColor: '', frameTargets: ['blockquote', 'alert', 'code'] })
+    const results: Record<string, number> = {}
+    for (const theme of [...oneDarkThemes, ...railscastsThemes]) {
+      const file = fs.readFileSync(path.join(THEMES_DIR, `${theme}.theme.css`), 'utf8')
+      const codeBg = /--codeBlockBgColor:\s*([^;]+);/.exec(file)?.[1].trim()
+      await setPreferences(page, { theme })
+      await expect.poll(() => page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--codeBlockBgColor').trim()
+      )).toBe(codeBg)
+      await page.waitForTimeout(150)
+      expect(await css(page, '.mu-container .mu-code-block', 'border-top-style'), theme).toBe('dotted')
+      results[theme] = Math.round(await codeFrameContrast(page) * 100) / 100
+    }
+    const faint = Object.entries(results).filter(([, ratio]) => ratio < 3)
+    expect(faint, JSON.stringify(results)).toEqual([])
     await setPreferences(page, { theme: 'light' })
     await page.waitForTimeout(500)
   })
