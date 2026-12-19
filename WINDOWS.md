@@ -217,7 +217,8 @@ Le reste des modifications est commun aux deux systèmes.
 - Données utilisateur de l'application installée : `%APPDATA%\Marktext_Evo`
   (Linux : `~/.config/Marktext_Evo`), distinctes de celles des lancements
   depuis les sources.
-- Logo : disque passé de #1A1A1A à #305CDE dans tous les PNG ;
+- Logo : disque passé de #1A1A1A à #305CDE et « M » passé du dégradé
+  cyan au blanc (#FFFFFF) dans tous les PNG ;
   `icon.ico` régénérés en 16 à 256 px, `icon.icns` régénérés. Icône des
   documents `.md` inchangée.
 - Vérifié sous Linux (19/12/2026) : `.deb` et AppImage fabriqués avec
