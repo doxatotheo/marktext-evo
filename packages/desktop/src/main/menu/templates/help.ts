@@ -3,9 +3,10 @@ import { shell, type BrowserWindow, type MenuItemConstructorOptions } from 'elec
 import { isFile } from 'common/filesystem'
 import * as actions from '../actions/help'
 import { checkUpdates } from '../actions/marktext'
+import { GITHUB_REPO_URL, ORIGINAL_REPO_URL } from '../../config'
 import { t } from '../../i18n'
 
-const isUpdatable = (): boolean => {
+export const isUpdatable = (): boolean => {
   // TODO: If not updatable, allow to check whether there is a new version available.
 
   const resFile = isFile(path.join(process.resourcesPath, 'app-update.yml'))
@@ -24,64 +25,44 @@ const isUpdatable = (): boolean => {
 }
 
 export default function(): MenuItemConstructorOptions {
+  // Marktext_Evo is a fork: its own repository receives bug reports, and the
+  // only link back to MarkText credits the original project.
   const submenu: MenuItemConstructorOptions[] = [
     {
+      id: 'helpMarkdownReferenceMenuItem',
       label: t('menu.help.markdownReference'),
-      click() {
-        shell.openExternal(
-          'https://marktext.me/docs/markdown-syntax'
-        )
-      }
-    },
-    {
-      label: t('menu.help.changelog'),
-      click() {
-        shell.openExternal('https://github.com/marktext/marktext/releases')
+      click(_menuItem, browserWindow) {
+        actions.openMarkdownReference(browserWindow as BrowserWindow | undefined)
       }
     },
     {
       type: 'separator'
-    },
-    {
-      label: t('menu.help.followUs'),
-      click() {
-        shell.openExternal('https://twitter.com/marktextapp')
-      }
-    },
-    {
-      label: t('menu.help.support'),
-      click() {
-        shell.openExternal('https://github.com/sponsors/marktext')
-      }
-    },
-    {
-      type: 'separator'
-    },
-    {
-      label: t('menu.help.askQuestion'),
-      click() {
-        shell.openExternal('https://github.com/marktext/marktext/discussions')
-      }
     },
     {
       label: t('menu.help.reportBug'),
       click() {
-        shell.openExternal('https://github.com/marktext/marktext/issues')
+        shell.openExternal(`${GITHUB_REPO_URL}/issues`)
       }
     },
     {
       label: t('menu.help.viewSource'),
       click() {
-        shell.openExternal('https://github.com/marktext/marktext')
+        shell.openExternal(GITHUB_REPO_URL)
+      }
+    },
+    {
+      label: t('menu.help.license'),
+      click() {
+        shell.openExternal(`${GITHUB_REPO_URL}/blob/main/LICENSE`)
       }
     },
     {
       type: 'separator'
     },
     {
-      label: t('menu.help.license'),
+      label: t('menu.help.honorOriginal'),
       click() {
-        shell.openExternal('https://github.com/marktext/marktext/blob/develop/LICENSE')
+        shell.openExternal(ORIGINAL_REPO_URL)
       }
     }
   ]
@@ -112,6 +93,7 @@ export default function(): MenuItemConstructorOptions {
         type: 'separator'
       },
       {
+        id: 'helpAboutMenuItem',
         label: t('menu.help.about'),
         click(_menuItem, browserWindow) {
           actions.showAboutDialog(browserWindow as BrowserWindow | undefined)

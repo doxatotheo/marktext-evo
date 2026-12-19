@@ -2,6 +2,10 @@
 # installs beside the original instead of replacing it.
 appId: com.marktext-evo.app
 productName: Marktext_Evo
+copyright: 'Copyright © 2026 hervel. Based on MarkText © 2017-present Luo Ran and MarkText contributors.'
+# No update feed: without it electron-builder derives one from the repository
+# field, and the updater must never fetch releases that are not Marktext_Evo.
+publish: null
 directories:
   buildResources: build
   output: ../../dist
@@ -164,8 +168,9 @@ linux:
   # Electron takes the window's WM_CLASS from package.json `desktopName`; the
   # .desktop file and its StartupWMClass follow it so the panel links the two.
   syncDesktopName: true
-  description: 'A simple and elegant open-source markdown editor that focused on speed and usability.'
-  maintainer: 'MarkText Contributors'
+  synopsis: 'Markdown editor based on MarkText'
+  description: 'Marktext_Evo, a simple and elegant Markdown editor based on MarkText, focused on speed and usability.'
+  maintainer: 'hervel <doxatotheo@users.noreply.github.com>'
   category: 'Office;TextEditor;Utility'
   mimeTypes:
     - 'text/markdown'

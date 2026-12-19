@@ -94,12 +94,9 @@
     "help": {
       "help": "Help",
       "markdownReference": "Markdown Reference",
-      "changelog": "Changelog",
-      "askQuestion": "Ask Question",
       "reportBug": "Report Bug",
       "viewSource": "View Source",
-      "followUs": "Follow Us",
-      "support": "Support MarkText",
+      "honorOriginal": "Honour the original project",
       "license": "License",
       "about": "About",
       "checkUpdates": "Check for Updates"
@@ -853,8 +850,8 @@
     }
   },
   "about": {
-    "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "Made with <3 by Github Contributors"
+    "basedOn": "Based on MarkText",
+    "originalCopyright": "MarkText © 2017-{year} Luo Ran and MarkText contributors — MIT license"
   },
   "commands": {
     "mt": {

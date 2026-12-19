@@ -94,12 +94,9 @@
     "help": {
       "help": "Yardım",
       "markdownReference": "Markdown Başvurusu",
-      "changelog": "Değişiklik Günlüğü",
-      "askQuestion": "Soru Sor",
       "reportBug": "Hata Bildir",
       "viewSource": "Kaynağı Görüntüle",
-      "followUs": "Bizi Takip Edin",
-      "support": "MarkText'e Destek Ol",
+      "honorOriginal": "Orijinal projeyi onurlandır",
       "license": "Lisans",
       "about": "Hakkında",
       "checkUpdates": "Güncellemeleri Denetle"
@@ -853,8 +850,8 @@
     }
   },
   "about": {
-    "copyright": "Telif Hakkı © Luo Ran 2017-{year}",
-    "copyrightContributors": "Github Katkıda Bulunanlar tarafından <3 ile yapıldı"
+    "basedOn": "MarkText tabanlıdır",
+    "originalCopyright": "MarkText © 2017-{year} Luo Ran ve MarkText katkıda bulunanları — MIT lisansı"
   },
   "commands": {
     "mt": {

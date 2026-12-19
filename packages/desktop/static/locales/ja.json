@@ -94,12 +94,9 @@
     "help": {
       "help": "ヘルプ",
       "markdownReference": "Markdown リファレンス",
-      "changelog": "更新履歴",
-      "askQuestion": "質問する",
       "reportBug": "バグの報告",
       "viewSource": "ソースコードの表示",
-      "followUs": "フォローする",
-      "support": "MarkText を支援",
+      "honorOriginal": "元のプロジェクトに敬意を表す",
       "license": "ライセンス",
       "about": "バージョン情報",
       "checkUpdates": "更新の確認"
@@ -853,8 +850,8 @@
     }
   },
   "about": {
-    "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "著作権貢献者"
+    "basedOn": "MarkText をベースにしています",
+    "originalCopyright": "MarkText © 2017-{year} Luo Ran および MarkText コントリビューター — MIT ライセンス"
   },
   "commands": {
     "mt": {

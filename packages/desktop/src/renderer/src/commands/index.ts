@@ -649,7 +649,7 @@ const commands: CommandDescriptor[] = [
   {
     id: 'docs.markdown-syntax',
     execute: async() => {
-      window.electron.shell.openExternal('https://marktext.me/docs/markdown-syntax')
+      window.electron.ipcRenderer.send('mt::open-markdown-reference')
     }
   },
 

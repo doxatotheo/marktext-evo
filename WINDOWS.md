@@ -203,8 +203,9 @@ Le reste des modifications est commun aux deux systèmes.
 - Code commun, aucun test de plateforme. Nom affiché : `productName`
   « Marktext_Evo » (`electron-builder.yml`), titre des fenêtres, fenêtre
   « À propos », 14 langues (sauf « Soutenir MarkText », qui ouvre la page de
-  dons du projet d'origine). La mention de copyright de MarkText reste
-  (licence MIT).
+  dons du projet d'origine ; remplacé ensuite par « Honorer le projet
+  d'origine », voir la section suivante). La mention de copyright de MarkText
+  reste (licence MIT).
 - Identité propre, pour cohabiter avec MarkText officiel : `appId`
   `com.marktext-evo.app`, exécutables `marktext-evo` (Linux) et
   `marktext-evo.exe` (Windows), installateurs `marktext-evo-*`, paquet .deb
@@ -225,6 +226,33 @@ Le reste des modifications est commun aux deux systèmes.
   `electron-builder --linux deb AppImage`, paquet `marktext-evo`, application
   installée dans `/opt/Marktext_Evo`, WM_CLASS `marktext-evo` identique au
   `StartupWMClass` du raccourci, démarrage en français.
+
+### Menu Aide, À propos et référence Markdown locale
+
+- Code commun, aucun test de plateforme. Menu Aide : « Référence Markdown »,
+  « Signaler un bug », « Voir le code source », « Licence » (dépôt
+  `doxatotheo/marktext-evo`, constante `GITHUB_REPO_URL` de
+  `src/main/config.ts`, aussi utilisée par le rapport de plantage),
+  « Honorer le projet d'origine » (github.com/marktext/marktext), « À propos ».
+  Retirés : « Journal des modifications », « Suivez-nous », « Soutenir
+  MarkText », « Poser une question ».
+- Mise à jour automatique désactivée (`publish: null` dans
+  `electron-builder.yml`) : elle interrogeait les versions publiées de MarkText
+  et aurait remplacé Marktext_Evo par l'original. Sans `app-update.yml`,
+  l'entrée « Vérifier les mises à jour » disparaît (menus Aide et macOS).
+- À propos : « Marktext_Evo », version, « Basé sur MarkText »,
+  « Copyright © 2026 hervel », puis en petit le copyright de MarkText (MIT).
+  Les textes suivent maintenant la langue (ils restaient en anglais).
+- Référence Markdown locale : `static/help/markdown-syntax.{fr,en}.md` et
+  `logo.png`, copiés à chaque ouverture dans `<données utilisateur>/help/`
+  (Windows : `%APPDATA%\Marktext_Evo\help`) puis ouverts dans un onglet ;
+  les autres langues ont la version anglaise. Chemins construits avec
+  `path.join`, donc valables sous Windows.
+- `package.json` : auteur `hervel`, dépôt et page d'accueil
+  `doxatotheo/marktext-evo` ; `electron-builder.yml` : `copyright`.
+- Tests : `test/unit/specs/help-menu.spec.ts`, `test/e2e/help-menu.spec.ts`.
+  À vérifier sous Windows : Aide → Référence Markdown ouvre l'onglet
+  `markdown-syntax.fr.md` avec le logo, À propos en français.
 
 ### Tests préexistants dépendant de l'environnement
 

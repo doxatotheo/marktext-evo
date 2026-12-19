@@ -1,35 +1,21 @@
 {
   "name": "marktext",
   "version": "0.25.0-dev",
-  "description": "MarkText",
+  "description": "Markdown editor based on MarkText",
   "desktopName": "marktext-evo.desktop",
   "main": "./out/main/index.js",
   "author": {
-    "name": "Jocs",
-    "email": "ransixi@gmail.com",
-    "url": "https://github.com/Jocs"
+    "name": "hervel",
+    "email": "doxatotheo@users.noreply.github.com",
+    "url": "https://github.com/doxatotheo"
   },
-  "maintainer": [
-    {
-      "name": "Jocs",
-      "email": "ransixi@gmail.com",
-      "url": "https://github.com/Jocs"
-    },
-    {
-      "name": "Felix Häusler",
-      "email": "hfelix@protonmail.ch",
-      "url": "https://github.com/fxha"
-    },
-    {
-      "name": "Tkaixiang",
-      "email": "tkaixiang@gmail.com",
-      "url": "https://github.com/Tkaixiang"
-    }
-  ],
-  "homepage": "https://github.com/marktext/marktext",
+  "homepage": "https://github.com/doxatotheo/marktext-evo",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/marktext/marktext.git"
+    "url": "git+https://github.com/doxatotheo/marktext-evo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/doxatotheo/marktext-evo/issues"
   },
   "scripts": {
     "minify-locales": "tsx ../../scripts/minify-locales.ts",

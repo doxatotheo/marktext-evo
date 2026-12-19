@@ -94,12 +94,9 @@
     "help": {
       "help": "說明",
       "markdownReference": "Markdown 參考",
-      "changelog": "更新日誌",
-      "askQuestion": "提問",
       "reportBug": "回報錯誤",
       "viewSource": "檢視原始碼",
-      "followUs": "關注我們",
-      "support": "支持 MarkText",
+      "honorOriginal": "致敬原始專案",
       "license": "授權條款",
       "about": "關於",
       "checkUpdates": "檢查更新"
@@ -853,8 +850,8 @@
     }
   },
   "about": {
-    "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "版權貢獻者"
+    "basedOn": "基於 MarkText",
+    "originalCopyright": "MarkText © 2017-{year} Luo Ran 及 MarkText 貢獻者 — MIT 授權"
   },
   "commands": {
     "mt": {

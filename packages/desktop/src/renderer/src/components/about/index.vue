@@ -23,16 +23,18 @@
           </div>
         </el-col>
         <el-col :span="24">
-          <div
-            class="text"
-            style="min-height: auto"
-          >
-            {{ copyright }}
+          <div class="text">
+            {{ basedOn }}
           </div>
         </el-col>
         <el-col :span="24">
           <div class="text">
-            {{ copyrightContributors }}
+            {{ copyright }}
+          </div>
+        </el-col>
+        <el-col :span="24">
+          <div class="text original">
+            {{ originalCopyright }}
           </div>
         </el-col>
       </el-row>
@@ -41,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useMainStore } from '@/store'
 import bus from '../../bus'
 import MarkTextLogo from '../../assets/images/logo.png'
@@ -50,8 +52,14 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 const name = 'Marktext_Evo'
-const copyright = t('about.copyright', { year: new Date().getFullYear() })
-const copyrightContributors = t('about.copyrightContributors')
+// MIT requires keeping MarkText's copyright notice next to the fork's own.
+const FORK_START_YEAR = 2026
+const year = new Date().getFullYear()
+const years = year > FORK_START_YEAR ? `${FORK_START_YEAR}-${year}` : `${FORK_START_YEAR}`
+const copyright = `Copyright © ${years} hervel`
+// Computed so the texts follow the interface language, which loads after mount.
+const basedOn = computed(() => t('about.basedOn'))
+const originalCopyright = computed(() => t('about.originalCopyright', { year }))
 const showAboutDialog = ref(false)
 
 const store = useMainStore()
@@ -95,5 +103,11 @@ onBeforeUnmount(() => {
 
 .about-dialog .text {
   color: var(--floatFontColor);
+}
+
+.about-dialog .text.original {
+  min-height: auto;
+  font-size: 12px;
+  opacity: 0.75;
 }
 </style>

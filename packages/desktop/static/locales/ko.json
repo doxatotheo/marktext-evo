@@ -94,12 +94,9 @@
     "help": {
       "help": "도움말",
       "markdownReference": "마크다운 참조",
-      "changelog": "변경 로그",
-      "askQuestion": "질문하기",
       "reportBug": "버그 신고",
       "viewSource": "소스 보기",
-      "followUs": "팔로우하기",
-      "support": "MarkText 후원",
+      "honorOriginal": "원래 프로젝트에 경의 표하기",
       "license": "라이선스",
       "about": "정보",
       "checkUpdates": "업데이트 확인"
@@ -853,8 +850,8 @@
     }
   },
   "about": {
-    "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "저작권 기여자"
+    "basedOn": "MarkText 기반",
+    "originalCopyright": "MarkText © 2017-{year} Luo Ran 및 MarkText 기여자 — MIT 라이선스"
   },
   "commands": {
     "mt": {

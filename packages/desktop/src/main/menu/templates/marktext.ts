@@ -2,6 +2,7 @@ import { app, type BrowserWindow, type MenuItemConstructorOptions } from 'electr
 import { showAboutDialog } from '../actions/help'
 import * as actions from '../actions/marktext'
 import { t } from '../../i18n'
+import { isUpdatable } from './help'
 import type Keybindings from '../../keyboard/shortcutHandler'
 
 
@@ -15,12 +16,16 @@ export default function(keybindings: Keybindings): MenuItemConstructorOptions {
           showAboutDialog(focusedWindow as BrowserWindow | undefined)
         }
       },
-      {
-        label: t('menu.marktext.checkUpdates'),
-        click(_menuItem, focusedWindow) {
-          actions.checkUpdates((focusedWindow as BrowserWindow | undefined) ?? null)
-        }
-      },
+      ...(isUpdatable()
+        ? [
+          {
+            label: t('menu.marktext.checkUpdates'),
+            click(_menuItem: unknown, focusedWindow: unknown) {
+              actions.checkUpdates((focusedWindow as BrowserWindow | undefined) ?? null)
+            }
+          }
+        ]
+        : []),
       {
         label: t('menu.marktext.preferences'),
         accelerator: keybindings.getAccelerator('file.preferences') ?? undefined,

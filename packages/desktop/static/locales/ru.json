@@ -94,12 +94,9 @@
     "help": {
       "help": "Справка",
       "markdownReference": "Справка по Markdown",
-      "changelog": "Список изменений",
-      "askQuestion": "Задать вопрос",
       "reportBug": "Сообщить об ошибке",
       "viewSource": "Исходный код",
-      "followUs": "Подписаться на нас",
-      "support": "Поддержать MarkText",
+      "honorOriginal": "Отдать должное исходному проекту",
       "license": "Лицензия",
       "about": "О программе",
       "checkUpdates": "Проверить обновления"
@@ -853,8 +850,8 @@
     }
   },
   "about": {
-    "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "Сделано с <3 участниками GitHub"
+    "basedOn": "Основано на MarkText",
+    "originalCopyright": "MarkText © 2017-{year} Luo Ran и участники MarkText — лицензия MIT"
   },
   "commands": {
     "mt": {

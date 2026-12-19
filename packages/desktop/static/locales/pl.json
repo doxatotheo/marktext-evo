@@ -94,12 +94,9 @@
     "help": {
       "help": "Pomoc",
       "markdownReference": "Ściągawka Markdown",
-      "changelog": "Lista zmian",
-      "askQuestion": "Zadaj pytanie",
       "reportBug": "Zgłoś błąd",
       "viewSource": "Kod źródłowy",
-      "followUs": "Obserwuj nas",
-      "support": "Wesprzyj MarkText",
+      "honorOriginal": "Uhonoruj oryginalny projekt",
       "license": "Licencja",
       "about": "O programie",
       "checkUpdates": "Sprawdź aktualizacje"
@@ -853,8 +850,8 @@
     }
   },
   "about": {
-    "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "Stworzone z <3 przez współtwórców z GitHuba"
+    "basedOn": "Oparty na MarkText",
+    "originalCopyright": "MarkText © 2017-{year} Luo Ran i współtwórcy MarkText — licencja MIT"
   },
   "commands": {
     "mt": {

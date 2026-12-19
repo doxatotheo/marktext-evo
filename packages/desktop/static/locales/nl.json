@@ -94,12 +94,9 @@
     "help": {
       "help": "Help",
       "markdownReference": "Markdown-referentie",
-      "changelog": "Wijzigingslog",
-      "askQuestion": "Vraag stellen",
       "reportBug": "Bug melden",
       "viewSource": "Broncode bekijken",
-      "followUs": "Volg ons",
-      "support": "Steun MarkText",
+      "honorOriginal": "Het oorspronkelijke project eren",
       "license": "Licentie",
       "about": "Over",
       "checkUpdates": "Controleer op updates"
@@ -853,8 +850,8 @@
     }
   },
   "about": {
-    "copyright": "Copyright © Luo Ran 2017-{year}",
-    "copyrightContributors": "Gemaakt met <3 door GitHub-bijdragers"
+    "basedOn": "Gebaseerd op MarkText",
+    "originalCopyright": "MarkText © 2017-{year} Luo Ran en de MarkText-bijdragers — MIT-licentie"
   },
   "commands": {
     "mt": {
