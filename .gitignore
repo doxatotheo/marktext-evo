@@ -22,3 +22,6 @@ playwright-report/
 .codex/
 .agents/
 .agent/
+
+# Fichiers temporaires de travail
+/.tmp/
