@@ -1,11 +1,15 @@
-import fs from 'fs'
 import { app } from 'electron'
 import EnvPaths from 'common/envPaths'
 import { ensureDirSync } from 'common/filesystem'
-import { defaultUserDataPath, importableEntries, legacyUserDataPath } from './userDataDir'
+import {
+  defaultUserDataPath,
+  importableEntries,
+  isImportAnswered,
+  legacyUserDataPath
+} from './userDataDir'
 
 class AppPaths extends EnvPaths {
-  /** MarkText's folder, when this first start may offer to import its settings. */
+  /** MarkText's folder, while the offer to import its settings is still unanswered. */
   public readonly legacyUserDataPath: string | null
 
   /**
@@ -19,7 +23,7 @@ class AppPaths extends EnvPaths {
       const appDataPath = app.getPath('appData')
       userDataPath = defaultUserDataPath(appDataPath)
       const legacy = legacyUserDataPath(appDataPath)
-      if (!fs.existsSync(userDataPath) && importableEntries(legacy).length) {
+      if (!isImportAnswered(userDataPath) && importableEntries(legacy).length) {
         legacyPath = legacy
       }
     }

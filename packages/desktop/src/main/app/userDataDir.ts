@@ -24,6 +24,23 @@ export const defaultUserDataPath = (appDataPath: string): string =>
 export const legacyUserDataPath = (appDataPath: string): string =>
   path.join(appDataPath, LEGACY_USER_DATA_DIR_NAME)
 
+// Written once the import question is answered. The folder itself is no proof:
+// Evo fills it while the question is still open, and an Evo killed then must ask again.
+export const IMPORT_ANSWER_FILE = 'legacy-import.json'
+
+export type ImportAnswer = 'imported' | 'skipped'
+
+export const isImportAnswered = (userDataPath: string): boolean =>
+  fs.existsSync(path.join(userDataPath, IMPORT_ANSWER_FILE))
+
+export const recordImportAnswer = (userDataPath: string, answer: ImportAnswer): void => {
+  fs.mkdirSync(userDataPath, { recursive: true })
+  fs.writeFileSync(
+    path.join(userDataPath, IMPORT_ANSWER_FILE),
+    JSON.stringify({ answer, date: new Date().toISOString() }, null, 2)
+  )
+}
+
 /** Entries of the legacy folder that an import would copy. */
 export const importableEntries = (legacyDir: string): string[] =>
   IMPORTED_ENTRIES.filter((name) => fs.existsSync(path.join(legacyDir, name)))

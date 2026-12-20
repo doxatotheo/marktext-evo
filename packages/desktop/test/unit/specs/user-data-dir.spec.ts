@@ -14,6 +14,7 @@ import AppPaths from '../../../src/main/app/paths'
 import {
   importLegacyUserData,
   LEGACY_USER_DATA_DIR_NAME,
+  recordImportAnswer,
   USER_DATA_DIR_NAME
 } from '../../../src/main/app/userDataDir'
 import pkg from '../../../package.json'
@@ -55,16 +56,23 @@ describe('user data folder', () => {
     expect(electronApp.setPath).toHaveBeenCalledWith('userData', custom)
   })
 
-  it('offers the import only on a first start with MarkText settings around', () => {
+  it('offers the import until it is answered, MarkText settings being around', () => {
     expect(new AppPaths().legacyUserDataPath).toBeNull()
 
     const legacy = join(appData.path, 'marktext')
+    const target = join(appData.path, 'Marktext_Evo')
     mkdirSync(legacy)
     writeFileSync(join(legacy, 'preferences.json'), '{}')
     expect(new AppPaths().legacyUserDataPath).toBe(legacy)
 
-    mkdirSync(join(appData.path, 'Marktext_Evo'))
+    // Evo writes its folder while the question is open; killed then, it asks again.
+    mkdirSync(target)
+    writeFileSync(join(target, 'preferences.json'), '{}')
+    expect(new AppPaths().legacyUserDataPath).toBe(legacy)
+
+    recordImportAnswer(target, 'skipped')
     expect(new AppPaths().legacyUserDataPath).toBeNull()
+    expect(JSON.parse(readFileSync(join(target, 'legacy-import.json'), 'utf8')).answer).toBe('skipped')
   })
 
   it('copies the settings and moves the image folders along', () => {

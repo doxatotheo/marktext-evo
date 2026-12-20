@@ -316,8 +316,15 @@ Le reste des modifications est commun aux deux systèmes.
   nouveau dossier quand ils étaient dans l'ancien),
   `recently-used-documents.json`, `Custom Dictionary.txt` et `themes/`, puis
   relance l'application. Les sessions, la récupération, les caches et les
-  journaux ne sont pas copiés. Le dossier `marktext` n'est jamais modifié. La
-  question n'est posée qu'une fois.
+  journaux ne sont pas copiés. Le dossier `marktext` n'est jamais modifié.
+- La réponse est enregistrée dans `Marktext_Evo/legacy-import.json`
+  (`imported` ou `skipped`), écrit seulement après le choix ; tant qu'il
+  manque, la question revient. Corrige un défaut signalé sous Windows
+  (20/12/2026) : Evo remplit `Marktext_Evo` (dont `preferences.json`) pendant
+  que la question est affichée, et un Evo fermé de force à ce moment ne la
+  reposait plus jamais. Si la reprise échoue, rien n'est enregistré et la
+  question revient au lancement suivant. Les postes qui ont déjà un dossier
+  `Marktext_Evo` sans ce fichier verront la question une dernière fois.
 - Effets vérifiés :
   - la référence Markdown est copiée dans `Marktext_Evo/help/` (elle suit
     `app.getPath('userData')`) ;
@@ -333,6 +340,12 @@ Le reste des modifications est commun aux deux systèmes.
   Essai Linux réel avec `XDG_CONFIG_HOME` vers un dossier de test : fenêtre
   en français, reprise, redémarrage, préférences identiques, `SingletonLock`
   dans `Marktext_Evo`, aucune question au lancement suivant.
+  Puis (20/12/2026) : arrêt forcé pendant la question, puis question reposée
+  au lancement suivant, « Partir de zéro », `legacy-import.json` écrit, et
+  plus de question ensuite.
+- Résidu connu : Electron crée encore `marktext/Crashpad` (rapports de
+  plantage, vide) au démarrage, avant que le code d'Evo ne choisisse son
+  dossier. Sans effet sur les réglages ni sur le verrou.
 - À vérifier sous Windows : `%APPDATA%\Marktext_Evo` créé, proposition de
   reprise si `%APPDATA%\marktext` existe, démarrage avec MarkText officiel
   ouvert, icône de la barre des tâches distincte de celle de MarkText.

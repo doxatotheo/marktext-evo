@@ -25,7 +25,7 @@ import SettingWindow from '../windows/setting'
 import { setLanguage, t } from '../i18n'
 import { matchSupportedLanguage } from 'common/i18n'
 import { getNativeThemeSource, isDarkApplicationTheme } from './nativeTheme'
-import { importLegacyUserData } from './userDataDir'
+import { importLegacyUserData, recordImportAnswer } from './userDataDir'
 import type Accessor from './accessor'
 import type WindowManager from './windowManager'
 import type { PreparedSessionWindow } from '@shared/types/applicationState'
@@ -175,8 +175,8 @@ class App {
   }
 
   /**
-   * On the first start with its own data folder, offers to take over MarkText's
-   * settings. Returns true when the app restarts to load them.
+   * Until answered, offers to take over MarkText's settings at startup.
+   * Returns true when the app restarts to load them.
    */
   private _offerLegacyDataImport(): boolean {
     const { legacyUserDataPath, userDataPath } = this._accessor.paths
@@ -192,12 +192,16 @@ class App {
       cancelId: 1,
       noLink: true
     })
-    if (response !== 0) return false
-
     try {
+      if (response !== 0) {
+        recordImportAnswer(userDataPath, 'skipped')
+        return false
+      }
       const copied = importLegacyUserData(legacyUserDataPath, userDataPath)
+      recordImportAnswer(userDataPath, 'imported')
       log.info(`Imported from ${legacyUserDataPath}: ${copied.join(', ')}`)
     } catch (error) {
+      // Unrecorded: the question comes back at the next start.
       log.error('Failed to import MarkText settings:', error)
       dialog.showErrorBox(t('dataImport.title'), t('dataImport.failed', { error: String(error) }))
       return false
